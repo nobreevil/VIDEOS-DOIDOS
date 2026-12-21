@@ -264,8 +264,8 @@ def pose(f):
         h = max(0, sin(pi*min(1,max(0,(s-HOP)/.26)))); ff.location.z = .34*h; ff.scale = (1+.1*h,)*3
 TURN = float(os.environ.get('TURN', 1.25)); HOP = float(os.environ.get('HOP', .96))
 
-r = sc.render; r.engine = 'CYCLES'; c = sc.cycles; c.samples = SPP; c.use_adaptive_sampling = True; c.adaptive_threshold = .04
-c.use_denoising = True; c.denoising_quality = 'BALANCED'; c.denoising_prefilter = 'FAST'; c.max_bounces = 4; c.diffuse_bounces = 2; c.glossy_bounces = 2; c.transparent_max_bounces = 6; c.caustics_reflective = c.caustics_refractive = False
+r = sc.render; r.engine = 'CYCLES'; c = sc.cycles; c.samples = SPP; c.use_adaptive_sampling = False; c.adaptive_threshold = .04
+c.use_denoising = True; c.denoising_quality = 'FAST'; c.denoising_prefilter = 'FAST'; c.max_bounces = 2; c.diffuse_bounces = 1; c.glossy_bounces = 1; c.transparent_max_bounces = 4; c.caustics_reflective = c.caustics_refractive = False
 r.resolution_x, r.resolution_y, r.resolution_percentage = 1080, 1920, PCT; r.use_persistent_data = True
 sc.view_settings.view_transform = 'Standard'
 fr = range(int(FR.split('-')[0]), int(FR.split('-')[1])+1) if '-' in FR else map(int, FR.split(','))
