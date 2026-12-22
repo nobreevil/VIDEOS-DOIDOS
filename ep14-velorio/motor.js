@@ -1,13 +1,14 @@
 // Motor: primitivas, personagens e cenario (Z pra cima, rosto virado para -Y)
 import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { Toon } from './luz.js';
+import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 export { T };
 export const { sin, cos, PI, abs, max, min } = Math;
 let seed = 7; export const rnd = (a = 0, b = 1) => { seed = (seed * 16807) % 2147483647; return a + (b - a) * seed / 2147483647; };
 export const E3 = (r = [0,0,0]) => new T.Euler(r[0], r[1], r[2], 'ZYX');
-export const MAT = new T.MeshPhongMaterial({ vertexColors: true, shininess: 28, specular: 0x1c1c1c });
-export const GLOSS = new T.MeshPhongMaterial({ vertexColors: true, shininess: 90, specular: 0x777777 });
+export const MAT = new Toon({ vertexColors: true });
+export const GLOSS = new Toon({ vertexColors: true, esp: .6 });
 export const FLAT = new T.MeshBasicMaterial({ vertexColors: true });
 const cache = {}; let SEG = 28;
 export const setSeg = n => { SEG = n; };
@@ -15,7 +16,7 @@ export const setSeg = n => { SEG = n; };
 export class Bk {
   constructor() { this.g = []; }
   add(geo, color, loc = [0,0,0], scale = [1,1,1], rot) {
-    let g = geo.index ? geo.toNonIndexed() : geo.clone(); for (const k of Object.keys(g.attributes)) if (!['position','normal'].includes(k)) g.deleteAttribute(k);
+    let g = geo.clone(); for (const k of Object.keys(g.attributes)) if (!['position','normal'].includes(k)) g.deleteAttribute(k); if (!g.index) g = mergeVertices(g);
     g.applyMatrix4(new T.Matrix4().compose(new T.Vector3(...loc), new T.Quaternion().setFromEuler(E3(rot)), new T.Vector3(...scale)));
     const c = new T.Color(color), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([c.r, c.g, c.b], i * 3);
     g.setAttribute('color', new T.BufferAttribute(a, 3)); this.g.push(g); return this;
@@ -23,7 +24,7 @@ export class Bk {
   sph(c, loc, s, rot) { const k = 's' + SEG; cache[k] ??= new T.SphereGeometry(1, SEG, SEG * .6 | 0).rotateX(PI / 2); return this.add(cache[k], c, loc, typeof s === 'number' ? [s,s,s] : s, rot); }
   cyl(c, loc, r, h, rot, r2) { return this.add(new T.CylinderGeometry(r2 ?? r, r, h, SEG).rotateX(PI / 2), c, loc, [1,1,1], rot); }
   box(c, loc, s, rot, b = .06) { return this.add(new RoundedBoxGeometry(...s, SEG > 20 ? 3 : 2, min(b, min(...s) * .49)), c, loc, [1,1,1], rot); }
-  tube(c, pts, r) { const cv = new T.CatmullRomCurve3(pts.map(p => new T.Vector3(...p))); this.add(new T.TubeGeometry(cv, 24, r, 10), c); this.sph(c, pts[0], r); return this.sph(c, pts.at(-1), r); }
+  tube(c, pts, r) { const cv = new T.CatmullRomCurve3(pts.map(p => new T.Vector3(...p))); this.add(new T.TubeGeometry(cv, 24, r, 14), c); this.sph(c, pts[0], r); return this.sph(c, pts.at(-1), r); }
   poly(c, pts, z, h = 0) { const s = new T.Shape(pts.map(p => new T.Vector2(...p))); return this.add(h ? new T.ExtrudeGeometry(s, { depth: h, bevelEnabled: true, bevelThickness: .012, bevelSize: .014, bevelSegments: 3, curveSegments: 4 }) : new T.ShapeGeometry(s), c, [0,0,z]); }
   mesh(par, m = MAT, shadow = true) { const o = new T.Mesh(mergeGeometries(this.g), m); o.castShadow = shadow; o.receiveShadow = true; par?.add(o); return o; }
 }

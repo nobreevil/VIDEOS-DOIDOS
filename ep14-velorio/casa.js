@@ -1,5 +1,6 @@
 import { T, Bk, grp, label, MAT, GLOSS, FLAT, setSeg, rnd, sin, cos, PI, abs, max, min } from './motor.js';
-const LAM = new T.MeshLambertMaterial({ vertexColors: true });
+import { Toon } from './luz.js';
+const LAM = new Toon({ vertexColors: true, brilho: 0 });
 export function casa(sc) {
   const o = {}, W = '#7F8BE0', W2 = '#6C77CF', BR = '#F5F0E6';
   const w = new Bk(), par = (x0,x1,z0,z1) => w.box(W,[(x0+x1)/2,3.08,(z0+z1)/2],[x1-x0,.16,z1-z0],0,.005);
@@ -29,13 +30,13 @@ export function casa(sc) {
   const x = new Bk(); x.box('#5DBB5A',[0,22,-.08],[80,38,.1],0,.01).box('#E8DCC4',[2.1,6,-.02],[1.5,5.8,.03],0,.01).box('#8E94A8',[0,11,-.02],[80,4,.04],0,.01); for (let i = -9; i < 10; i++) x.box('#FFF',[i*3,11,.005],[1.2,.14,.01],0,.004);
   for (const [a,c1,c2] of [[-9,'#FF9E80','#C74B3A'],[-1.5,'#FFE08A','#2A7DE0'],[6,'#A5E3D0','#D9572F'],[13.5,'#FFB3C7','#7A4A9C']]) { x.box(c1,[a,18,1.6],[5,3,3.2],0,.05).add(new T.ConeGeometry(3.9,1.7,4,1,false,PI/4).rotateX(PI/2),c2,[a,18,4.0],[1,.7,1]).box('#7A4A2C',[a+1.2,16.48,.95],[.8,.08,1.9],0,.02); for (const d of [-1.3]) x.box('#DDF3FF',[a+d,16.48,1.8],[1.2,.08,1],0,.02).box('#FFF',[a+d,16.44,1.8],[.06,.08,1],0,.01); }
   for (const [a,b] of [[-6,8],[.0,8.2],[5,7.6],[-12,14.6],[9.8,14.6],[2.2,15]]) x.cyl('#8A5030',[a,b,.7],.16,1.5).sph('#3DA35D',[a,b,2.1],[.95,.9,1]).sph('#4DB86C',[a+.4,b-.3,2.5],[.6,.6,.6]); for (let i = -12; i < 13; i++) if (abs(i*.9-2.1) > 1.1) x.sph('#2F9350',[i*.9,5.6,.3],[.6,.4,.5]);
-  x.mesh(sc, MAT, false); const cp = grp(sc,[2.1,3.7,0]); new Bk().box('#8A6A4A',[0,0,.02],[1.1,.65,.04],0,.02).mesh(cp);
+  o.rua = x.mesh(sc, LAM, false); o.rua.renderOrder = 2; const cp = grp(sc,[2.1,3.7,0]); new Bk().box('#8A6A4A',[0,0,.02],[1.1,.65,.04],0,.02).mesh(cp);
   const n = new Bk(); for (let k = 0; k < 7; k++) for (let j = 0; j < 4; j++) n.sph('#FFF',[-24+k*8+j*1.6,60,14+(k*37%7)+(j%2)],[1.9,1,1.2]); n.mesh(sc,FLAT,false).receiveShadow = false;
   const sg = new T.SphereGeometry(110,32,40).rotateX(PI/2), P = sg.attributes.position, C = new Float32Array(P.count*3), c0 = new T.Color('#A8E2FF'), c1 = new T.Color('#3FA5F2'); for (let i = 0; i < P.count; i++) { const k = c0.clone().lerp(c1,min(1,max(0,P.getZ(i)/66))); C.set([k.r,k.g,k.b],i*3); } sg.setAttribute('color',new T.BufferAttribute(C,3)); sc.add(new T.Mesh(sg,new T.MeshBasicMaterial({ vertexColors: true, side: T.BackSide })));
   // campainha (parede externa) e mao
   o.camp = grp(sc,[3.05,3.17,1.45]); new Bk().box('#FFF',[0,.03,0],[.3,.07,.46],0,.03).cyl('#D9DCE8',[0,.07,0],.105,.03,[PI/2,0,0]).mesh(o.camp,GLOSS); o.botao = new Bk().cyl('#E4573D',[0,0,0],.075,.06,[PI/2,0,0]).mesh(o.camp,GLOSS); label(o.camp,'DING','#8A90A8',[0,.068,.17],.08,[PI/2,0,PI]);
   o.mao = grp(sc); new Bk().cyl('#AE6B40',[0,.62,0],.1,.75,[PI/2,0,0]).cyl('#FF7038',[0,1.12,0],.17,.4,[PI/2,0,0]).sph('#AE6B40',[0,.16,0],[.15,.17,.14]).cyl('#AE6B40',[.03,-.07,.03],.05,.3,[PI/2,0,0]).sph('#AE6B40',[.03,-.22,.03],.052).sph('#AE6B40',[-.11,.05,.02],[.05,.1,.06]).mesh(o.mao);
-  o.abajur = (par) => { const g = grp(par), mt = new T.MeshPhongMaterial({ color: '#FFE3B0', emissive: '#FFB347', emissiveIntensity: 0, side: T.DoubleSide }), m = new T.Mesh(new T.CylinderGeometry(.42,.78,.74,36,1,true).rotateX(PI/2),mt); m.castShadow = true; g.add(m); new Bk().cyl('#E4573D',[0,0,-.36],.795,.05).cyl('#E4573D',[0,0,.36],.435,.05,0,.43).mesh(g); const fio = new Bk().cyl('#D9DCE8',[0,0,-.18],.012,.36).sph('#E4573D',[0,0,-.38],.05).mesh(g); fio.position.set(.62,-.3,-.3); return { g, mt, fio }; };
+  o.abajur = (par) => { const g = grp(par), mt = new Toon({ color: '#FFE3B0', emissive: '#FFB347', emissiveIntensity: 0, side: T.DoubleSide }), m = new T.Mesh(new T.CylinderGeometry(.42,.78,.74,36,1,true).rotateX(PI/2),mt); m.castShadow = true; g.add(m); new Bk().cyl('#E4573D',[0,0,-.36],.795,.05).cyl('#E4573D',[0,0,.36],.435,.05,0,.43).mesh(g); const fio = new Bk().cyl('#D9DCE8',[0,0,-.18],.012,.36).sph('#E4573D',[0,0,-.38],.05).mesh(g); fio.position.set(.62,-.3,-.3); return { g, mt, fio }; };
   o.vaso = grp(sc); new Bk().cyl('#8A5030',[0,0,.3],.32,.6,0,.38).sph('#3DA35D',[0,0,.95],[.45,.45,.5]).sph('#4DB86C',[.2,-.15,1.2],.28).mesh(o.vaso); o.vaso.position.set(3.55,2.4,0);
   return o;
 }

@@ -25,6 +25,11 @@ L=[(R(q[0]),R(q[1]),q[2],q[3] if len(q)>3 else 0,'n') for q in U]+[(G1,G1+1.2,'T
 nf=int(round(DUR*30)); env={}
 for k,v in tr.items():
     e=np.array([np.sqrt(np.mean(v[int(f/30*SR):int(f/30*SR)+1600]**2)) for f in range(nf)]); env[k]=[round(float(min(1,x/max(e.max(),1e-6)*1.25)),3) for x in e]
+for k,v in list(tr.items()):   # brilho da voz (0 = 'O' fechado, 1 = 'E/I' aberto pros lados)
+    b=[]
+    for f in range(nf):
+        q=v[int(f/30*SR):int(f/30*SR)+2048]; p=np.abs(np.fft.rfft(q*np.hanning(len(q))))**2; fr=np.fft.rfftfreq(len(q),1/SR); lo=p[(fr>200)&(fr<900)].sum(); hi=p[(fr>1500)&(fr<4000)].sum(); b.append(np.log10((hi+1e-7)/(lo+1e-7)))
+    b=np.array(b); on=np.array(env[k])>.12; lo,hi=np.percentile(b[on],[10,90]); b=np.clip((b-lo)/(hi-lo),0,1); b=np.convolve(np.where(on,b,.5),np.ones(3)/3,'same'); env['b'+k]=[round(float(x),2) for x in b]
 st=dict(C); en={c[0]:(C[i+1][1] if i+1<len(C) else DUR) for i,c in enumerate(C)}
 M=dict(campainha=R(2.92)-.02,G1=G1,D1=D1,D2=D2,E1=E1,tN=tN,ding2=R(30.64),nao=R(10.99),acende=R(16.36),ofic=R(19.5),abj=R(14.02),bang=G1+1.0)
 json.dump(dict(dur=DUR,cenas=C,leg=sorted(L),env=env,m=M),open(f'{H}/tempo.json','w'),ensure_ascii=False)
