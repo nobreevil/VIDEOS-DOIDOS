@@ -3,14 +3,14 @@ import numpy as np, subprocess, json, wave, os
 H=os.path.dirname(os.path.abspath(__file__)); SR=48000
 def ff(f,v=1,tom=1):
     x=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f'{H}/{f}.mp3','-af',f'asetrate=44100*{tom},aresample={SR},atempo={v/tom}','-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True,check=True).stdout,np.float32).copy(); return x*.17/np.sqrt(np.mean(x[abs(x)>.02]**2))
-src=dict(k=(ff('kleber',1,.94),1),w=(ff('dinho',1.02),1.02),b=(ff('anos',1.05,1.42),1.05),v=(ff('anos',1.0,.88),1),d=(ff('anos',.95,.72),.95),f=(ff('foguete',1.0,1.3),1),o=(ff('onda',1.12),1.12),p=(ff('dinho'),1),q=(ff('foguete'),1))
+src=dict(y=(ff('inscreve',1.05),1.05),k=(ff('kleber',1,.94),1),w=(ff('dinho',1.02),1.02),b=(ff('anos',1.05,1.42),1.05),v=(ff('anos',1.0,.88),1),d=(ff('anos',.95,.72),.95),f=(ff('foguete',1.0,1.3),1),o=(ff('onda',1.12),1.12),p=(ff('dinho'),1),q=(ff('foguete'),1))
 # cena, duracao, falas (nome, voz, inicio, fim, atraso, legenda, destaque)
 P=[('cobra',2.7,[('cade','w',.04,2.3,.35,'KLEBER, CADÊ MEUS CINQUENTA REAIS?!',1)]),('anoq',1.75,[('anoq','k',.08,1.26,.4,'Ano que vem eu te pago.',0)]),('falta',1.85,[('dez','w',3.36,4.98,.12,'FALTAM DEZ SEGUNDOS!',1)]),('pensa',.95,[]),
 ('bebe',2.9,[('bebe','b',0,2.34,.35,'Bom dia! É meu primeiro dia!',0)]),('caixa',2.6,[]),('embora',2.35,[('emb','v',2.86,4.92,.2,'ACABOU! TÔ INDO EMBORA!',1)]),('extra',3.05,[('hora','k',2.24,2.94,.72,'Hora extra.',0),('denovo','v',5.3,6.78,1.5,'DE NOVO, NÃO!',1)]),
 ('conta',1.6,[('tres','p',14.4,15.0,.1,'TRÊS!',1),('dois','p',15.32,16.04,.8,'DOIS!',1)]),('trava',2.5,[('dois2','p',15.32,16.04,.25,'DOIS!',1),('dois3','p',15.32,16.04,1.4,'Dois...?',0)]),('fogo',2.75,[('est','f',0,2.5,.15,'MOÇO, EU ESTOURO OU NÃO ESTOURO?!',0)]),('onda',2.75,[('onda','o',1.0,3.54,.3,'Quatro mil, oitocentas e doze...',0)]),
 ('greve',2.3,[('fer','v',7.14,8.58,.45,'QUEREMOS FÉRIAS!',1)]),('cubro',3.2,[('cub','d',9.06,10.24,1.35,'Eu cubro o turno.',0)]),('corre',1.7,[('ah','q',8.66,9.7,.1,'AAAAAAH!',1)]),('parou',3.2,[('parou','w',5.84,8.86,.12,'VOCÊ PAROU O TEMPO POR CAUSA DE CINQUENTA REAIS?!',0)]),('e',1.15,[('e','k',3.58,3.92,.45,'É.',1)]),
 ('volta',2.1,[]),('um',3.2,[('um','p',16.44,16.94,.1,'UM!',1),('feliz','p',17.4,18.8,.95,'FELIZ ANO NOVO!',1)]),('virou',1.95,[('virou','w',9.7,11.1,.3,'Virou. Paga.',1)]),('anov',1.35,[('anov','k',4.42,5.04,.5,'Ano que vem.',0)]),('gira',2.7,[('ahe','w',11.76,12.46,.08,'AH, É?!',1)]),
-('velhos',3.5,[('paga','w',13.0,13.66,.75,'Paga.',0),('anof','k',5.6,6.76,1.75,'Ano que vem.',0)])]
+('velhos',6.95,[('paga','w',13.0,13.66,.75,'Paga.',0),('anof','k',5.6,6.76,1.75,'Ano que vem.',0),('entao','y',0,1.98,3.2,'Então paga você.',0),('insc','y',3.06,4.56,5.02,'Ou se inscreve.',1)])]
 C=[];L=[];G={};fim={};t=0
 for nome,d,fs in P:
     C.append((nome,round(t,3)))
@@ -28,7 +28,7 @@ def CORO(k,q,i):   # a praia inteira grita junto: varias vozes, atrasos e tons
         for z,tom in enumerate((.82,.91,1.08,1.17)):
             y=np.interp(np.arange(0,len(base),tom),np.arange(len(base)),base); j=i+int((.012+.021*z)*SR); y=y[:max(0,n-j)]; tr['n'][j:j+len(y)]+=y*(.6 if k=='dois3' else 1)
 for k,(q,a,b,at,lg,hi) in G.items():
-    x,v=src[q]; s=x[int(a/v*SR):int(b/v*SR)].copy(); s*=.17/np.sqrt(np.mean(s[abs(s)>.02]**2))*(.75 if k in ('dois3','onda','paga') else 1); r=300; s[:r]*=np.linspace(0,1,r); s[-r:]*=np.linspace(1,0,r); i=int(at*SR); w='p' if q=='q' else q; s=s[:n-i]; tr[w][i:i+len(s)]+=s; CORO(k,q,i); fim[k]=at+len(s)/SR; L.append([at,fim[k]+.06,lg,hi,w])
+    x,v=src[q]; s=x[int(a/v*SR):int(b/v*SR)].copy(); s*=.17/np.sqrt(np.mean(s[abs(s)>.02]**2))*(.75 if k in ('dois3','onda','paga','entao','insc') else 1); r=300; s[:r]*=np.linspace(0,1,r); s[-r:]*=np.linspace(1,0,r); i=int(at*SR); w={'q':'p','y':'w'}.get(q,q); s=s[:n-i]; tr[w][i:i+len(s)]+=s; CORO(k,q,i); fim[k]=at+len(s)/SR; L.append([at,fim[k]+.06,lg,hi,w])
 def parte(k,tempo,l1,l2,h1=0,h2=1):
     global L; a=G[k][3]; w=[l for l in L if abs(l[0]-a)<1e-6][0]; L.remove(w); v=src[G[k][0]][1]; c=a+(tempo-G[k][1])/v; L+=[[a,c,l1,h1,w[4]],[c,w[1],l2,h2,w[4]]]; return c
 tv=parte('cade',.72,'KLEBER,','CADÊ MEUS CINQUENTA REAIS?!',1,1); parte('emb',3.9,'ACABOU!','TÔ INDO EMBORA!',1,1); parte('est',.68,'MOÇO,','EU ESTOURO OU NÃO ESTOURO?!',0,1); tp=parte('parou',7.0,'VOCÊ PAROU O TEMPO','POR CAUSA DE CINQUENTA REAIS?!',1,1); tg=parte('virou',10.5,'Virou.','Paga.',0,1)
@@ -36,7 +36,7 @@ L=[[a,min(b,min([x for x in en.values() if x>a+.01])),s,h,w] for a,b,s,h,w in L]
 nf=int(round(DUR*30)); env={}
 for k,v in tr.items():
     e=np.array([np.sqrt(np.mean(v[int(f/30*SR):int(f/30*SR)+1600]**2)) for f in range(nf)]); env[k]=[round(float(min(1,x/max(e.max(),1e-6)*1.25)),3) for x in e]; env['b'+k]=[.5]*nf
-M={k:v[3] for k,v in G.items()}; M['tp']=tp; M['tg']=tg; M['fanoq']=fim['anoq']; M['fanof']=fim['anof']; M['fcub']=fim['cub']
+M={k:v[3] for k,v in G.items()}; M['tp']=tp; M['tg']=tg; M['fanoq']=fim['anoq']; M['fanof']=fim['anof']; M['fcub']=fim['cub']; M['finsc']=fim['insc']
 json.dump(dict(dur=DUR,cenas=C,leg=L,env=env,m={k:round(v,3) for k,v in M.items()}),open(f'{H}/tempo.json','w'),ensure_ascii=False)
 rng=np.random.default_rng(5); fx=np.zeros(n); q=lambda d: np.arange(int(d*SR))/SR
 def filt(s,lo,hi): f=np.fft.rfftfreq(len(s),1/SR); return np.fft.irfft(np.fft.rfft(s)/(1+(f/hi)**4)*((f/lo)**4/(1+(f/lo)**4)),len(s))
@@ -99,7 +99,7 @@ x0=S['volta']; [bum(x0+.1+i*.35,.3,40,.4) for i in range(2)]; sobe(x0+.45,.6,260
 bum(M['um'],.8); [rojao(M['feliz']+t,k) for t,k in ((.02,.9),(.3,.5),(.55,.7),(.85,.5),(1.15,.7),(1.5,.6),(1.85,.6))]; gente8(M['feliz'],2.2,.25)
 bat(S['virou']+.05,.3); x0=S['gira']; bat(x0+.85,.8,300,4000)
 for i in range(26): bat(x0+.95+i*.065,.22+.012*i,1500,8000,80)
-sobe(x0+.9,1.75,200,3200,.08); add(rui(1.75,100,5000)*np.linspace(.1,1,int(1.75*SR))**2,x0+.95,.35); bum(S['velhos'],.9,34,1.6); add(rui(3.4,150,900)*np.sin(np.pi*q(3.4)/3.4),S['velhos'],.09); grilo(S['velhos']+.35,.35)
+sobe(x0+.9,1.75,200,3200,.08); add(rui(1.75,100,5000)*np.linspace(.1,1,int(1.75*SR))**2,x0+.95,.35); bum(S['velhos'],.9,34,1.6); add(rui(6.7,150,900)*np.sin(np.pi*q(6.7)/6.7)**.5,S['velhos'],.08); bat(M['entao']-.12,.3); passa(M['entao']-.1,.12); boing(M['insc']-.1,.1,220); sino(M['insc']-.02,1568,.08,.5); grilo(S['velhos']+.35,.35)
 v=sum(tr.values()); du=np.convolve(abs(v),np.ones(2400)/2400,'same'); y=v*2.4+(fx+mu*.085)*(1-.45*np.clip(du*12,0,1)); y=np.tanh(y*.9)*.92
 with wave.open(f'{H}/som.wav','wb') as w: w.setparams((1,2,SR,0,'NONE','')); w.writeframes((y*32767).astype('<i2').tobytes())
 print('duracao',DUR,'quadros',nf); print(','.join(str(int((a+(b-a)*z)*30)) for (_,a),b in zip(C,[c[1] for c in C[1:]]+[DUR]) for z in (.3,.8)))

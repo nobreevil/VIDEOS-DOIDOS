@@ -3,14 +3,14 @@ import numpy as np, subprocess, json, wave, os
 H=os.path.dirname(os.path.abspath(__file__)); SR=48000
 def ff(f,v=1,tom=1):
     x=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f'{H}/{f}.mp3','-af',f'asetrate=44100*{tom},aresample={SR},atempo={v/tom}','-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True,check=True).stdout,np.float32).copy(); return x*.17/np.sqrt(np.mean(x[abs(x)>.02]**2))
-src=dict(k=(ff('kleber',1,.94),1),m=(ff('mae',1.03),1.03),t=(ff('gui',1.02,1.05),1.02),s=(ff('gui',1,.84),1),e=(ff('gui',1,1.42),1),c=(ff('peru',1.0),1),j=(ff('dinho'),1),r=(ff('dinho',1.04,.86),1.04))
+src=dict(x=(ff('comenta',1,.94),1),k=(ff('kleber',1,.94),1),m=(ff('mae',1.03),1.03),t=(ff('gui',1.02,1.05),1.02),s=(ff('gui',1,.84),1),e=(ff('gui',1,1.42),1),c=(ff('peru',1.0),1),j=(ff('dinho'),1),r=(ff('dinho',1.04,.86),1.04))
 # cena, duracao, falas (nome, voz, inicio, fim, atraso, legenda, destaque)
 P=[('garfo',3.1,[('so','m',.18,2.52,.68,'SÓ COME QUANDO TODO MUNDO CHEGAR!',0)]),('falta',1.35,[('tioF','m',3.5,4.56,.15,'FALTA O SEU TIO!',1)]),('pensa',.95,[]),
 ('tio',2.6,[('ocup','t',.1,1.2,1.3,'TÁ OCUPADO!',1)]),('japao',1.6,[('jap','m',5.26,6.64,.12,'E O SEU PRIMO DO JAPÃO?!',0)]),('furo',2.7,[('bom','j',.02,.92,1.6,'Bom dia?',1)]),
 ('noel',2.95,[('trab','s',1.86,3.2,1.45,'EU TÔ TRABALHANDO!',1)]),('renas',3.0,[('rapi','r',1.54,4.28,.2,'É RAPIDINHO, MOÇO!',0)]),
 ('reclama',3.75,[('gente','m',7.34,8.72,.5,'Ainda falta gente.',0),('quem','k',.1,.4,2.0,'Quem?',0),('todo','m',9.18,10.28,2.55,'TODO MUNDO!',1)]),('ta',1.15,[('ta','k',1.46,1.84,.5,'Tá.',1)]),
 ('mundo',3.0,[]),('passas',3.9,[('arroz','e',4.18,5.52,.75,'TROUXE ARROZ COM PASSAS!',1)]),('quase',2.1,[('um','m',11.06,11.84,1.0,'Falta um.',1)]),('viram',1.7,[]),
-('voce',2.05,[('ahe','k',2.58,3.88,.5,'Ah, é.',1)]),('celular',2.2,[]),('mao',3.0,[('lavou','m',12.5,13.32,.95,'Já lavou a mão?',1)]),('fila',3.3,[('frente','k',4.3,5.36,1.6,'Eu tô na sua frente.',0)]),
+('voce',2.05,[('ahe','k',2.58,3.88,.5,'Ah, é.',1)]),('celular',2.2,[]),('mao',3.0,[('lavou','m',12.5,13.32,.95,'Já lavou a mão?',1)]),('fila',4.95,[('frente','k',4.3,5.36,1.6,'Eu tô na sua frente.',0),('coment','x',.06,1.98,2.9,'Comenta aí pra guardar lugar.',0)]),
 ('engole',2.5,[]),('cachorro',2.6,[('cade','c',.06,1.5,.12,'CADÊ O PERU?!',1)]),('sobrou',3.5,[('sobrou','k',5.86,6.88,.35,'Sobrou o arroz.',0)])]
 C=[];L=[];G={};fim={};t=0
 for nome,d,fs in P:
@@ -19,7 +19,7 @@ for nome,d,fs in P:
     t+=d
 DUR=round(t+.12,2); n=int(DUR*SR); st=dict(C); en={c[0]:(C[i+1][1] if i+1<len(C) else DUR) for i,c in enumerate(C)}; tr={k:np.zeros(n) for k in 'kmtsejrn'}
 for k,(q,a,b,at,lg,hi) in G.items():
-    x,v=src[q]; s=x[int(a/v*SR):int(b/v*SR)].copy(); s*=.17/np.sqrt(np.mean(s[abs(s)>.02]**2))*(.8 if k in ('um','gente') else 1); r=300; s[:r]*=np.linspace(0,1,r); s[-r:]*=np.linspace(1,0,r); i=int(at*SR); w='m' if q=='c' else q; s=s[:n-i]; tr[w][i:i+len(s)]+=s; fim[k]=at+len(s)/SR; L.append([at,fim[k]+.06,lg,hi,w])
+    x,v=src[q]; s=x[int(a/v*SR):int(b/v*SR)].copy(); s*=.17/np.sqrt(np.mean(s[abs(s)>.02]**2))*(.8 if k in ('um','gente') else 1); r=300; s[:r]*=np.linspace(0,1,r); s[-r:]*=np.linspace(1,0,r); i=int(at*SR); w={'c':'m','x':'k'}.get(q,q); s=s[:n-i]; tr[w][i:i+len(s)]+=s; fim[k]=at+len(s)/SR; L.append([at,fim[k]+.06,lg,hi,w])
 def parte(k,tempo,l1,l2,h1=0,h2=1):
     global L; a=G[k][3]; w=[l for l in L if abs(l[0]-a)<1e-6][0]; L.remove(w); v=src[G[k][0]][1]; c=a+(tempo-G[k][1])/v; L+=[[a,c,l1,h1,w[4]],[c,w[1],l2,h2,w[4]]]; return c
 parte('so',.86,'SÓ COME','QUANDO TODO MUNDO CHEGAR!',0,1); parte('rapi',3.08,'É RAPIDINHO, MOÇO!','É RAPIDINHO!',0,1)
@@ -93,7 +93,7 @@ bum(S['viram']+.6,.9,36,1.4); passa(S['viram']+.66,.5,.4); [bat(S['viram']+.5+rn
 bat(S['voce']+.98,.3,500,4000); carr(S['voce']+1.05,.4,.08); passa(S['voce']+1.62,.5,.4); sobe(S['voce']+1.5,.5,700,2400,.07)
 x0=S['celular']; passa(x0+.12,.35,.4); sino(x0+.92,3300,.14,.5); bat(x0+.92,.5,2000,9000); carr(x0+1.05,.65,.09); fisga(x0+1.75); vidro(x0+1.78,.35); sobe(x0+1.75,.45,300,2600,.12); add(rui(.5,200,8000)*np.linspace(.2,1,int(.5*SR))**2,x0+1.72,.4)
 x0=S['mao']; bum(x0+.02,1.0,40,1.2); boing(x0+.05,.14,140); passa(x0+.55,.12,.4)
-gente8(S['fila'],1.5,.06); sino(S['fila']+.12,988,.12,.6); sino(S['fila']+.3,784,.12,.8); cliq(S['fila']+1.12,.25)
+gente8(S['fila'],1.5,.06); sino(S['fila']+.12,988,.12,.6); sino(S['fila']+.3,784,.12,.8); cliq(S['fila']+1.12,.25); cliq(M['coment']-.1,.25); sino(M['coment']-.05,1568,.05,.3)
 x0=S['engole']; [sino(x0+.08+i*.16,1568,.03,.12) for i in range(3)]; sobe(x0+.72,.4,300,1500,.14); add(rui(.4,400,6000)*np.linspace(.2,1,int(.4*SR)),x0+.74,.3); bat(x0+1.13,1.0,100,3000); bum(x0+1.15,.7); boing(x0+1.2,.16,120); bat(x0+1.74,.4,300,2000); [bat(x0+1.97+i*.06,.4,1800,8000) for i in range(4)]; sino(x0+1.98,2200,.1,.4)
 x0=S['cachorro']; bum(x0+.05,.7); x0=M['fcade']+.12; x=q(.75); f=78+26*np.sin(2*np.pi*3*x)-20*x; ph=2*np.pi*np.cumsum(f)/SR; add(np.tanh(2.2*np.sign(np.sin(ph))*(.6+.4*np.sin(2*np.pi*29*x))+rui(.75,80,700)*.8)*np.sin(np.pi*np.minimum(1,x/.75))**.5,x0,.32)
 boing(M['fsobrou']+.2,.12,250); sino(M['fsobrou']+.62,1318,.1,.6); sino(M['fsobrou']+.72,1760,.1,.8)
