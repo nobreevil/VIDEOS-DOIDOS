@@ -7,7 +7,7 @@ src=dict(k=(ff('kleber',1,.94),1),q=(ff('vim',1,.94),1),d=(ff('medico',1.08),1.0
 MUDO=dict(q='k',z='k',n='a',o='s')
 # cena, duracao, falas (nome, voz, inicio, fim, atraso, legenda, destaque)
 P=[('medico',2.8,[('perna','d',0,2.66,.12,'VEIO TIRAR A PERNA, NÉ?',0)]),('vim',1.3,[('vim','q',.02,1.02,.4,'...Vim.',1)]),
-('avisa',1.95,[('avisa','w',.12,1.72,.05,'MOÇO, A PERNA É MINH—',0)]),('janela',1.25,[]),
+('avisa',1.75,[('avisa','w',.12,1.72,.05,'MOÇO, A PERNA É MINH—',0)]),('corta',1.15,[]),('janela',1.25,[]),
 ('aero',3.15,[('piloto','a',0,3.2,.12,'O SENHOR É O PILOTO?',0)]),('sou',1.15,[('sou','k',1.76,2.44,.42,'...Sou.',1)]),
 ('naoe',2.35,[('naoe','w',2.8,4.42,.08,'ELE NÃO É O PILOT—',1)]),('vidro',2.3,[]),('rasante',2.7,[]),('saida',2.0,[]),
 ('noivo',1.2,[('q1','n',.02,.8,.02,'É O NOIVO?',0),('s1','z',1.76,2.44,.68,'Sou.',1)]),('gol',1.25,[('q2','o',.02,.84,.02,'É O GOLEIRO?!',0),('s2','z',1.76,2.44,.74,'Sou.',1)]),('cir',1.3,[('q3','n',2.38,3.24,.02,'É O CIRURGIÃO?',0),('s3','z',1.76,2.44,.76,'Sou.',1)]),
@@ -27,7 +27,7 @@ for k,(q,a,b,at,lg,hi) in G.items():
 def parte(k,tempo,l1,l2,h1=0,h2=1):
     global L; a=G[k][3]; w=[l for l in L if abs(l[0]-a)<1e-6][0]; L.remove(w); v=src[G[k][0]][1]; c=a+(tempo-G[k][1])/v; L+=[[a,c,l1,h1,w[4]],[c,w[1],l2,h2,w[4]]]; return c
 parte('perna',.42,'OPA!','VEIO TIRAR A PERNA, NÉ?',1,0); parte('piloto',1.78,'AI, GRAÇAS A DEUS!','O SENHOR É O PILOTO?',0,1); tb=parte('bomba',1.66,'O SENHOR VAI QUERER A GUERRA...','COM OU SEM BOMBA?'); parte('engano',.95,'KLEBER...','FOI UM ENGANO.',0,0); parte('presi',.7,'PRESIDENTE!','POR AQUI!',1,1)
-L.sort(); L=[[round(a,3),round(min(b,L[i+1][0]) if i+1<len(L) else b,3),s,h,w] for i,(a,b,s,h,w) in enumerate(L)]
+L=[[a,min(b,min([x for x in en.values() if x>a+.01])),s,h,w] for a,b,s,h,w in L]; L.sort(); L=[[round(a,3),round(min(b,L[i+1][0]) if i+1<len(L) else b,3),s,h,w] for i,(a,b,s,h,w) in enumerate(L)]
 nf=int(round(DUR*30)); env={}
 for k,v in tr.items():
     e=np.array([np.sqrt(np.mean(v[int(f/30*SR):int(f/30*SR)+1600]**2)) for f in range(nf)]); env[k]=[round(float(min(1,x/max(e.max(),1e-6)*1.25)),3) for x in e]; env['b'+k]=[.5]*nf
@@ -59,6 +59,7 @@ def groove(a,b,bpm,k=1,tom=0):   # baixo sujo e bateria: nada de musica de crian
         s+=rui(.16,6000,14000)*np.exp(-x*95)*.55; s=s[:max(0,n-i)]; mu[i:i+len(s)]+=s*k; j+=1
     mu[fimi:fimi+SR]=0
 groove(0,st['vim'],126); groove(st['aero'],st['sou'],126); groove(st['vidro'],st['noivo'],152,1.1); groove(st['noivo'],st['guerra'],164,1.1,2); groove(st['guerra'],st['facil'],96,.6)
+bum(st['corta']+.72,.5); boing(st['corta']+.74,.1)
 for c in ('vim','aero','naoe','vidro','noivo','gol','cir','presi','guerra','bandeja','naoaperta','quero'): passa(st[c])
 bum(0,.6); sobe(0,.35,900,300,.06); bat(.1,.3,300,2500)
 motor(M['serra']-.02,st['janela']-M['serra']+.02,75,170,.75); bum(M['serra'],.8); motor(st['vim'],1.3,60,60,.03); motor(st['avisa'],M['serra']-st['avisa'],60,64,.05)
