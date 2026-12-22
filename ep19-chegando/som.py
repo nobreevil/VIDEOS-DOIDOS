@@ -6,8 +6,8 @@ def ff(f,v=1,tom=1):
 src=dict(k=(ff('kleber',1,.94),1),w=(ff('dinho',1.02),1.02),u=(ff('baleia',1,.86),1),v=(ff('senhora',1.05),1.05))
 # cena, duracao, falas (nome, voz, inicio, fim, atraso, legenda, destaque)
 P=[('liga',2.6,[('gelo','w',0,1.68,.5,'CADÊ O GELO, KLEBER?!',1)]),('cama',2.0,[('esq','k',.02,1.16,.55,'...Tô na esquina já.',1)]),
-('naove',2.75,[('naove','w',3.0,5.42,.15,'EU TÔ NA ESQUINA! NÃO TÔ TE VENDO!',0)]),('pensa',1.0,[]),('arranca',2.3,[]),
-('selfie',1.5,[('olha','k',2.4,2.8,.75,'Ó.',1)]),('buraco',1.35,[]),('onibus',2.95,[('oni','v',.06,2.36,.15,'Moço, o ônibus passa aqui?',0),('passa','k',3.74,4.26,2.32,'Passa.',1)]),
+('naove',2.75,[('naove','w',20.0,22.62,.12,'TÁ NA ESQUINA?! ENTÃO MANDA FOTO!',0)]),('pensa',1.0,[]),('arranca',2.3,[]),
+('selfie',1.5,[('olha','k',2.4,2.8,.75,'Ó.',1)]),('buraco',2.7,[('ue','w',23.66,25.62,.65,'UÉ... CADÊ A ESQUINA?!',1)]),('onibus',2.95,[('oni','v',.06,2.36,.15,'Moço, o ônibus passa aqui?',0),('passa','k',3.74,4.26,2.32,'Passa.',1)]),
 ('barulho',1.35,[('bar','w',6.56,7.62,.18,'QUE BARULHO É ESSE?',0)]),('chuva',1.5,[('chuva','k',4.88,5.56,.62,'...Chuva.',1)]),('sol',1.6,[('sol','w',8.6,10.14,.05,'KLEBER, TÁ SOL!',1)]),
 ('puxa',2.3,[]),('onda',1.75,[]),('falei',1.15,[('falei','k',6.34,6.95,.4,'Falei.',1)]),
 ('barco',2.0,[('barco','w',10.96,12.62,.22,'ENTÃO VEM DE BARCO!',1)]),('parado',2.45,[('par','k',7.42,8.92,.4,'Tá tudo parado aqui.',0)]),
@@ -26,7 +26,7 @@ for k,(q,a,b,at,lg,hi) in G.items():
     x,v=src[q]; s=x[int(a/v*SR):int(b/v*SR)].copy(); r=300; s[:r]*=np.linspace(0,1,r); s[-r:]*=np.linspace(1,0,r); i=int(at*SR); w=q; s=s[:n-i]; tr[w][i:i+len(s)]+=s; fim[k]=at+len(s)/SR; L.append([at,fim[k]+.06,lg,hi,w])
 def parte(k,tempo,l1,l2,h1=0,h2=1):
     global L; a=G[k][3]; w=[l for l in L if abs(l[0]-a)<1e-6][0]; L.remove(w); v=src[G[k][0]][1]; c=a+(tempo-G[k][1])/v; L+=[[a,c,l1,h1,w[4]],[c,w[1],l2,h2,w[4]]]; return c
-tv=parte('naove',4.36,'EU TÔ NA ESQUINA!','NÃO TÔ TE VENDO!',0,1); parte('xinga',1.4,'ANDA, Ô LERDA!','O SINAL ABRIU!',1,1); parte('acab',14.6,'KLEBER...','MEU ANIVERSÁRIO ACABOU.',0,0)
+tv=parte('naove',21.16,'TÁ NA ESQUINA?!','ENTÃO MANDA FOTO!',1,1); parte('xinga',1.4,'ANDA, Ô LERDA!','O SINAL ABRIU!',1,1); parte('acab',14.6,'KLEBER...','MEU ANIVERSÁRIO ACABOU.',0,0)
 L=[[a,min(b,min([x for x in en.values() if x>a+.01])),s,h,w] for a,b,s,h,w in L]; L.sort(); L=[[round(a,3),round(min(b,L[i+1][0]) if i+1<len(L) else b,3),s,h,w] for i,(a,b,s,h,w) in enumerate(L)]
 nf=int(round(DUR*30)); env={}
 for k,v in tr.items():
@@ -69,10 +69,9 @@ groove(S['puxa'],S['falei'],156,1.15); groove(S['barco'],S['parado'],126); groov
 for c in ('naove','arranca','buraco','barulho','sol','puxa','barco','baleias','xinga','golf','acabou','gira','dino','cade','joga','cometa','cai'): passa(S[c])
 bum(0,.6); [sino(.05+i*.09,784+i*130,.05,.4) for i in range(4)]; agua(0,2.6,.03,2000,9000)
 bat(S['cama'],.4,60,700); boing(S['cama']+.05,.05)
-for i in range(3): x=q(.16); add(np.sin(2*np.pi*(900+300*(x>.05))*x)*np.sin(np.pi*x/.16),S['naove']+1.05+i*.5,.03)
 motor(S['arranca'],2.3,42,58,.32,.5); bum(S['arranca']+.45,1.0); [bat(S['arranca']+.45+rng.random()*1.2,.12,200,3000) for i in range(45)]; add(rui(1.6,50,500),S['arranca']+.45,.3); boing(S['arranca']+1.3,.08,120)
 cliq(M['olha']-.12,.5); add(rui(.25,1500,9000)*np.exp(-q(.25)*9),M['olha']-.1,.12); bum(S['selfie'],.5)
-bat(S['buraco']+.55,.6,60,900); boing(S['buraco']+.5,.12,140); x=q(.5); add(np.sin(2*np.pi*(700*x-500*x*x)),S['buraco']+.5,.05)
+sino(S['buraco']+.06,1900,.07,.25); bat(S['buraco']+.55,.6,60,900); boing(S['buraco']+.5,.12,140); x=q(.5); add(np.sin(2*np.pi*(700*x-500*x*x)),S['buraco']+.5,.05)
 agua(S['barulho'],2.85,.07,1200,9000); agua(S['chuva'],1.5,.16,900,9000)
 x=q(1.6); add(np.sin(2*np.pi*4100*x)*(np.sin(2*np.pi*38*x)>0)*.6,S['sol'],.02)
 agua(S['puxa'],4.0,.2,60,2400); sobe(S['puxa'],2.2,50,110,.2); [bat(S['puxa']+.3+i*.45,.4,80,700) for i in range(4)]; add(rui(1.75,50,3500)*np.linspace(.2,1,int(1.75*SR))**2,S['onda'],.6); bum(S['onda']+1.35,1.0,40,1.2)
