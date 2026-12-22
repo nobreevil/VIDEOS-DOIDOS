@@ -3,7 +3,7 @@ import numpy as np, subprocess, json, wave, os
 H=os.path.dirname(os.path.abspath(__file__)); SR=48000
 def ff(f,v=1,tom=1):
     x=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f'{H}/{f}.mp3','-af',f'asetrate=44100*{tom},aresample={SR},atempo={v/tom}','-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True,check=True).stdout,np.float32).copy(); return x*.17/np.sqrt(np.mean(x[abs(x)>.02]**2))
-src=dict(k=(ff('kleber',1,.94),1),m=(ff('mae',1.03),1.03),t=(ff('gui',1.02,1.05),1.02),s=(ff('gui',1,.84),1),e=(ff('gui',1,1.42),1),j=(ff('dinho'),1),r=(ff('dinho',1.04,.86),1.04))
+src=dict(k=(ff('kleber',1,.94),1),m=(ff('mae',1.03),1.03),t=(ff('gui',1.02,1.05),1.02),s=(ff('gui',1,.84),1),e=(ff('gui',1,1.42),1),c=(ff('peru',1.0),1),j=(ff('dinho'),1),r=(ff('dinho',1.04,.86),1.04))
 # cena, duracao, falas (nome, voz, inicio, fim, atraso, legenda, destaque)
 P=[('garfo',3.1,[('so','m',.18,2.52,.68,'SÓ COME QUANDO TODO MUNDO CHEGAR!',0)]),('falta',1.35,[('tioF','m',3.5,4.56,.15,'FALTA O SEU TIO!',1)]),('pensa',.95,[]),
 ('tio',2.6,[('ocup','t',.1,1.2,1.3,'TÁ OCUPADO!',1)]),('japao',1.6,[('jap','m',5.26,6.64,.12,'E O SEU PRIMO DO JAPÃO?!',0)]),('furo',2.7,[('bom','j',.02,.92,1.6,'Bom dia?',1)]),
@@ -11,7 +11,7 @@ P=[('garfo',3.1,[('so','m',.18,2.52,.68,'SÓ COME QUANDO TODO MUNDO CHEGAR!',0)]
 ('reclama',3.75,[('gente','m',7.34,8.72,.5,'Ainda falta gente.',0),('quem','k',.1,.4,2.0,'Quem?',0),('todo','m',9.18,10.28,2.55,'TODO MUNDO!',1)]),('ta',1.15,[('ta','k',1.46,1.84,.5,'Tá.',1)]),
 ('mundo',3.0,[]),('passas',3.9,[('arroz','e',4.18,5.52,.75,'TROUXE ARROZ COM PASSAS!',1)]),('quase',2.1,[('um','m',11.06,11.84,1.0,'Falta um.',1)]),('viram',1.7,[]),
 ('voce',2.05,[('ahe','k',2.58,3.88,.5,'Ah, é.',1)]),('celular',2.2,[]),('mao',3.0,[('lavou','m',12.5,13.32,.95,'Já lavou a mão?',1)]),('fila',3.3,[('frente','k',4.3,5.36,1.6,'Eu tô na sua frente.',0)]),
-('cachorro',2.4,[]),('sobrou',3.5,[('sobrou','k',5.86,6.88,.35,'Sobrou o arroz.',0)])]
+('engole',2.5,[]),('cachorro',2.6,[('cade','c',.06,1.5,.12,'CADÊ O PERU?!',1)]),('sobrou',3.5,[('sobrou','k',5.86,6.88,.35,'Sobrou o arroz.',0)])]
 C=[];L=[];G={};fim={};t=0
 for nome,d,fs in P:
     C.append((nome,round(t,3)))
@@ -19,7 +19,7 @@ for nome,d,fs in P:
     t+=d
 DUR=round(t+.12,2); n=int(DUR*SR); st=dict(C); en={c[0]:(C[i+1][1] if i+1<len(C) else DUR) for i,c in enumerate(C)}; tr={k:np.zeros(n) for k in 'kmtsejrn'}
 for k,(q,a,b,at,lg,hi) in G.items():
-    x,v=src[q]; s=x[int(a/v*SR):int(b/v*SR)].copy(); s*=.17/np.sqrt(np.mean(s[abs(s)>.02]**2))*(.8 if k in ('um','gente') else 1); r=300; s[:r]*=np.linspace(0,1,r); s[-r:]*=np.linspace(1,0,r); i=int(at*SR); w=q; s=s[:n-i]; tr[w][i:i+len(s)]+=s; fim[k]=at+len(s)/SR; L.append([at,fim[k]+.06,lg,hi,w])
+    x,v=src[q]; s=x[int(a/v*SR):int(b/v*SR)].copy(); s*=.17/np.sqrt(np.mean(s[abs(s)>.02]**2))*(.8 if k in ('um','gente') else 1); r=300; s[:r]*=np.linspace(0,1,r); s[-r:]*=np.linspace(1,0,r); i=int(at*SR); w='m' if q=='c' else q; s=s[:n-i]; tr[w][i:i+len(s)]+=s; fim[k]=at+len(s)/SR; L.append([at,fim[k]+.06,lg,hi,w])
 def parte(k,tempo,l1,l2,h1=0,h2=1):
     global L; a=G[k][3]; w=[l for l in L if abs(l[0]-a)<1e-6][0]; L.remove(w); v=src[G[k][0]][1]; c=a+(tempo-G[k][1])/v; L+=[[a,c,l1,h1,w[4]],[c,w[1],l2,h2,w[4]]]; return c
 parte('so',.86,'SÓ COME','QUANDO TODO MUNDO CHEGAR!',0,1); parte('rapi',3.08,'É RAPIDINHO, MOÇO!','É RAPIDINHO!',0,1)
@@ -27,7 +27,7 @@ L=[[a,min(b,min([x for x in en.values() if x>a+.01])),s,h,w] for a,b,s,h,w in L]
 nf=int(round(DUR*30)); env={}
 for k,v in tr.items():
     e=np.array([np.sqrt(np.mean(v[int(f/30*SR):int(f/30*SR)+1600]**2)) for f in range(nf)]); env[k]=[round(float(min(1,x/max(e.max(),1e-6)*1.25)),3) for x in e]; env['b'+k]=[.5]*nf
-M={k:v[3] for k,v in G.items()}; M['farroz']=fim['arroz']; M['flavou']=fim['lavou']; M['fsobrou']=fim['sobrou']
+M={k:v[3] for k,v in G.items()}; M['farroz']=fim['arroz']; M['flavou']=fim['lavou']; M['fsobrou']=fim['sobrou']; M['fcade']=fim['cade']
 json.dump(dict(dur=DUR,cenas=C,leg=L,env=env,m={k:round(v,3) for k,v in M.items()}),open(f'{H}/tempo.json','w'),ensure_ascii=False)
 rng=np.random.default_rng(5); fx=np.zeros(n); q=lambda d: np.arange(int(d*SR))/SR
 def filt(s,lo,hi): f=np.fft.rfftfreq(len(s),1/SR); return np.fft.irfft(np.fft.rfft(s)/(1+(f/hi)**4)*((f/lo)**4/(1+(f/lo)**4)),len(s))
@@ -74,8 +74,8 @@ def gente8(at,d,k):   # murmurio de multidao: vozes graves e medias
     for i in range(26): f=95+240*rng.random(); s+=np.sign(np.sin(2*np.pi*f*x+4*np.sin(2*np.pi*(2+4*rng.random())*x+i)))*np.clip(np.sin(2*np.pi*(1.5+3*rng.random())*x+i*2),0,1)
     s=filt(s,200,1600); s/=np.percentile(abs(s),99.5); add(s*np.minimum(1,x*8)*np.minimum(1,(d-x)*12),at,k)
 S=st
-g2(0,S['garfo']+.6,132); groove(S['garfo']+.66,S['falta'],126,.6); g2(S['falta'],S['pensa'],132); g2(S['tio'],S['japao'],144,1.05); g2(S['japao'],S['furo'],132); g2(S['furo'],S['furo']+1.45,150,1.05); g2(S['noel'],S['renas'],156,1.1); g2(S['renas'],S['reclama'],138); groove(S['reclama'],M['quem']-.15,120,.6); g2(M['todo']-.05,S['ta'],150,1.1); g2(S['mundo'],S['passas'],176,1.2,2); g2(S['passas'],M['farroz']-.02,144,1,2); g2(S['cachorro'],S['sobrou'],132); g2(M['fsobrou']+.15,DUR-.1,138,.9)
-for c in ('falta','tio','japao','furo','noel','renas','reclama','mundo','passas','cachorro'): passa(S[c])
+g2(0,S['garfo']+.6,132); groove(S['garfo']+.66,S['falta'],126,.6); g2(S['falta'],S['pensa'],132); g2(S['tio'],S['japao'],144,1.05); g2(S['japao'],S['furo'],132); g2(S['furo'],S['furo']+1.45,150,1.05); g2(S['noel'],S['renas'],156,1.1); g2(S['renas'],S['reclama'],138); groove(S['reclama'],M['quem']-.15,120,.6); g2(M['todo']-.05,S['ta'],150,1.1); g2(S['mundo'],S['passas'],176,1.2,2); g2(S['passas'],M['farroz']-.02,144,1,2); g2(S['engole'],S['engole']+.72,132); g2(S['cachorro'],M['fcade']+.05,150); g2(M['fsobrou']+.15,DUR-.1,138,.9)
+for c in ('falta','tio','japao','furo','noel','renas','reclama','mundo','passas','engole'): passa(S[c])
 bum(0,.6); [sino(.03+i*.08,1046+i*160,.06,.5) for i in range(5)]; T0=S['garfo']+.62; bat(T0,1.1,400,7000); bat(T0,.6,80,500); [sino(T0+.05+i*.13,2900+i*170,.06,.35) for i in range(4)]
 [cliq(S['pensa']+.2+i*.0,.2) for i in range(1)]; sino(S['pensa']+.72,1760,.12,.7)
 x0=S['tio']; carr(x0+.05,.7); fisga(x0+.8); sobe(x0+.8,.5,900,260,.1); bum(x0+1.3,.9); bat(x0+1.3,.6,1200,6000); agua(x0+1.32,.7,.22,500,6000); sino(x0+1.32,620,.12,.6)
@@ -94,7 +94,8 @@ bat(S['voce']+.98,.3,500,4000); carr(S['voce']+1.05,.4,.08); passa(S['voce']+1.6
 x0=S['celular']; passa(x0+.12,.35,.4); sino(x0+.92,3300,.14,.5); bat(x0+.92,.5,2000,9000); carr(x0+1.05,.65,.09); fisga(x0+1.75); vidro(x0+1.78,.35); sobe(x0+1.75,.45,300,2600,.12); add(rui(.5,200,8000)*np.linspace(.2,1,int(.5*SR))**2,x0+1.72,.4)
 x0=S['mao']; bum(x0+.02,1.0,40,1.2); boing(x0+.05,.14,140); passa(x0+.55,.12,.4)
 gente8(S['fila'],1.5,.06); sino(S['fila']+.12,988,.12,.6); sino(S['fila']+.3,784,.12,.8); cliq(S['fila']+1.12,.25)
-x0=S['cachorro']; bum(x0+.05,.7); x=q(.95); f=78+26*np.sin(2*np.pi*3*x)-20*x; ph=2*np.pi*np.cumsum(f)/SR; add(np.tanh(2.2*np.sign(np.sin(ph))*(.6+.4*np.sin(2*np.pi*29*x))+rui(.95,80,700)*.8)*np.sin(np.pi*np.minimum(1,x/.95))**.5,x0+.75,.3); [bat(x0+1.75+i*.12,.1,150,900) for i in range(4)]
+x0=S['engole']; [sino(x0+.08+i*.16,1568,.03,.12) for i in range(3)]; sobe(x0+.72,.4,300,1500,.14); add(rui(.4,400,6000)*np.linspace(.2,1,int(.4*SR)),x0+.74,.3); bat(x0+1.13,1.0,100,3000); bum(x0+1.15,.7); boing(x0+1.2,.16,120); bat(x0+1.74,.4,300,2000); [bat(x0+1.97+i*.06,.4,1800,8000) for i in range(4)]; sino(x0+1.98,2200,.1,.4)
+x0=S['cachorro']; bum(x0+.05,.7); x0=M['fcade']+.12; x=q(.75); f=78+26*np.sin(2*np.pi*3*x)-20*x; ph=2*np.pi*np.cumsum(f)/SR; add(np.tanh(2.2*np.sign(np.sin(ph))*(.6+.4*np.sin(2*np.pi*29*x))+rui(.75,80,700)*.8)*np.sin(np.pi*np.minimum(1,x/.75))**.5,x0,.32)
 boing(M['fsobrou']+.2,.12,250); sino(M['fsobrou']+.62,1318,.1,.6); sino(M['fsobrou']+.72,1760,.1,.8)
 v=sum(tr.values()); du=np.convolve(abs(v),np.ones(2400)/2400,'same'); y=v*2.4+(fx+mu*.085)*(1-.45*np.clip(du*12,0,1)); y=np.tanh(y*.9)*.92
 with wave.open(f'{H}/som.wav','wb') as w: w.setparams((1,2,SR,0,'NONE','')); w.writeframes((y*32767).astype('<i2').tobytes())
