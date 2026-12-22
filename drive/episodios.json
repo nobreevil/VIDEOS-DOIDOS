@@ -1,6 +1,22 @@
 [
-  {"nome": "EP13 - De Olho.mp4", "arquivo": "ep13-completo/EP13-completo.mp4"},
-  {"nome": "EP14 - Eu fui no meu próprio velório.mp4", "arquivo": "ep14-velorio/EP14-velorio.mp4"},
-  {"nome": "EP15 - Tira o frango do congelador.mp4", "arquivo": "ep15-frango/EP15-frango.mp4"},
-  {"nome": "EP16 - Minha vó me transformou num planeta.mp4", "arquivo": "ep16-vovo/EP16-vovo.mp4"}
+ {
+  "nome": "EP13 - De Olho.mp4",
+  "arquivo": "ep13-completo/EP13-completo.mp4"
+ },
+ {
+  "nome": "EP14 - Eu fui no meu próprio velório.mp4",
+  "arquivo": "ep14-velorio/EP14-velorio.mp4"
+ },
+ {
+  "nome": "EP15 - Tira o frango do congelador.mp4",
+  "arquivo": "ep15-frango/EP15-frango.mp4"
+ },
+ {
+  "nome": "EP16 - Minha vó me transformou num planeta.mp4",
+  "arquivo": "ep16-vovo/EP16-vovo.mp4"
+ },
+ {
+  "nome": "EP17 - Vendi minha alma por um X-bacon.mp4",
+  "arquivo": "ep17-xbacon/EP17-xbacon.mp4"
+ }
 ]
