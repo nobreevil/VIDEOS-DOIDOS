@@ -54,11 +54,16 @@ def metal(s,v=.1,f=1900):
     q=t(.5); add(sum(np.sin(2*np.pi*f*r*q)*np.exp(-q*(9+5*i))/(i+1) for i,r in enumerate((1,1.47,2.09,2.56,3.3))),s,v,.2)
 def bate(s,v=.2,f=95): q=t(.25); add(freq(f+60*np.exp(-q*40))*np.exp(-q*18),s,v); add(rui(.12,200,2200)*np.exp(-t(.12)*40),s,v*.6)
 N5=21.1; metal(N5+.35,.07,1700); metal(N5+1.95,.05,2300)
-bate(N5+8.6,.12)
-M5=30.1; bate(M5+.12,.22); [passo(M5+.45+k*.36,.11) for k in range(4)]; add(rui(.35,1800,7000)*np.sin(np.pi*t(.35)/.35),M5+2.05,.10)
+bate(N5+8.68,.12)
+for k in (.03,.25,.46,.67,.9): passo(N5+k,.05,250,2200)          # Kleber de pe no chao
+for k in (2.92,3.3,3.41,3.77): passo(N5+k,.10)                   # pai contorna a mesa
+for k in (.15,.49,.83,1.16): passo(28.0+k,.10)                   # pai vai embora
+D5=32.75; add(rui(.3,1500,8000)*np.exp(-t(.3)*14),D5+.37,.14); bate(D5+.39,.10,130)
+for k,f in ((.46,3900),(.60,4400),(.72,4100),(.86,4700),(.95,4300),(1.05,4500)): metal(D5+k,.05,f)
+M5=30.1; bate(M5+.12,.22); [passo(M5+k,.12) for k in (.55,.88,1.22,1.56)]; [passo(M5+k,.05,250,2200) for k in (.63,.85,1.07,1.29)]; add(rui(.35,1800,7000)*np.sin(np.pi*t(.35)/.35),M5+2.05,.10)
 for s0,f in ((.0,2600),(1.3,3100),(2.35,2850),(3.1,3300)):   # passarinho da manha
     q=t(.16); add(freq(f+500*np.sin(2*np.pi*14*q))*np.sin(np.pi*q/.16),M5+s0+.5,.022,-.5); add(freq(f*1.1+400*np.sin(2*np.pi*11*q))*np.sin(np.pi*q/.16),M5+s0+.72,.018,-.5)
-metal(M5+4.75,.05,1250); add(rui(.25,900,5000)*np.sin(np.pi*t(.25)/.25),M5+5.55,.09); metal(M5+6.55,.09,980); bate(M5+6.57,.06,140)
+metal(M5+4.63,.05,1250); add(rui(.25,900,5000)*np.sin(np.pi*t(.25)/.25),M5+5.55,.09); metal(M5+6.4,.09,980); bate(M5+6.42,.06,140)
 CLQ=[48.75,49.5,50.25,51.0]
 for i,s0 in enumerate(CLQ):
     for k in range(9): add(rui(.012,2500,8000)*np.exp(-t(.012)*250),s0-.42+k*.045,.055)
@@ -74,7 +79,7 @@ x=x[:,:N]*.62
 # vozes: (arquivo, inicio, fim, instante no video, quem, volume)
 def ler(f,ch=1): return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f'audio/{f}.mp3','-ac',str(ch),'-ar',str(SR),'-f','f32le','-'],capture_output=True,check=True).stdout,np.float32).reshape(-1,ch).T
 F=[('narrador1',0,20.8,.25,'n',1),('narrador1',21.9,23.4,28.2,'n',1),('narrador1',23.5,27.82,30.25,'n',1),('narrador1',27.84,30.3,34.7,'n',1),('narrador1',30.36,36.27,42.3,'n',1),('narrador1',36.28,38.78,51.95,'n',1),('narrador1',38.8,40.28,54.75,'n',1),('narrador1',40.29,42,56.75,'n',1),
-('kleber5',0,2.95,21.6,'k',.95),('kleber5',4.4,5.76,37.9,'k',.95),('pai1',.03,2.95,24.75,'p',1),('pai1',3.88,5.12,40.0,'p',1)]
+('kleber5',0,2.95,21.6,'k',.95),('kleber5',4.4,5.76,37.9,'k',.95),('pai2',0,3.05,24.85,'p',1),('pai2',3.95,5.12,40.0,'p',1)]
 voz=np.zeros(N); por={k:np.zeros(N) for k in 'nkp'}; cache={}
 for f,a,b,at,q,v in F:
     if f not in cache: cache[f]=ler(f)[0]
