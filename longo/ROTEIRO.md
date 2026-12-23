@@ -1,193 +1,258 @@
 # E SE VOCÊ FOSSE CRIADO POR UM LADRÃO?
 
-## 1. A noite (bebê)
-*A cena da prévia, igual: ele sai com a trouxa, entala na porta, tropeça no cesto.*
+# FASE 1: SÓ VOCÊ NÃO SABE
+
+### 1. A noite (bebê)
+*A cena da prévia: ele sai com a trouxa, entala na porta, tropeça no cesto.*
 
 **NARRADOR:** E se você fosse criado por um ladrão?
-**NARRADOR:** Três da manhã. Um homem sai de uma casa que não é dele, com uma trouxa nas costas.
-**NARRADOR:** Ele tropeça num cesto. E dentro do cesto tem você.
+**NARRADOR:** Três da manhã. Um homem arromba uma casa, enche uma trouxa e tropeça num cesto. Dentro do cesto tem você.
 
 *O bebê aperta o nariz dele. Ele olha pros dois lados.*
 
-**NARRADOR:** Ele podia ter ido embora sozinho. Mas te levou junto.
-**NARRADOR:** Foi assim que você ganhou um pai.
+**NARRADOR:** Ele te leva junto. E vira seu pai.
+**NARRADOR:** Então fica combinado: seu pai é ladrão. Todo mundo aqui já sabe. Menos você.
 
-## 2. O trabalho dele (5 anos)
-**NARRADOR:** Com cinco anos, você não sabe com o que ele trabalha. Só sabe que é de noite.
+### 2. Cinco anos
+*Noite. Ele veste a roupa escura, põe a lanterna na testa e pega uma bolsa pesada de ferramentas.*
 
-*Roupa escura, lanterna na testa, uma bolsa pesada de ferramentas.*
-
-**KLEBER:** Pai, onde você vai?
-**PAI:** Trabalhar. A dona Edna tá aqui do lado. E se baterem na porta?
-**KLEBER:** Não abro, não falo meu nome e fico quietinho.
-**PAI:** Isso.
-**NARRADOR:** De manhã ele volta com pão quente e um bolo de dinheiro amassado. Guarda tudo numa lata, em cima do armário.
+**KLEBER:** Pai, por que você trabalha de noite?
+**PAI:** Porque de noite é quando precisam de mim.
+**NARRADOR:** Você achou bonito.
+**NARRADOR:** De manhã ele volta com pão quente e um bolo de dinheiro amassado. Guarda numa lata, em cima do armário.
 **KLEBER:** O que tem na lata?
-**PAI:** Um dia você vai saber.
-**NARRADOR:** Quando passa uma viatura, ele troca de calçada. Quando alguém tira foto, ele sai da frente.
-**NARRADOR:** E quando você não consegue dormir, ele pega um cofre velho, senta do lado da sua cama e fica girando o disco.
+**PAI:** Um dia eu te conto.
+**NARRADOR:** E quando você não dorme, ele senta do lado da cama com um cofre velho, e gira o disco.
 
 *Quatro voltas, sempre iguais. Clique. Clique. Clique. Clique. Kleber apaga.*
 
-**NARRADOR:** As outras crianças têm canção de ninar. Você tem isso.
+**NARRADOR:** As outras crianças têm canção de ninar. Você tem isso. E não acha nada estranho.
 
-## 3. As brincadeiras (8 anos)
+### 3. Oito anos
 **NARRADOR:** Com oito anos, ele brinca com você todo dia.
 **PAI:** Calcanhar primeiro, depois a ponta. Quem fizer barulho lava a louça.
 **NARRADOR:** Você nunca mais lavou louça.
-**PAI:** Agora o cadeado. Valendo!
-**KLEBER:** Onze segundos!
-**PAI:** Semana passada foi nove.
-**NARRADOR:** E uma vez por mês, no meio da noite, ele te acorda.
-**PAI:** Chegou gente na porta. Por onde a gente sai?
-**KLEBER:** Janela, muro, casa da dona Edna.
+**NARRADOR:** E uma vez por mês, no meio da noite, tem a brincadeira da porta.
+**PAI:** Chegou gente. Por onde você sai?
+**KLEBER:** Pela janela!
 **PAI:** E leva o quê?
 **KLEBER:** Nada. Só eu.
 **PAI:** Só você.
 
-*Ele encosta a janela na volta, mas não fecha.*
+*Na volta, ele encosta a janela, mas não fecha.*
 
 **PAI:** De lugar bom, a gente deixa a janela aberta. Pra poder voltar.
 **NARRADOR:** A deste canal fica ali embaixo. É o botão de se inscrever.
-**NARRADOR:** Na escola, você brinca de esconde-esconde. Acaba o recreio, e ninguém te acha. Acaba a aula, e ninguém te acha.
-**NARRADOR:** Você só aparece quando a professora fica trancada pra fora da sala. Você pede o grampo do cabelo dela.
 
-*Clique. A porta abre. A turma inteira muda.*
+*Dia. Praça. O pai compra pipoca. Um policial simpático mostra a algema pro Kleber.*
 
-**PROFESSORA:** Onde você aprendeu isso?
-**KLEBER:** Com meu pai!
-**PROFESSORA:** E seu pai trabalha com o quê?
-**KLEBER:** De noite.
+**POLICIAL:** Essa aqui ninguém abre, campeão.
 
-*O sorriso dela vai sumindo.*
+*Clique, clique. A algema cai aberta.*
 
-## 4. O que ele esconde (12 anos)
-**NARRADOR:** Com doze anos, você resolve ir atrás dele.
+**KLEBER:** Nove segundos!
+**POLICIAL:** Quem te ensinou isso?
+**KLEBER:** Meu pai!
+**POLICIAL:** E cadê o seu pai?
 
-*Kleber segue o pai pela rua escura, sem barulho. Do outro lado da rua, vê o pai ajoelhado numa porta, com as ferramentas.*
+*Os dois olham pro banco. Só tem um saco de pipoca, ainda balançando.*
 
-**NARRADOR:** Ele leva nove segundos. A porta abre, e ele entra.
+### 4. Dez anos
+**NARRADOR:** Com dez anos, chega o dia de levar o pai na escola, pra contar a profissão.
+**NARRADOR:** Você insistiu muito.
+
+*O pai na frente da turma, suando.*
+
+**DINHO:** O que o senhor faz?
+**PAI:** Eu abro porta.
+**DINHO:** De quem?
+**PAI:** De todo mundo.
+**DINHO:** E as pessoas estão em casa?
+**PAI:** Geralmente, não.
+
+*Silêncio. A professora puxa a bolsa pra mais perto. Kleber aplaude sozinho, orgulhoso.*
+
+### 5. Doze anos
+**NARRADOR:** Com doze, você quer ver ele trabalhando. E vai atrás, escondido.
+**NARRADOR:** Calcanhar primeiro, depois a ponta. Ele nem percebe.
+
+*De longe, atrás de um muro, Kleber vê o pai ajoelhado numa porta, com a lanterna. A porta abre. Ele entra.*
+
 **NARRADOR:** Aquela casa não é a de vocês.
 
-*Kleber corre pra casa. Embaixo da cama do pai, uma caixa: um gorro com lanterna e um jornal velho.*
+*Kleber corre pra casa. Embaixo da cama do pai, uma caixa: um gorro pequeno com lanterna e um jornal velho.*
 
-**NARRADOR:** "Casa é arrombada de madrugada. Vizinho viu um homem fugindo com uma trouxa."
-**NARRADOR:** Você olha a data. É o dia do seu aniversário.
+**NARRADOR:** "Casa é arrombada de madrugada. Vizinho viu um homem fugir com uma trouxa." Na foto, a casa. Na data, o dia do seu aniversário.
 
-*Cortes rápidos: o cadeado, a janela, o cofre, "calcanhar primeiro".*
+*Cortes rápidos: a algema, a janela, o cofre, "eu abro porta", o banco vazio.*
 
-**NARRADOR:** Ele nunca esteve brincando com você. Ele estava te ensinando.
+**NARRADOR:** Pronto. Agora todo mundo sabe.
 
-*De manhã. Pão quente na mesa. O pai olha o tênis do Kleber, sujo de lama.*
+# FASE 2: A BOMBA
+
+### 6. O segredo troca de lado
+*Manhã. Pão quente na mesa.*
 
 **PAI:** Dormiu bem?
 **KLEBER:** Dormi.
-**NARRADOR:** Foi a primeira mentira que você contou pra ele. E ele percebeu.
-
-## 5. A pergunta (15 anos)
-**NARRADOR:** Com quinze anos, você já não brinca. E já não come o pão.
-**DINHO:** Kleber, sumiu a minha bicicleta. O cadeado não tem um arranhão.
-**KLEBER:** Não fui eu.
-**DINHO:** E quem mais sabe fazer isso?
-**NARRADOR:** Você sabe quem.
-
-*Cozinha, noite. O pai arruma a bolsa de ferramentas.*
-
+**NARRADOR:** Agora é ele que não sabe que você sabe.
+**NARRADOR:** Você para de brincar. Para de comer o pão. E passa três anos esperando ele contar.
+**NARRADOR:** Com quinze, você cansa.
 **KLEBER:** Você é ladrão?
 
-*Ele para. Fecha a bolsa devagar.*
+*Ele para. Fecha a bolsa de ferramentas devagar.*
 
 **PAI:** Eu já roubei.
-**KLEBER:** E você se arrepende?
+**KLEBER:** E se arrepende?
 **PAI:** Não. Eu faria de novo.
-**NARRADOR:** Vocês moraram mais três anos na mesma casa. Quase sem conversar.
-**NARRADOR:** Com dezoito, você foi embora. Pela porta.
+**NARRADOR:** Era só ele ter dito que sim.
 
-*Ele não olha pra trás. A câmera olha: a janela do quarto dele ficou aberta.*
+### 7. O cartaz (18 anos)
+**NARRADOR:** Com dezoito, você vê um cartaz num poste. A foto é a mesma do jornal.
+**NARRADOR:** "Procuro o homem que arrombou a minha casa. Recompensa."
 
-## 6. A lata (20 anos)
-**NARRADOR:** Com vinte anos, você abre a porta e encontra a dona Edna.
-**EDNA:** Seu pai mandou te entregar.
+*Kleber passa reto. Para. Volta. Pega o telefone.*
 
-*A lata, cheia de dinheiro amassado. Um bilhete: "É seu."*
+**HOMEM:** Alô?
+**KLEBER:** Eu sei quem foi.
+**HOMEM:** Dezoito anos que eu espero essa ligação. Ele levou tudo que era meu.
+**KLEBER:** E o que o senhor vai fazer com ele?
+**HOMEM:** Só conversar. Me dá o endereço.
 
-**NARRADOR:** Você não quer dinheiro roubado. Você quer devolver.
-**NARRADOR:** E só conhece um endereço. O do jornal.
+*Silêncio. Kleber olha a janela de casa. O pai está lá dentro, colocando dois pratos na mesa.*
 
-*A casa do começo, vinte anos depois: mato alto, tábuas na janela, uma placa desbotada: "Lacrado pela Justiça".*
+**NARRADOR:** E você dá.
+**HOMEM:** Amanhã, às seis da manhã, eu passo aí.
 
-**NARRADOR:** Ninguém entra ali desde aquela noite.
+*Relógio: 22h14.*
+
+**PAI:** Filho! Vem comer, tá esfriando!
+**NARRADOR:** Você não consegue nem olhar pra ele.
+
+### 8. A casa
+*Relógio: 3h02. Kleber acordado, com o jornal na mão.*
+
+**NARRADOR:** Faltam três horas. E você nem sabe o que ele roubou.
+
+*A casa do começo, dezoito anos depois: mato alto, tábuas, uma placa: "Lacrado pela Justiça".*
+
 **NARRADOR:** Muro. Calcanhar, depois a ponta. Cadeado, nove segundos.
-**NARRADOR:** Ele te ensinou bem.
 
-## 7. A casa
 *A lanterna passeia pela sala. Tudo coberto de pó: prataria, quadros, televisão antiga.*
 
-**NARRADOR:** Você veio devolver o que ele levou. Só que não falta nada.
-**NARRADOR:** No fim do corredor tem uma porta. A tranca fica do lado de fora.
+**NARRADOR:** Você procura o que está faltando. Não está faltando nada.
+**NARRADOR:** No fim do corredor tem um quarto. E a tranca fica do lado de fora.
 
 *Clique. Um quarto pequeno. Um berço sem lençol. No papel de parede, a mesma flor da trouxa.*
 
-**NARRADOR:** E do lado do berço, um cofre. Fechado.
+*Kleber encosta no armário. Ele desliza. Atrás, um cofre fechado.*
 
-*Ele se ajoelha. Encosta a mão no disco e gira, sem pensar. Quatro voltas. Clique. Clique. Clique. Clique.*
+**NARRADOR:** Você encosta a mão no disco. E a sua mão já sabe o caminho.
 
-**NARRADOR:** Você conhece essa senha. Você dormiu com ela a infância inteira.
+*Quatro voltas. Clique. Clique. Clique. Clique.*
 
-*O cofre abre. As pilhas de dinheiro estão todas lá, intactas.*
+**NARRADOR:** Era a sua canção de ninar.
 
-**NARRADOR:** Ele tinha a senha. Era só levar.
+*O cofre abre. Pilhas de dinheiro, intactas, com dezoito anos de pó.*
 
-*Kleber olha o dinheiro. Olha o berço. Olha a tranca do lado de fora.*
+**NARRADOR:** Ele tinha a senha. Era só levar. E ele não levou.
 
-## 8. A janela
-*Madrugada. A janela do quarto do Kleber continua aberta. Ele entra. O pai está sentado na cozinha, com pão e dois pratos.*
+*Kleber olha o dinheiro. Olha o berço. Olha a tranca do lado de fora. Pega o jornal: a data.*
 
-**PAI:** Demorou.
-**KLEBER:** Eu fui na casa. Não falta nada lá.
-**PAI:** Falta, sim.
+**KLEBER:** O que ele levou fui eu.
 
-*Ele olha pro Kleber. Volta pra noite do começo, agora por dentro.*
+*Relógio: 5h38.*
 
-**PAI:** Eu era chaveiro. Minha mulher tinha morrido, e eu devia o hospital inteiro. Pensei: uma vez só.
-**PAI:** O cofre já tava aberto. Aí você chorou.
+**NARRADOR:** E você acabou de dar o endereço dele pra quem te trancou.
+
+# FASE 3: O QUE NINGUÉM SABIA
+
+### 9. Seis da manhã
+*Kleber correndo pela cidade, sem se importar com barulho. Em casa, um homem de terno já está sentado na cozinha, na frente do pai.*
+
+**HOMEM:** Fiquei dezoito anos preso. E você, aqui, com o que é meu.
+
+*O pai vê o Kleber lá fora, pelo vidro. Fala baixo.*
+
+**PAI:** Filho. Janela.
+**NARRADOR:** Chegou gente. Por onde você sai? E leva o quê?
+
+*Kleber olha a janela aberta. Olha a porta.*
+
+**NARRADOR:** Dessa vez, você entra. Pela porta.
+
+*A porta bate. Os dois viram.*
+
+**HOMEM:** Quem é você?
+**KLEBER:** O seu dinheiro tá no cofre. Ele nunca encostou.
+**HOMEM:** Impossível. Então o que ele levou?
+**KLEBER:** Eu.
+
+*Silêncio longo. O homem olha pra ele. Olha o gorro pequeno na mão dele.*
+
+**HOMEM:** E o dinheiro? Tá todo lá?
+
+*Kleber não responde. O pai fecha os olhos.*
+
+**KLEBER:** O senhor sabe onde é.
+
+*O homem sai apressado. Na casa velha, ele abre o cofre. Uma lanterna acende. É o policial da praça, de cabelo branco.*
+
+**POLICIAL:** Dezoito anos que a gente procura esse dinheiro. Um rapaz ligou.
+
+*Ele fecha a algema.*
+
+**POLICIAL:** Essa aqui só conheço um que abre.
+
+### 10. A verdade
+*Cozinha. Só os dois. O pão na mesa.*
+
+**KLEBER:** Fui eu que chamei ele.
+**PAI:** Eu sei. A parede é fina.
+**KLEBER:** E por que você não fugiu?
+**PAI:** Sua janela tava aberta. Achei que você ia voltar.
+
+*Pausa.*
+
+**KLEBER:** Me conta.
+
+*Volta pra noite do começo, agora por dentro.*
+
+**PAI:** Eu era chaveiro. Fui eu que instalei aquele cofre. Aí minha mulher ficou doente, e quando ela morreu eu devia o hospital inteiro. Pensei: uma vez só.
+**PAI:** Já tava com a mão no dinheiro. E você chorou.
 
 *Ele abre a tranca. O bebê, sozinho no escuro. Só se acalma quando ouve o disco girar.*
 
-**PAI:** Tinham te deixado trancado. E tinham ido embora.
+**PAI:** Tinham fugido naquela tarde. Foram presos na estrada. Perguntaram se tinha mais alguém na casa. Ele disse que não.
 
-*Ele fecha o cofre com o dinheiro dentro. Leva o cesto pra varanda. Volta e enche o lençol: roupinhas, cobertor, o abajur, a foto do bebê. Entala. Desentala. Tropeça no cesto. É a primeira cena do vídeo.*
+*Ele fecha o cofre com o dinheiro dentro. Leva o cesto pra varanda. Volta e enche o lençol: roupinhas, cobertor, o abajur dourado, a foto do bebê. Entala. Desentala. Tropeça no cesto. É a primeira cena do vídeo.*
 
-**PAI:** No hospital perguntaram o que eu era seu. Falei: pai.
-**KLEBER:** E quem me trancou?
-**PAI:** Foram presos na estrada, naquela noite. Nunca contaram de você pra ninguém. Eu passei vinte anos com medo de baterem na porta.
-
-*A lembrança: "E leva o quê?" "Nada. Só eu."*
-
+**PAI:** No hospital, perguntaram o que eu era seu. Falei: pai.
 **KLEBER:** Mas eu te segui. Eu vi você entrar numa casa.
 
-*A mesma cena dos doze anos. A câmera anda um metro pro lado: atrás do muro tem uma senhora de camisola, com um gato no colo.*
+*A mesma cena dos doze anos. A câmera anda um metro pro lado: tem uma senhora de camisola na calçada, com um gato no colo.*
 
 **SENHORA:** Graças a Deus, moço! Bateu o vento e eu fiquei pra fora!
 **PAI:** Chaveiro. Vinte e quatro horas.
-**KLEBER:** Por que você não me contou?
+
+*Kleber ri, chorando.*
+
+**KLEBER:** Por que você nunca me contou?
 **PAI:** Eu ia ter que contar que te deixaram. Preferi que você tivesse vergonha de mim.
-
-*Silêncio.*
-
-**KLEBER:** E os cadeados?
+**KLEBER:** E os cadeados? As brincadeiras?
 **PAI:** Eu te encontrei trancado. Jurei que nunca mais ia ter uma porta que você não abrisse.
 
-*Kleber abraça ele. O pão fica na mesa.*
+*Kleber abraça ele.*
 
-*Dia. Uma oficina pequena, com placa nova: "Chaveiro Pai e Filho". A lata vazia no balcão. Dinho passa de bicicleta.*
+### 11. O fim
+*Dia. O pai tira a lata de cima do armário e entrega. Corta: uma oficina pequena, placa nova: "Chaveiro Pai e Filho".*
 
-**DINHO:** Kleber, achei! Tinha esquecido na padaria!
-**KLEBER:** Faz cinco anos!
+**NARRADOR:** E a lata? Era pra isso.
 **NARRADOR:** E você, o que te ensinaram que só foi entender depois de grande? Conta aqui embaixo.
 
 *Noite. A janela da casa, aberta. A câmera vai se afastando.*
 
-**NARRADOR:** Eu te falei que você foi criado por um ladrão. E eu não menti.
-**NARRADOR:** Ele roubou uma vez na vida.
+**NARRADOR:** No começo, eu falei que todo mundo aqui sabia, menos você.
+**NARRADOR:** Eu errei. Ninguém aqui sabia.
+**NARRADOR:** Seu pai só roubou uma vez na vida.
 **NARRADOR:** E foi você.
