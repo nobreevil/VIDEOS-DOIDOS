@@ -95,7 +95,7 @@
 
 *Cortes rápidos: a algema, a janela, o cofre, "eu abro porta", o banco vazio.*
 
-**NARRADOR:** Pronto. Agora todo mundo sabe.
+**NARRADOR:** Pronto. Agora você também sabe.
 
 # FASE 2: A BOMBA
 
@@ -130,7 +130,7 @@
 
 *Silêncio. Kleber olha a janela de casa. O pai está lá dentro, colocando dois pratos na mesa.*
 
-**NARRADOR:** E você dá.
+**NARRADOR:** E você entrega o endereço do seu próprio pai.
 **HOMEM:** Amanhã, às seis da manhã, eu passo aí.
 
 *Relógio: 22h14.*
@@ -145,7 +145,7 @@
 
 *A casa do começo, dezoito anos depois: mato alto, tábuas, uma placa: "Lacrado pela Justiça".*
 
-**NARRADOR:** Muro. Calcanhar, depois a ponta. Cadeado, nove segundos.
+**NARRADOR:** Você pula o muro sem fazer barulho. E abre o cadeado em nove segundos.
 
 *A lanterna passeia pela sala. Tudo coberto de pó: prataria, quadros, televisão antiga.*
 
@@ -184,11 +184,11 @@
 *O pai vê o Kleber lá fora, pelo vidro. Fala baixo.*
 
 **PAI:** Filho. Janela.
-**NARRADOR:** Chegou gente. Por onde você sai? E leva o quê?
+**NARRADOR:** É a brincadeira de vocês. Quando chega gente, você foge pela janela.
 
 *Kleber olha a janela aberta. Olha a porta.*
 
-**NARRADOR:** Dessa vez, você entra. Pela porta.
+**NARRADOR:** Só que dessa vez você não foge. Você entra pela porta.
 
 *A porta bate. Os dois viram.*
 
@@ -207,11 +207,11 @@
 
 *O homem sai apressado. Na casa velha, ele abre o cofre. Uma lanterna acende. É o policial da praça, de cabelo branco.*
 
-**POLICIAL:** Dezoito anos que a gente procura esse dinheiro. Um rapaz ligou.
+**POLICIAL:** Dezoito anos que a polícia procura esse dinheiro. Um rapaz ligou e contou onde tava.
 
 *Ele fecha a algema.*
 
-**POLICIAL:** Essa aqui só conheço um que abre.
+**POLICIAL:** Essa algema aqui, até hoje, só um menino conseguiu abrir.
 
 ### 10. A verdade
 *Cozinha. Só os dois. O pão na mesa.*
@@ -256,12 +256,12 @@
 ### 11. O fim
 *Dia. O pai tira a lata de cima do armário e entrega. Corta: uma oficina pequena, placa nova: "Chaveiro Pai e Filho".*
 
-**NARRADOR:** E a lata? Era pra isso.
+**NARRADOR:** Lembra da lata de dinheiro em cima do armário? Ele tava juntando pra abrir uma oficina com você.
 **NARRADOR:** E você, o que te ensinaram que só foi entender depois de grande? Conta aqui embaixo.
 
 *Noite. A janela da casa, aberta. A câmera vai se afastando.*
 
 **NARRADOR:** No começo, eu falei que todo mundo aqui sabia, menos você.
-**NARRADOR:** Eu errei. Ninguém aqui sabia.
+**NARRADOR:** Eu errei. A verdade, ninguém aqui sabia.
 **NARRADOR:** Seu pai só roubou uma vez na vida.
 **NARRADOR:** E foi você.
