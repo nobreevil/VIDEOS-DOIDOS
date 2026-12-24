@@ -1,14 +1,14 @@
 # Som do EP24: vozes e trilha da ElevenLabs, efeitos sintetizados
 import numpy as np, wave, json, subprocess, os
-os.chdir(os.path.dirname(os.path.abspath(__file__))); SR=48000; DUR=68; N=SR*DUR; L=np.zeros(N+SR*4); R=np.zeros(N+SR*4); rg=np.random.default_rng(5)
+os.chdir(os.path.dirname(os.path.abspath(__file__))); SR=48000; DUR=72; OFF=0; N=SR*DUR; L=np.zeros(N+SR*4); R=np.zeros(N+SR*4); rg=np.random.default_rng(5)
 t=lambda d: np.arange(int(d*SR))/SR
 def add(x,s,v=1,p=0):
-    i=int(s*SR); n=min(len(x),len(L)-i); L[i:i+n]+=x[:n]*v*min(1,1-p); R[i:i+n]+=x[:n]*v*min(1,1+p)
+    i=int((s+OFF)*SR); n=min(len(x),len(L)-i); L[i:i+n]+=x[:n]*v*min(1,1-p); R[i:i+n]+=x[:n]*v*min(1,1+p)
 def rui(d,a,b):
     n=int(d*SR); X=np.fft.rfft(rg.normal(size=n)); f=np.fft.rfftfreq(n,1/SR); X*=np.exp(-(np.log((f+1)/np.sqrt(a*b))/np.log(b/a)*1.8)**2); x=np.fft.irfft(X,n); return x/np.abs(x).max()
 fq=lambda f: np.sin(2*np.pi*np.cumsum(f)/SR)
 def le(f): return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f'audio/{f}.mp3','-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout,'f4').astype(float)
-D=json.load(open('falas.json')); F=D['F']; A={n:le(n) for n in ('kleber','mae')}; env={}; VO=np.zeros(len(L))
+D=json.load(open('falas.json')); F=D['F']; A={n:le(n) for n in ('kleber','kleber2','mae')}; env={}; VO=np.zeros(len(L))
 def corta(x,s):  # acha o ponto mais quieto perto do corte
     a=max(0,int((s-.07)*SR)); b=min(len(x),int((s+.07)*SR)); w=480
     if b-a<w*2: return min(len(x),max(0,int(s*SR)))
@@ -27,7 +27,7 @@ open("vo.tmp","w").close(); os.remove("vo.tmp")
 m=le('musica'); du=np.convolve(VO,np.ones(9600)/9600,'same'); du=1-.45*np.minimum(1,du*7)
 def mus(de,at,ate,v,ent,sai):
     n=int((ate-at)*SR); x=m[int(de*SR):int(de*SR)+n].copy(); n=len(x); a,b=int(ent*SR),int(sai*SR); x[:a]*=np.linspace(0,1,a); x[-b:]*=np.linspace(1,0,b); i=int(at*SR); add(x*du[i:i+n],at,v)
-mus(0.2,0,8.55,1.7,.05,.2); mus(12.1,8.5,19.05,.45,.02,.1); mus(24.0,19.05,31.7,.45,.05,.1); mus(43.2,43.0,57.5,.6,.6,.15); mus(60.0,59.55,66.9,.4,.05,.1)
+mus(0.2,0,8.55,1.7,.05,.2); mus(12.1,8.5,23.05,.45,.02,.1); mus(24.0,23.05,35.7,.45,.05,.1); mus(43.2,47.0,61.5,.6,.6,.15); mus(60.0,63.55,70.9,.4,.05,.1)
 grave=lambda s,v=.8: (add(fq(38+70*np.exp(-t(1.3)*14))*np.exp(-t(1.3)*3.2),s,v),add(rui(.5,80,900)*np.exp(-t(.5)*11),s,v*.35))
 def cora(s,v=.4):
     for d,k in ((0,1),(.2,.7)): add(fq(42+38*np.exp(-t(.25)*30))*np.exp(-t(.25)*15),s+d,v*k)
@@ -50,14 +50,15 @@ def lata(s,v=.3):
     add(rui(.05,400,4000)*np.exp(-t(.05)*60),s,v)
 # mae na porta
 nasce(.25); cai(5.45); cora(6.6,.4); cora(7.3,.45); cora(8.0,.45)
-toc(8.5,.25); nasce(8.62); cai(8.98); pano(9.95,.1); add(rui(.1,90,900)*np.exp(-t(.1)*30),10.1,.35)
+toc(8.5,.25); nasce(9.0); cai(10.5); pano(11.3,.1); add(rui(.1,90,900)*np.exp(-t(.1)*30),11.4,.35)
 def bateria(a,b,v=1):
     i=0
     while a+i*.115<b:
         x=a+i*.115; (bumbo(x,.42*v) if i%4 in (0,3) else caixa(x,.17*v,.4*(-1)**i)); prato(x,.03*v,.12); i+=1
         if i%8==0: prato(x,.09*v,.7)
-bateria(12.02,12.75); bateria(12.75,13.75,.4); bateria(13.75,15.2,.22); nasce(12.2)
-nasce(15.5); grave(17.3,.35)
+bateria(13.2,13.45,.8); bateria(13.43,16.5,.3); bateria(16.5,18.25,.2); nasce(15.25)
+pano(18.3,.05); nasce(19.8); pano(21.15,.09); add(rui(.15,90,900)*np.exp(-t(.15)*24),21.4,.4); grave(21.4,.3)
+OFF=4.0  # daqui em diante os tempos sao os da primeira versao
 plim(21.75,1568,.09,.8); plim(21.83,2093,.07,.8)
 for k in range(3): toc(23.65+k*.19,.6)
 pano(24.15,.12,.45); add(rui(.25,60,600)*np.exp(-t(.25)*14),24.78,.7); toc(24.8,.5)
@@ -75,4 +76,4 @@ lata(51.8,.1); pano(51.75,.05,.5)
 for k in range(9): sobe(55.05+k*.2,k*1.5)
 toc(59.4,.4); cai(59.95); grave(59.55,.5); lata(60.95,.6)
 lata(61.75,.1); nasce(62.45); plim(66.3,1175,.12,.7); plim(66.38,1568,.12,.9)
-x=np.stack([L,R],1)[:int(66.9*SR)]; k=int(.08*SR); x[-k:]*=np.linspace(1,0,k)[:,None]; x=np.tanh(x*1.05); w=wave.open('som.wav','wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((x/np.abs(x).max()*.95*32767).astype('<i2').tobytes()); print('ok',len(leg))
+x=np.stack([L,R],1)[:int(70.9*SR)]; k=int(.08*SR); x[-k:]*=np.linspace(1,0,k)[:,None]; x=np.tanh(x*1.05); w=wave.open('som.wav','wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((x/np.abs(x).max()*.95*32767).astype('<i2').tobytes()); print('ok',len(leg))
