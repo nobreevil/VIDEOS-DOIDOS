@@ -18,10 +18,12 @@ História por trás: o homem do telefone é o pai de sangue do Kleber. Viúvo, t
 
 ## 9. Seis da manhã
 *Kleber corre pra casa e entra pela janela que o pai deixa sempre aberta. O pai está sentado na cozinha, acordado.*
-[R] KLEBER: Fui eu que chamei ele.
+*Ele chega com a foto da parede e põe em cima da mesa.*
+[N] KLEBER: Pai, eu fiz uma besteira! Eu contei pro homem do cartaz onde a gente mora. Ele chega às seis!
 [R] PAI: Eu sei. Eu ouvi você no telefone.
+*A ligação de novo, vista por dentro: o pai para com o prato na mão.*
 [R] KLEBER: E por que você não fugiu?
-[N] PAI: Porque você merece saber a verdade. Eu fui no seu quarto te contar, e a cama tava vazia.
+[N] PAI: Porque você merece saber a verdade. Eu levantei pra te contar tudo, e a sua cama tava vazia.
 *Três batidas na porta. O pai fica de pé.*
 [N] PAI: Chegou gente. Ainda dá tempo. Por onde você sai?
 [R] NARRADOR: É a brincadeira de vocês. Quando chega gente, você foge pela janela.
@@ -42,9 +44,9 @@ História por trás: o homem do telefone é o pai de sangue do Kleber. Viúvo, t
 *Ele destranca o quarto. Põe o bebê no cesto e deixa o cesto na varanda. Volta e enche o lençol.*
 [N] PAI: Te botei num cesto, deixei na varanda e voltei pra pegar as suas roupas. Na pressa, ainda tropecei em você.
 *Entala na porta, tropeça no cesto: é a primeira cena do vídeo.*
-[N] HOMEM: Quando eu voltei, o berço tava vazio. Tive vergonha de contar. Falei pra polícia que você tava com a sua avó e que tinham roubado a casa.
+[N] HOMEM: Quando eu voltei, o berço tava vazio. Tive vergonha de contar. Falei pra polícia que você tava com a sua avó e que tinham roubado a casa. Por isso o cartaz só falava da casa. Eu nunca tive coragem de escrever que era o meu filho.
 
-[N] PAI: Eu ia te levar na polícia de manhã. Mas o jornal falou da porta arrombada, e não falou de bebê nenhum. Ninguém tava te procurando.
+[N] PAI: Eu ia te levar na polícia de manhã. Mas o jornal falou da porta arrombada, e não falou de bebê nenhum. Ninguém tava te procurando. O dia em que eu te encontrei virou o seu aniversário.
 [N] KLEBER: E o que o senhor quer agora?
 [N] HOMEM: Saber se você tava vivo. E agradecer a ele.
 *Ele aperta a mão do pai. Vai embora e arranca o próprio cartaz do poste.*

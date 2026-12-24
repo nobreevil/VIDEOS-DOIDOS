@@ -1,12 +1,13 @@
 # Som do video longo: vozes e musicas da ElevenLabs (pasta audio), efeitos sintetizados aqui
 import numpy as np, wave, json, subprocess, os
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
-SR=48000; DUR=521.8; OFF=0; N=int(SR*DUR); L=np.zeros(N+SR*3); R=np.zeros(N+SR*3); rg=np.random.default_rng(3)
+SR=48000; DUR=537.55; OFF=0; N=int(SR*DUR); L=np.zeros(N+SR*3); R=np.zeros(N+SR*3); rg=np.random.default_rng(3)
 t=lambda d: np.arange(int(d*SR))/SR
 MAPA=1
 def novo(x): return x+(21 if x>=460.75 else 19.5 if x>=395.35 else 11 if x>=379.35 else 10.5 if x>=370.15 else 2.5 if x>=363.15 else 0)
+def novo2(x): return x+(15.75 if x>=414.85 else 12.5 if x>=406.35 else 6.5 if x>=319.95 else 4.25 if x>=316.65 else 0)
 def add(x,s,v=1,p=0):
-    s=novo(s) if MAPA else s
+    s=s if MAPA==2 else novo2(novo(s) if MAPA else s)
     i=int((s+OFF)*SR); n=min(len(x),len(L)-i); L[i:i+n]+=x[:n]*v*min(1,1-p); R[i:i+n]+=x[:n]*v*min(1,1+p)
 hz=lambda m: 440*2**((m-69)/12)
 def pizz(m,d=.5):
@@ -248,6 +249,8 @@ def tranco(a,v=.07):   # soluco: folego preso em tres trancos
     for k in range(3): q=t(.12); add(rui(.12,500,2600)*np.sin(np.pi*q/.12)**2,a+k*.13,v*(1-.2*k))
 for k in (469.0,473.9,480.6,484.4,489.3,490.9): funga(k)
 for k in (471.45,477.5,480.1,487.3,488.6,490.2): tranco(k)
+MAPA=2
+bate(314.15,.12,190); papel(314.12,.12,.05); ar(324.25,326.5,.03); grilo(324.3,326.45,.02); passaro(413.2,419.0); passaro(427.5,430.4)
 MAPA=1
 # sala
 x=np.stack([L,R])
@@ -266,7 +269,9 @@ F=[('narrador1',0,20.8,.25,'n',1),('narrador1',21.9,23.4,28.2,'n',1),('narrador1
 ('pai5',2.7,3.85,193.45,'p',1),('kleber12',1.8,3.1,194.75,'k',.8),('narrador5',24.25,26.65,196.9,'n',1),('narrador5',26.65,32.05,199.65,'n',1),('narrador5',32.05,34.1,205.8,'n',1),('kleber18',0,1.2,208.25,'j',.95),('pai5',3.85,5.1,211.75,'p',.95),('kleber18',1.2,2.45,214.0,'j',.95),('pai5',5.1,7.3,215.95,'p',.95),('narrador5',34.1,36.2,220.4,'n',1),
 ('narrador5',36.2,41.55,223.5,'n',1),('narrador5',41.55,45.1,229.5,'n',1),('narrador5',45.1,49.2,234.0,'n',1),('homem7',0,.8,239.5,'h',.85),('kleber18',2.45,4.0,240.45,'j',.95),('homem7',.8,6.2,242.2,'h',.85),('kleber18',4.0,6.2,247.45,'j',.95),('homem7',6.2,7.5,249.9,'h',.85),('homem7',7.5,8.7,251.9,'h',.85),('narrador6',2.66,5.46,253.5,'n',1),('homem7',8.7,11.31,256.4,'h',.85),('pai5',7.3,9.8,261.0,'p',1),('narrador5',50.2,52.61,263.8,'n',1),
 ('kleber10',0,2.0,156.35,'k',1.05),
-('narrador8',0,3.6,267.3,'n',1),('narrador10',0,6.2,271.8,'n',1),('narrador10',6.2,11.35,279.2,'n',1),('narrador8',12.4,16.7,284.8,'n',1),('narrador10',11.4,15.65,293.6,'n',1),('kleber9',0,2.25,299.1,'j',1),('narrador10',15.65,20.48,302.5,'n',1),('kleber9',8.75,10.25,314.95,'j',1),('pai8',2.06,4.94,316.9,'p',1),('kleber9',10.25,11.78,320.15,'j',1),('pai10',0,6.17,322.1,'p',1),('pai10',6.17,9.75,330.4,'p',1),('narrador8',30.5,34.8,334.2,'n',1),('kleber18b',0,2.95,338.95,'j',1),('homem9',4.55,5.6,344.9,'m',1),('kleber18b',2.95,5.25,346.9,'j',1),('homem10',0,2.95,350.0,'m',1),('kleber18b',5.25,6.77,353.4,'j',1),('homem10',2.95,9.8,355.85,'m',1),('pai10',9.75,14.06,365.85,'p',1),('homem11',.3,2.5,362.95,'m',1),('pai10',14.06,16.35,370.5,'p',1),('pai11',0,3.25,372.8,'p',1),('pai11',3.25,8.1,375.8,'p',1),('pai10',16.35,19.82,380.8,'p',1),('pai11',8.1,13.4,384.8,'p',1),('pai11',13.4,21.1,406.5,'p',1),('pai10',24.54,28.4,390.5,'p',1),('pai10',28.4,31.38,394.7,'p',1),('homem10',9.8,17.85,398.0,'m',1),('kleber18b',6.77,8.3,415.1,'j',1),('homem10',17.85,20.96,417.2,'m',1),('kleber9',12.75,16.85,427.9,'j',1),('pai10',31.38,34.62,432.45,'p',1),('senhora10',0,4.8,435.9,'s',1),('pai8',38.72,41.76,441.0,'p',1),('kleber18b',8.3,10.85,448.3,'j',1),('pai10',34.62,37.97,451.3,'p',1),('kleber18b',10.85,12.2,455.1,'j',1),('pai10',37.97,45.17,456.85,'p',1),('kleber18b',12.2,13.6,464.6,'j',1),('pai10',45.17,46.96,466.6,'p',1),('kleber18c',.3,2.85,469.05,'j',1),('pai11',21.1,26.55,472.2,'p',1),('kleber18c',3.9,6.05,478.1,'j',1),('pai11',26.55,31.4,482.1,'p',1),('kleber18c',6.05,9.55,487.7,'j',.8),('narrador8',38.8,44.2,492.5,'n',1),('narrador8',44.25,49.3,498.5,'n',1),('narrador8',49.35,53.12,505.0,'n',1),('narrador8',53.2,56.35,509.4,'n',1),('narrador8',56.35,59.0,513.4,'n',1),('narrador8',59.05,61.15,517.2,'n',1)]
+('narrador8',0,3.6,267.3,'n',1),('narrador10',0,6.2,271.8,'n',1),('narrador10',6.2,11.35,279.2,'n',1),('narrador8',12.4,16.7,284.8,'n',1),('narrador10',11.4,15.65,293.6,'n',1),('kleber9',0,2.25,299.1,'j',1),('narrador10',15.65,20.48,302.5,'n',1),('pai8',2.06,4.94,316.9,'p',1),('kleber9',10.25,11.78,320.15,'j',1),('pai10',6.17,9.75,330.4,'p',1),('narrador8',30.5,34.8,334.2,'n',1),('kleber18b',0,2.95,338.95,'j',1),('homem9',4.55,5.6,344.9,'m',1),('kleber18b',2.95,5.25,346.9,'j',1),('homem10',0,2.95,350.0,'m',1),('kleber18b',5.25,6.77,353.4,'j',1),('homem10',2.95,9.8,355.85,'m',1),('pai10',9.75,14.06,365.85,'p',1),('homem11',.3,2.5,362.95,'m',1),('pai10',14.06,16.35,370.5,'p',1),('pai11',0,3.25,372.8,'p',1),('pai11',3.25,8.1,375.8,'p',1),('pai10',16.35,19.82,380.8,'p',1),('pai11',8.1,13.4,384.8,'p',1),('pai11',13.4,21.1,406.5,'p',1),('pai10',24.54,28.4,390.5,'p',1),('pai10',28.4,31.38,394.7,'p',1),('homem10',9.8,17.85,398.0,'m',1),('kleber18b',6.77,8.3,415.1,'j',1),('homem10',17.85,20.96,417.2,'m',1),('kleber9',12.75,16.85,427.9,'j',1),('pai10',31.38,34.62,432.45,'p',1),('senhora10',0,4.8,435.9,'s',1),('pai8',38.72,41.76,441.0,'p',1),('kleber18b',8.3,10.85,448.3,'j',1),('pai10',34.62,37.97,451.3,'p',1),('kleber18b',10.85,12.2,455.1,'j',1),('pai10',37.97,45.17,456.85,'p',1),('kleber18b',12.2,13.6,464.6,'j',1),('pai10',45.17,46.96,466.6,'p',1),('kleber18c',.3,2.85,469.05,'j',1),('pai11',21.1,26.55,472.2,'p',1),('kleber18c',3.9,6.05,478.1,'j',1),('pai11',26.55,31.4,482.1,'p',1),('kleber18c',6.05,9.55,487.7,'j',.8),('narrador8',38.8,44.2,492.5,'n',1),('narrador8',44.25,49.3,498.5,'n',1),('narrador8',49.35,53.12,505.0,'n',1),('narrador8',53.2,56.35,509.4,'n',1),('narrador8',56.35,59.0,513.4,'n',1),('narrador8',59.05,61.15,517.2,'n',1)]
+F=[(f,a,b,novo2(at),q,v) for f,a,b,at,q,v in F]
+F+=[('kleber18d',0,6.56,314.2,'j',1),('kleber18',2.45,4.0,324.45,'j',.6),('pai12',0,6.7,328.4,'p',1),('homem12',0,5.84,412.95,'m',1),('pai12',6.7,9.6,427.45,'p',1)]
 def mudo(x,c):   # leva o corte para o meio do silencio mais perto; nunca corta em cima de fala
     H=441; n=len(x)//H; q=np.sqrt((x[:n*H].reshape(-1,H)**2).mean(1))<.004; q=np.r_[True,True,q,True,True]; best=None; i=0
     while i<len(q):
@@ -289,6 +294,7 @@ voz=sum(por.values()); voz=np.tanh(voz*1.5)/1.5
 # musica: furtiva ate a fala do pai; a cancao entra quando o menino "achou bonito" e some para o cofre ser ouvido
 mus=np.zeros((2,N))
 def musica(f,de,at,ate,v,ent=.4,sai=1.2):
+    at,ate=novo2(at),novo2(ate)
     m=ler(f,2)[:,int(de*SR):].astype(float); n=min(m.shape[1],int((ate-at)*SR)); m=m[:,:n]*v; q=np.arange(n)/SR; i=int(at*SR); mus[:,i:i+n]+=m*np.minimum(1,q/ent)*np.minimum(1,(n/SR-q)/sai)
 musica('mus_furtiva',2.2,0,26.6,.62,.1,2.6); musica('mus_ninar',.45,27.7,59.6,.8,.8,1.3)
 musica('mus_furtiva',12.0,59.5,73.6,.62,.3,1.2); musica('mus_furtiva',2.2,74.6,88.9,.6,.8,2.0); musica('mus_ninar',.45,88.5,105.4,.8,.6,1.2); musica('mus_praca',0,105.1,126.35,.62,.15,.25); musica('mus_praca',8.0,129.8,137.0,.55,.2,.6); musica('mus_furtiva',12.0,137.0,150.9,.55,.3,.35); musica('mus_furtiva',2.2,160.4,170.2,.6,.4,1.0); musica('mus_tensa',0,169.2,187.45,.75,.8,.15); musica('mus_ninar',.45,196.6,208.6,.55,1.2,1.2); musica('mus_tensa',14,209.6,223.6,.55,1.5,1.5); musica('mus_tensa',4,226.0,234.2,.6,1.0,.8); musica('mus_tensa',10,233.8,260.6,.75,.6,.9); musica('mus_ninar',.45,260.9,266.5,.6,.5,1.0)
