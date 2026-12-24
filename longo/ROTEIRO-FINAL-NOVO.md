@@ -35,14 +35,16 @@ História por trás: o homem do telefone é o pai de sangue do Kleber. Viúvo, t
 [N] KLEBER: Meu pai é ele.
 
 ## 10. A verdade
-[N] HOMEM: Sua mãe tinha morrido. Eu não sabia cuidar de você. Naquela noite, eu te tranquei no quarto e saí pra beber.
+[N] HOMEM: Sua mãe tinha morrido. Eu não sabia cuidar de você. Naquela noite, eu te tranquei no quarto e saí pra beber. Só voltei dois dias depois.
 *A noite do começo, vista de fora: o pai passa na calçada com a bolsa de ferramentas e ouve um choro.*
-[N] PAI: Eu tava voltando de um serviço. Eu sou chaveiro, filho. Sempre fui. Ouvi um bebê chorando numa casa escura. Bati, chamei, ninguém veio. Aí eu abri.
-[N] PAI: Esperei até as três da manhã. Ninguém voltou. Eu não consegui te deixar lá.
+[N] PAI: Eu tava voltando de um serviço. Eu sou chaveiro, filho. Sempre fui. Ouvi um bebê chorando numa casa escura. Achei que tinha gente com você, e fui embora. Na noite seguinte, você ainda tava chorando. Já quase sem voz. Bati, chamei, ninguém veio. Aí eu abri.
+[N] PAI: Você tava com fome, trancado fazia dois dias. Eu não consegui te deixar lá.
 *Ele destranca o quarto. Põe o bebê no cesto e deixa o cesto na varanda. Volta e enche o lençol.*
 [N] PAI: Te botei num cesto, deixei na varanda e voltei pra pegar as suas roupas. Na pressa, ainda tropecei em você.
 *Entala na porta, tropeça no cesto: é a primeira cena do vídeo.*
 [N] HOMEM: Quando eu voltei, o berço tava vazio. Tive vergonha de contar. Falei pra polícia que você tava com a sua avó e que tinham roubado a casa.
+
+[N] PAI: Eu ia te levar na polícia de manhã. Mas o jornal falou da porta arrombada, e não falou de bebê nenhum. Ninguém tava te procurando.
 [N] KLEBER: E o que o senhor quer agora?
 [N] HOMEM: Saber se você tava vivo. E agradecer a ele.
 *Ele aperta a mão do pai. Vai embora e arranca o próprio cartaz do poste.*

@@ -53,7 +53,7 @@ vec3 an=abs(N);vec2 uv=an.y>.7?vW.xz:(an.x>.6?vW.zy:vW.xy);
 #endif
 #if TIPO==8
 {vec3 q=normalize(vL);vec2 p=q.xy;vec2 o=par.xy;float d=length((p-o)*vec2(1.,.92));a=vec3(.99,.97,.93);a=mix(a,cor,1.-smoothstep(par2.x-.02,par2.x+.02,d));a=mix(a,vec3(1),1.-smoothstep(.26,.32,length(p-o-vec2(-.32,.38)*par2.x)/par2.x));a=mix(a,vec3(1),1.-smoothstep(.1,.16,length(p-o-vec2(.3,-.3)*par2.x)/par2.x));
- float t=1.-2.*par.z+par2.y*p.x+.12*p.x*p.x,b=-1.+2.*par.w+.1*p.x*p.x;float L=max(smoothstep(t-.01,t+.01,p.y),1.-smoothstep(b-.01,b+.01,p.y));a=mix(a,cor2,L);ln=max(1.-smoothstep(.02,.075,abs(p.y-t)),(1.-smoothstep(.0,.05,abs(p.y-b)))*step(.02,par.w));if(q.z<0.)discard;e=max(e,.12*(1.-L));}
+ float t=1.-2.*par.z+par2.y*p.x+.12*p.x*p.x,b=-1.+2.*par.w+.1*p.x*p.x;a=mix(a,vec3(.66,.85,.97),.85*par2.z*(1.-smoothstep(b+.16,b+.24,p.y-.05*sin(p.x*7.))));float L=max(smoothstep(t-.01,t+.01,p.y),1.-smoothstep(b-.01,b+.01,p.y));a=mix(a,cor2,L);ln=max(1.-smoothstep(.02,.075,abs(p.y-t)),(1.-smoothstep(.0,.05,abs(p.y-b)))*step(.02,par.w));if(q.z<0.)discard;e=max(e,.12*(1.-L));}
 #endif
 #if TIPO==9
 {vec3 q=normalize(vL);float x=q.x*1.12,y=q.y-par.y*(x*x-.35);if(q.z<0.||abs(x)>par.z)discard;float w=1.-(x*x)/(par.z*par.z);float hh=.045+par.x*w;if(abs(y)>hh)discard;a=mix(cor,cor2,(1.-smoothstep(.0,.04,y+par.x*.35-.2*x*x))*step(.12,par.x));if(par.x>.2&&y>hh*.62)a=vec3(1.,.98,.94);}
