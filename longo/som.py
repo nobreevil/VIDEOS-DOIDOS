@@ -1,7 +1,7 @@
 # Som do video longo: vozes e musicas da ElevenLabs (pasta audio), efeitos sintetizados aqui
 import numpy as np, wave, json, subprocess, os
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
-SR=48000; DUR=266.5; OFF=0; N=int(SR*DUR); L=np.zeros(N+SR*3); R=np.zeros(N+SR*3); rg=np.random.default_rng(3)
+SR=48000; DUR=512.0; OFF=0; N=int(SR*DUR); L=np.zeros(N+SR*3); R=np.zeros(N+SR*3); rg=np.random.default_rng(3)
 t=lambda d: np.arange(int(d*SR))/SR
 def add(x,s,v=1,p=0):
     i=int((s+OFF)*SR); n=min(len(x),len(L)-i); L[i:i+n]+=x[:n]*v*min(1,1-p); R[i:i+n]+=x[:n]*v*min(1,1+p)
@@ -181,6 +181,60 @@ cor(241.95,.25); cor(246.9,.3); metal(250.28,.06,2400); bate(250.3,.05,260); met
 for a in (253.5,254.3,255.05,256.0,257.2,258.3): cor(a,.32)
 for k in range(3): q=t(.16); add(np.sin(2*np.pi*425*q)*np.minimum(1,q*80)*np.minimum(1,(.16-q)*80),259.0+k*.32,.05,.3)
 clique(259.95,.35)
+# ---- partes 8 a 11
+def discos(ss,v=1):
+    for i,s0 in enumerate(ss):
+        for k in range(9): add(rui(.012,2500,8000)*np.exp(-t(.012)*250),s0-.42+k*.045,.055*v)
+        metal(s0,.16*v,1500-60*i); bate(s0,.3*v,120); add(cel((74,77,81,86)[i%4],1.6),s0+.01,.10*v)
+def passos(a,b,d,v=.09,lo=90,hi=700): [passo(k,v,lo,hi) for k in np.arange(a,b,d)]
+def raspa(s0,d,v,a=120,b=900): q=t(d); add(rui(d,a,b)*np.minimum(1,q*12)*np.minimum(1,(d-q)*8)*(.6+.4*np.sin(2*np.pi*23*q)),s0,v)
+def choro(a,b,v=.12):   # choro sintetizado: "ue" com vibrato, folego entre um e outro
+    s0=a
+    while s0<b:
+        d=min(.86,b-s0); q=t(d)
+        if d>.15:
+            f=(390+130*np.sin(np.pi*np.minimum(1,q/.62)))*(1+.022*np.sin(2*np.pi*7.5*q)); ph=2*np.pi*np.cumsum(f)/SR; g=sum(np.sin(k*ph)*w for k,w in ((1,.6),(2,1),(3,.75),(4,.35),(5,.22),(6,.1))); g=np.tanh(g*.8); add(g*np.minimum(1,q*14)*np.minimum(1,(d-q)*9)*(.8+.2*np.sin(2*np.pi*7.5*q)),s0,v,-.2)
+        q=t(.2); add(rui(.2,900,4000)*np.sin(np.pi*q/.2),s0+.95,v*.25,-.2); s0+=1.21
+def gluglu(s0,f=620,v=.09):
+    q=t(.22); add((freq(f+160*np.sin(np.pi*q/.22))+.4*freq(2*f+320*np.sin(np.pi*q/.22)))*np.sin(np.pi*q/.22)**.7,s0,v)
+ar(266.5,278.8,.026); grilo(266.7,271.2,.012); grilo(271.4,278.7,.026); papel(269.0,.3,.05); papel(270.7,.35,.05)
+raspa(271.75,.7,.10,300,2500); bate(272.55,.10,150); impacto(273.42,.3); add(rui(.35,1200,6000)*np.exp(-t(.35)*9),273.42,.12); passos(274.05,274.9,.4,.06,900,5000)
+for k in np.arange(275.0,277.2,.23): metal(k,.03,2800+500*np.sin(k*9)); add(rui(.02,2500,8000)*np.exp(-t(.02)*180),k+.07,.06)
+clique(277.36,1.0); metal(277.45,.08,1300); range_(278.45,.75,280,.13)
+ar(278.8,323.2,.032); passos(278.95,281.9,.5,.08); passos(283.5,286.0,.42,.09)
+raspa(287.85,.2,.22,900,5000); clique(288.05,1.1); range_(288.85,1.2,250,.14); passos(289.7,291.5,.45,.07)
+raspa(293.3,1.6,.30); raspa(293.35,1.5,.10,60,220); [passo(k,.07) for k in (293.5,294.0,294.5)]; impacto(295.05,.22)
+cor(297.6,.22); cor(299.0,.25); cor(300.1,.25); discos((301.0,301.75,302.5,303.25)); cor(305.2,.25)
+metal(306.95,.10,900); metal(307.15,.10,840); clique(307.35,1.0); range_(307.5,1.1,190,.16); add(rui(.6,1500,6000)*np.exp(-t(.6)*5),307.7,.05)
+cor(312.8,.3); cor(314.2,.3); cor(315.3,.35); impacto(315.5,.25)
+q=t(.12); add(np.sin(2*np.pi*1250*q)*np.sin(np.pi*q/.12),318.8,.06); passos(321.22,323.3,.33,.17,120,1400)
+passaro(323.5,326.3); passos(323.45,326.4,.218,.12,150,1600)
+passaro(326.6,341.5); add(rui(5,300,1500),326.4,.008); raspa(339.65,.3,.05,500,3000)
+q=t(.3); bate(342.04,.75,80); add(rui(.3,120,1800)*np.exp(-t(.3)*14),342.04,.5); bate(342.2,.25,120); passos(342.4,343.7,.45,.10)
+for a in (343.9,352.6,355.6,356.6,357.6): cor(a,.28)
+raspa(361.1,.2,.03,800,4000); passos(365.85,368.4,.45,.12); bate(368.45,.06,100)
+ar(368.6,382.5,.03); papel(369.3,.5,.12); papel(370.0,.4,.10); bate(370.75,.12,900); impacto(370.8,.45); passos(371.2,372.1,.4,.08)
+for k in range(7): metal(378.95+k*.035,.05,3000)
+clique(379.2,1.1); tilinta(379.35,.07)
+passaro(382.8,398.0); metal(383.0,.02,2700); passaro(398.4,402.2)
+for k in range(4): chia(398.35+k*.7,.26,.035,1300)
+range_(400.7,.8,260,.05); add(rui(5.2,90,260)*np.interp(t(5.2),[0,.3,4.8,5.2],[0,1,1,0]),402.3,.035); papel(403.4,.4,.08); papel(405.2,.35,.07)
+ar(407.6,435.9,.028); grilo(407.8,435.6,.010); passos(407.7,410.8,.52,.07); papel(412.7,.3,.08)
+choro(414.02,420.0); bate(419.15,.30,85); metal(419.16,.12,620); discos((419.95,420.7,421.55,422.2)); gluglu(421.7); gluglu(422.35,760)
+passos(422.95,426.2,.55,.07); tilinta(429.0,.05); passos(427.7,428.6,.45,.05)
+papel(432.6,.4,.07); bate(433.42,.10,240); metal(433.44,.04,1500); papel(434.1,.35,.07); bate(435.0,.10,200); gluglu(434.0,700,.05)
+ar(435.9,439.8,.035); grilo(436.0,439.7); passos(436.15,439.6,.62,.08)
+add(rui(5.2,90,260)*np.interp(t(5.2),[0,.3,4.8,5.2],[0,1,1,0]),439.9,.03); bate(440.0,.08,170); gluglu(442.3,640,.07); gluglu(444.5,760,.06)
+passaro(445.3,449.4); ar(449.7,460.0,.035); grilo(449.9,459.8)
+for k in np.arange(450.0,458.2,.31): add(rui(.02,2500,8000)*np.exp(-t(.02)*180),k,.05)
+q=t(.55); f=620+260*np.sin(np.pi*q/.55)-120*q/.55; add((freq(f)+.5*freq(2*f)+.3*freq(3*f))*np.sin(np.pi*q/.55)**.8,450.55,.05,.4)   # miau
+clique(458.55,1.0); range_(459.0,.6,300,.09)
+passaro(460.3,485.2); raspa(477.6,.4,.04,600,3000); add(rui(.4,400,3000)*np.sin(np.pi*t(.4)/.4),478.4,.10); bate(478.5,.10,90); add(rui(.3,400,3000)*np.sin(np.pi*t(.3)/.3),480.2,.05)
+for k in (482.5,483.0,483.45,484.0): metal(k,.03,2500); add(rui(.04,900,5000)*np.exp(-t(.04)*60),k,.06)
+passaro(485.6,494.4); add(rui(9,300,1500),485.5,.010); bate(486.55,.10,110); tilinta(488.85,.08); tilinta(489.6,.08); tilinta(490.0,.06); bate(490.1,.06,200)
+ar(494.6,511.9,.03); grilo(494.8,511.6,.018)
+for a in (495.3,496.4,497.6,498.9): metal(a,.035,2600)
+passos(507.0,510.4,.526,.06,200,1500)
 # sala
 x=np.stack([L,R])
 for d,g in ((.031,.16),(.047,.13),(.083,.09),(.127,.06)):
@@ -197,7 +251,8 @@ F=[('narrador1',0,20.8,.25,'n',1),('narrador1',21.9,23.4,28.2,'n',1),('narrador1
 ('narrador5',0,4.57,160.7,'n',1),('narrador5',4.57,8.15,165.7,'n',1),('narrador5',8.15,10.45,171.9,'n',1),('narrador5',10.45,15.1,175.95,'n',1),('narrador5',15.1,19.45,180.75,'n',1),('narrador5',19.45,21.8,185.05,'n',1),('narrador6',0,2.66,189.7,'n',1),
 ('pai5',2.7,3.85,193.45,'p',1),('kleber12',1.8,3.1,194.75,'k',.8),('narrador5',24.25,26.65,196.9,'n',1),('narrador5',26.65,32.05,199.65,'n',1),('narrador5',32.05,34.1,205.8,'n',1),('kleber18',0,1.2,208.25,'j',.95),('pai5',3.85,5.1,211.75,'p',.95),('kleber18',1.2,2.45,214.0,'j',.95),('pai5',5.1,7.3,215.95,'p',.95),('narrador5',34.1,36.2,220.4,'n',1),
 ('narrador5',36.2,41.55,223.5,'n',1),('narrador5',41.55,45.1,229.5,'n',1),('narrador5',45.1,49.2,234.0,'n',1),('homem7',0,.8,239.5,'h',.85),('kleber18',2.45,4.0,240.45,'j',.95),('homem7',.8,6.2,242.2,'h',.85),('kleber18',4.0,6.2,247.45,'j',.95),('homem7',6.2,7.5,249.9,'h',.85),('homem7',7.5,8.7,251.9,'h',.85),('narrador6',2.66,5.46,253.5,'n',1),('homem7',8.7,11.31,256.4,'h',.85),('pai5',7.3,9.8,261.0,'p',1),('narrador5',50.2,52.61,263.8,'n',1),
-('kleber10',0,2.0,156.35,'k',1.05)]
+('kleber10',0,2.0,156.35,'k',1.05),
+('narrador8',0,3.6,267.3,'n',1),('narrador8',3.84,6.2,271.8,'n',1),('narrador8',6.2,8.88,275.2,'n',1),('narrador8',9.0,12.3,279.3,'n',1),('narrador8',12.4,16.7,283.9,'n',1),('narrador8',16.8,20.64,296.1,'n',1),('narrador8',20.75,22.45,304.4,'n',1),('narrador8',22.55,26.9,307.0,'n',1),('kleber9',0,2.25,316.0,'j',1),('narrador8',27.0,30.4,319.4,'n',1),('homem9',0,4.55,327.0,'m',1),('pai8',0,2.06,332.4,'p',1),('narrador8',30.5,34.8,335.0,'n',1),('narrador8',34.85,37.05,339.9,'n',1),('narrador8',37.05,38.8,342.2,'n',1),('homem9',4.55,5.6,344.3,'m',1),('kleber9',2.25,5.6,345.7,'j',1),('homem9',5.6,8.38,349.7,'m',1),('kleber9',5.62,6.35,353.7,'j',1),('homem9',8.38,10.18,358.6,'m',1),('kleber9',6.35,8.7,362.9,'j',1),('policial9',0,5.3,372.4,'g',1),('policial9',5.35,9.44,378.4,'g',1),('kleber9',8.75,10.25,383.7,'j',1),('pai8',2.06,4.94,385.9,'p',1),('kleber9',10.25,11.78,389.2,'j',1),('pai8',4.94,8.28,391.5,'p',1),('kleber9',11.8,12.75,396.6,'j',1),('pai8',8.28,11.76,398.6,'p',1),('pai8',11.76,16.72,402.5,'p',1),('pai8',16.72,20.56,407.9,'p',1),('pai8',20.56,24.88,412.0,'p',1),('pai8',24.88,33.88,423.2,'p',1),('pai8',33.88,38.72,440.0,'p',1),('kleber9',12.75,16.85,445.3,'j',1),('senhora10',0,4.8,451.2,'s',1),('pai8',38.72,41.76,456.4,'p',1),('kleber9',16.85,18.62,461.6,'j',1),('pai8',41.76,46.68,463.8,'p',1),('kleber9',18.62,21.06,468.8,'j',1),('pai8',46.68,52.2,471.8,'p',1),('narrador8',38.8,44.2,482.7,'n',1),('narrador8',44.25,49.3,488.7,'n',1),('narrador8',49.35,53.12,495.2,'n',1),('narrador8',53.2,56.35,499.6,'n',1),('narrador8',56.35,59.0,503.6,'n',1),('narrador8',59.05,61.15,507.4,'n',1)]
 def mudo(x,c):   # leva o corte para o meio do silencio mais perto; nunca corta em cima de fala
     H=441; n=len(x)//H; q=np.sqrt((x[:n*H].reshape(-1,H)**2).mean(1))<.004; q=np.r_[True,True,q,True,True]; best=None; i=0
     while i<len(q):
@@ -210,7 +265,7 @@ def mudo(x,c):   # leva o corte para o meio do silencio mais perto; nunca corta 
             i=j
         else: i+=1
     assert best is not None and abs(best-c)<.35,('corte em cima de fala',c,best); return min(max(best,0),len(x)/SR)
-voz=np.zeros(N); por={k:np.zeros(N) for k in 'nkpgdjh'}; cache={}
+voz=np.zeros(N); por={k:np.zeros(N) for k in 'nkpgdjhms'}; cache={}
 for f,a,b,at,q,v in F:
     if f not in cache: cache[f]=ler(f)[0]
     a2,b2=mudo(cache[f],a),mudo(cache[f],b); at+=a2-a; a,b=a2,b2
@@ -223,6 +278,8 @@ def musica(f,de,at,ate,v,ent=.4,sai=1.2):
     m=ler(f,2)[:,int(de*SR):].astype(float); n=min(m.shape[1],int((ate-at)*SR)); m=m[:,:n]*v; q=np.arange(n)/SR; i=int(at*SR); mus[:,i:i+n]+=m*np.minimum(1,q/ent)*np.minimum(1,(n/SR-q)/sai)
 musica('mus_furtiva',2.2,0,26.6,.62,.1,2.6); musica('mus_ninar',.45,27.7,59.6,.8,.8,1.3)
 musica('mus_furtiva',12.0,59.5,73.6,.62,.3,1.2); musica('mus_furtiva',2.2,74.6,88.9,.6,.8,2.0); musica('mus_ninar',.45,88.5,105.4,.8,.6,1.2); musica('mus_praca',0,105.1,126.35,.62,.15,.25); musica('mus_praca',8.0,129.8,137.0,.55,.2,.6); musica('mus_furtiva',12.0,137.0,150.9,.55,.3,.35); musica('mus_furtiva',2.2,160.4,170.2,.6,.4,1.0); musica('mus_tensa',0,169.2,187.45,.75,.8,.15); musica('mus_ninar',.45,196.6,208.6,.55,1.2,1.2); musica('mus_tensa',14,209.6,223.6,.55,1.5,1.5); musica('mus_tensa',4,226.0,234.2,.6,1.0,.8); musica('mus_tensa',10,233.8,260.6,.75,.6,.9); musica('mus_ninar',.45,260.9,266.5,.6,.5,1.0)
+musica('mus_tensa',0,266.9,300.3,.55,1.5,.8); musica('mus_ninar',.45,303.9,312.2,.55,1.0,1.4); musica('mus_tensa',10,312.2,326.8,.7,.6,1.2); musica('mus_tensa',4,327.0,342.0,.5,1.2,.1); musica('mus_tensa',16,342.6,353.6,.5,.8,.35)
+musica('mus_ninar',.45,360.6,382.6,.55,1.6,1.4); musica('mus_ninar',.45,383.1,414.1,.62,1.0,.25); musica('mus_ninar',.45,421.0,460.0,.7,1.4,1.0); musica('mus_ninar',.45,459.8,476.6,.75,.8,1.2); musica('mus_ninar',.45,475.9,483.2,1.0,.8,1.2); musica('mus_praca',0,482.4,494.7,.5,.3,.9); musica('mus_ninar',.45,494.2,512,.9,.8,1.5)
 auto=np.interp(np.arange(N)/SR,[0,7.75,7.9,9.0,9.6,42,48.0,48.5,51.2,52.2,59.4,67.5,67.6,69.2,70.2,77.7,77.9,78.6,79.4,112.6,113.4,118.0,119.8,120.5,129.8],[1,1,.06,.06,1,1,.8,.16,.16,1,1,1,.05,.05,1,1,.12,.12,1,1,.4,.3,.3,1,1])
 e=np.convolve(np.abs(voz)[::480],np.ones(28)/28,'same'); e=np.interp(np.arange(N),np.arange(len(e))*480,e); duck=1-.62*np.clip(e/.05,0,1)
 x=x+mus*auto*duck*.55+voz; x*=np.minimum(1,(DUR-np.arange(N)/SR)*1.6); x=np.tanh(x*1.05); x/=np.abs(x).max()*1.12

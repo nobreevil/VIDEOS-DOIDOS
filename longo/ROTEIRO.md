@@ -164,7 +164,7 @@
 
 *O cofre abre. Pilhas de dinheiro, intactas, com dezoito anos de pó.*
 
-**NARRADOR:** Ele tinha a senha. Era só levar. E ele não levou.
+**NARRADOR:** Seu pai tinha a senha. Era só levar o dinheiro. E ele não levou.
 
 *Kleber olha o dinheiro. Olha o berço. Olha a tranca do lado de fora. Pega o jornal: a data.*
 
@@ -183,7 +183,7 @@
 
 *O pai vê o Kleber lá fora, pelo vidro. Fala baixo.*
 
-**PAI:** Filho. Janela.
+**PAI:** Filho, foge pela janela.
 **NARRADOR:** É a brincadeira de vocês. Quando chega gente, você foge pela janela.
 
 *Kleber olha a janela aberta. Olha a porta.*
@@ -203,7 +203,7 @@
 
 *Kleber não responde. O pai fecha os olhos.*
 
-**KLEBER:** O senhor sabe onde é.
+**KLEBER:** Tá tudo lá. No mesmo cofre.
 
 *O homem sai apressado. Na casa velha, ele abre o cofre. Uma lanterna acende. É o policial da praça, de cabelo branco.*
 
@@ -217,9 +217,9 @@
 *Cozinha. Só os dois. O pão na mesa.*
 
 **KLEBER:** Fui eu que chamei ele.
-**PAI:** Eu sei. A parede é fina.
+**PAI:** Eu sei. Eu ouvi você no telefone.
 **KLEBER:** E por que você não fugiu?
-**PAI:** Sua janela tava aberta. Achei que você ia voltar.
+**PAI:** Você não tava em casa. Eu não ia embora sem você.
 
 *Pausa.*
 
@@ -227,28 +227,28 @@
 
 *Volta pra noite do começo, agora por dentro.*
 
-**PAI:** Eu era chaveiro. Fui eu que instalei aquele cofre. Aí minha mulher ficou doente, e quando ela morreu eu devia o hospital inteiro. Pensei: uma vez só.
-**PAI:** Já tava com a mão no dinheiro. E você chorou.
+**PAI:** Eu era chaveiro. Fui eu que instalei aquele cofre. Aí minha mulher ficou doente, e quando ela morreu eu devia o hospital inteiro. Pensei: eu roubo uma vez só e nunca mais.
+**PAI:** Eu já tava com a mão no dinheiro. E você chorou, atrás de mim.
 
 *Ele abre a tranca. O bebê, sozinho no escuro. Só se acalma quando ouve o disco girar.*
 
-**PAI:** Tinham fugido naquela tarde. Foram presos na estrada. Perguntaram se tinha mais alguém na casa. Ele disse que não.
+**PAI:** Seus pais tinham fugido naquela tarde. Foram presos na estrada. A polícia perguntou se tinha mais alguém na casa. Aquele homem disse que não.
 
 *Ele fecha o cofre com o dinheiro dentro. Leva o cesto pra varanda. Volta e enche o lençol: roupinhas, cobertor, o abajur dourado, a foto do bebê. Entala. Desentala. Tropeça no cesto. É a primeira cena do vídeo.*
 
-**PAI:** No hospital, perguntaram o que eu era seu. Falei: pai.
-**KLEBER:** Mas eu te segui. Eu vi você entrar numa casa.
+**PAI:** Te levei pro hospital. Perguntaram o que eu era seu. Falei: pai.
+**KLEBER:** Mas eu te segui uma noite. Eu vi você entrar na casa dos outros.
 
 *A mesma cena dos doze anos. A câmera anda um metro pro lado: tem uma senhora de camisola na calçada, com um gato no colo.*
 
-**SENHORA:** Graças a Deus, moço! Bateu o vento e eu fiquei pra fora!
-**PAI:** Chaveiro. Vinte e quatro horas.
+**SENHORA:** Graças a Deus, moço! O vento bateu a porta e eu fiquei pra fora!
+**PAI:** Chaveiro vinte e quatro horas, dona. Já abro.
 
 *Kleber ri, chorando.*
 
 **KLEBER:** Por que você nunca me contou?
 **PAI:** Eu ia ter que contar que te deixaram. Preferi que você tivesse vergonha de mim.
-**KLEBER:** E os cadeados? As brincadeiras?
+**KLEBER:** E por que você me ensinou a abrir tudo?
 **PAI:** Eu te encontrei trancado. Jurei que nunca mais ia ter uma porta que você não abrisse.
 
 *Kleber abraça ele.*
@@ -264,4 +264,4 @@
 **NARRADOR:** No começo, eu falei que todo mundo aqui sabia, menos você.
 **NARRADOR:** Eu errei. A verdade, ninguém aqui sabia.
 **NARRADOR:** Seu pai só roubou uma vez na vida.
-**NARRADOR:** E foi você.
+**NARRADOR:** E o que ele roubou foi você.
