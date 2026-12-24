@@ -141,7 +141,7 @@ export function luz(o) { const c = (k,x,s=1) => { const q = new T.Color(x); U[k]
   (o.pts||[]).concat([0,0,0,0]).slice(0,4).forEach((p,i) => { if (!p) { U.pl.value[i].set(0,-999,0); U.pc.value[i].set(0,0,0,1); return; } const q = new T.Color(p[1]); U.pl.value[i].set(...p[0]); U.pc.value[i].set(q.r*p[2],q.g*p[2],q.b*p[2],p[3]); }); }
 export function ponto(i, p, c, f, raio) { const q = new T.Color(c); U.pl.value[i].copy(p); U.pc.value[i].set(q.r*f,q.g*f,q.b*f,raio); }
 export function olhar(p, a, l = 30, roll = 0) { cam.position.set(...p); cam.fov = l; cam.up.set(Math.sin(roll),Math.cos(roll),0); cam.lookAt(...a); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); }
-export function desenhar(cena, t, semSombra) { U.time.value = t; cena.updateMatrixWorld();
+export function desenhar(cena, t, semSombra) { if (globalThis.SEM_IMG) { cena.updateMatrixWorld(true); return { toDataURL: () => ',' }; } U.time.value = t; cena.updateMatrixWorld();
   U.sMat.value.multiplyMatrices(lc.projectionMatrix,lc.matrixWorldInverse); if (!smF) extras(); const k = lc.projectionMatrix.elements.join()+lc.matrixWorldInverse.elements.join()+cena.children.map(o => dinam.includes(o) ? '' : +o.visible).join('');
   const some = l => l.forEach(o => { o.userData.v ??= []; o.userData.v.push(o.visible); o.visible = false; }), volta = l => l.forEach(o => { o.visible = o.userData.v.pop(); }); some(semSombra); cena.overrideMaterial = mSom;
   if (k !== chave) { chave = k; some(dinam); R.setRenderTarget(smF); R.clear(); R.render(cena,lc); volta(dinam); }
@@ -166,6 +166,12 @@ export function tubo(m, A, B, C, ax = [1,0,0], esc = 1, chato = 1) { // curva de
   for (let i = 0; i <= NR; i++) { const t = .5-.5*Math.cos(Math.PI*i/NR), s = 1-t; p1.set(...[0,1,2].map(k => s*s*A[k]+2*s*t*cx[k]+t*t*C[k])); t1.set(...[0,1,2].map(k => 2*s*(cx[k]-A[k])+2*t*(C[k]-cx[k]))); const L = t1.length()||1; t1.divideScalar(L);
     a1.set(...ax); a1.addScaledVector(t1,-a1.dot(t1)).normalize(); b1.crossVectors(t1,a1); const ra = r(t)*esc, dr = (r(Math.min(1,t+.01))-r(Math.max(0,t-.01)))*esc/(.02*L);
     for (let j = 0; j <= NS; j++) { const w = j/NS*Math.PI*2, k = i*(NS+1)+j, c = Math.cos(w), d = Math.sin(w); n1.copy(a1).multiplyScalar(c).addScaledVector(b1,d*chato); P.setXYZ(k,p1.x+n1.x*ra,p1.y+n1.y*ra,p1.z+n1.z*ra); n1.copy(a1).multiplyScalar(c).addScaledVector(b1,d/chato).addScaledVector(t1,-Math.max(-6,Math.min(6,dr))).normalize(); Q.setXYZ(k,n1.x,n1.y,n1.z); } }
+  P.needsUpdate = Q.needsUpdate = true; }
+// braco ou perna: dois ossos retos com a junta arredondada (nao vira macarrao)
+export function membro(m, A, E, C, cotov = .15) { const P = m.geometry.attributes.position, Q = m.geometry.attributes.normal, r = m.userData.rad; const a = V(...A), e = V(...E), c = V(...C), u = e.clone().sub(a), w = c.clone().sub(e), lu = u.length()||1e-4, lw = w.length()||1e-4; u.divideScalar(lu); w.divideScalar(lw); const d = Math.min(cotov,lu*.45,lw*.45), n = new T.Vector3().crossVectors(u,w); if (n.length() < .02) { n.set(0,0,1); if (Math.abs(u.z) > .8) n.set(1,0,0); } const p0 = e.clone().addScaledVector(u,-d), p2 = e.clone().addScaledVector(w,d), arco = p2.clone().sub(p0).length()*.5+d, tot = lu-d+arco+lw-d;
+  for (let i = 0; i <= NR; i++) { const t = .5-.5*Math.cos(Math.PI*i/NR), s = t*tot; if (s < lu-d) { p1.copy(a).addScaledVector(u,s); t1.copy(u); } else if (s < lu-d+arco) { const k = (s-lu+d)/arco, q = 1-k; p1.copy(p0).multiplyScalar(q*q).addScaledVector(e,2*q*k).addScaledVector(p2,k*k); t1.copy(u).multiplyScalar(q).addScaledVector(w,k).normalize(); } else { p1.copy(c).addScaledVector(w,s-tot); t1.copy(w); }
+    a1.copy(n).addScaledVector(t1,-n.dot(t1)).normalize(); b1.crossVectors(t1,a1); const ra = r(t), dr = (r(Math.min(1,t+.01))-r(Math.max(0,t-.01)))/(.02*tot);
+    for (let j = 0; j <= NS; j++) { const g = j/NS*Math.PI*2, k = i*(NS+1)+j, co = Math.cos(g), si = Math.sin(g); n1.copy(a1).multiplyScalar(co).addScaledVector(b1,si); P.setXYZ(k,p1.x+n1.x*ra,p1.y+n1.y*ra,p1.z+n1.z*ra); n1.addScaledVector(t1,-Math.max(-6,Math.min(6,dr))).normalize(); Q.setXYZ(k,n1.x,n1.y,n1.z); } }
   P.needsUpdate = Q.needsUpdate = true; }
 export const redondo = (f, k = 10) => t => f(t)*Math.pow(Math.max(0,1-Math.pow(Math.abs(t*2-1),k)),.5);
 export const mix = (a,b,t) => a+(b-a)*t, cl = (x,a=0,b=1) => Math.max(a,Math.min(b,x)), sv = t => { t = cl(t); return t*t*(3-2*t); };
