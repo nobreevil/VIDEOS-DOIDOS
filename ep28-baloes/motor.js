@@ -129,7 +129,7 @@ if(par.x<1.5)a=mix(a,a*vec3(.74,.60,.60),smoothstep(.005+aa,.005,abs(m.y-(yc-hh*
 // tecido: dobra perto da junta, costura, desgaste. par: junta, alcance, forca, semente. par2.x: 1 jeans, 2 canelado
 {float th=vU.x*6.2832,mk=exp(-pow((vU.y-par.x)/par.y,2.));float g=1.-abs(2.*ns(vec3(cos(th)*1.1+par.w,vU.y*par2.y+.55*sin(th+par.w),sin(th)*1.1))-1.);a=mix(a,cor2,smoothstep(.80,.88,g)*mk*par.z);
 if(par2.x>.5&&par2.x<1.5){float sx=abs(sin(th))*cos(th);a=mix(a,min(vec3(1),a*1.3+.03),.55*smoothstep(.55,.95,sin(th))*exp(-pow((vU.y-.27)/.17,2.)));float se=min(abs(vU.x-.5),min(vU.x,1.-vU.x));a=mix(a,cor2*.75,smoothstep(.007,.004,se));a=mix(a,vec3(.93,.66,.32),smoothstep(.004,.002,abs(se-.016))*step(.35,fract(vU.y*46.))*.85);}
-if(par2.x>1.5){a=mix(a,cor2,smoothstep(.2,.5,sin(th*34.))*.55);}}
+if(par2.x>1.5){a=mix(a,cor2,mix(.27,smoothstep(.2,.5,sin(th*34.))*.55,1.-smoothstep(.12,.40,fwidth(vU.x)*34.)));}}
 #endif
 #if TIPO==20
 {vec3 d=normalize(vL);float h=clamp(d.y,-.3,1.);vec3 lo=pow(cor2,vec3(2.2)),hi=pow(cor,vec3(2.2));a=mix(lo*1.25,hi*1.15,smoothstep(-.10,.40,h));a=mix(a,lo*vec3(1.35,.85,.62)*1.3,smoothstep(.16,-.10,h)*.7);float su=max(dot(d,kDir),0.);a+=vec3(1.,.55,.22)*(.55*pow(su,6.)+1.2*pow(su,60.))+vec3(1.,.82,.55)*14.*smoothstep(.9988,.9994,su);
@@ -143,7 +143,7 @@ a=texture(tex,vU).rgb;
 #endif
 float rg=mt.x,vis=1.;
 #if TIPO==42
-{vec2 k=vU*vec2(104.,128.);vis=1.-smoothstep(.12,.42,max(fwidth(k.x),fwidth(k.y)));if(vis>0.){float kn=abs(fract(k.x)-.5)*2.,h=(1.-kn*kn)*(.6+.4*sin(k.y*6.283+kn*2.6));N=relevoN(N,h,.0055*vis);a*=1.-.16*vis*(1.-h);}float dm=ns(vec3(cos(vU.x*6.283)*1.6+par.w,vU.y*9.,sin(vU.x*6.283)*1.6));N=relevoN(N,dm,.045);}
+{vec2 k=vU*vec2(104.,128.);vis=1.-smoothstep(.12,.42,max(fwidth(k.x),fwidth(k.y)));if(par2.x>1.5)vis=0.;if(vis>0.){float kn=abs(fract(k.x)-.5)*2.,h=(1.-kn*kn)*(.6+.4*sin(k.y*6.283+kn*2.6));N=relevoN(N,h,.0055*vis);a*=1.-.16*vis*(1.-h);}float dm=ns(vec3(cos(vU.x*6.283)*1.6+par.w,vU.y*9.,sin(vU.x*6.283)*1.6));N=relevoN(N,dm,.045);}
 #endif
 #if TIPO==41
 {float nf=par.z>0.?par.z:9.,w=vU.x*nf+.55*ns(vec3(vU.x*7.,vU.y*2.6,id)),g=abs(fract(w)-.5)*2.,f2=abs(fract(w*3.+.3)-.5)*2.;vis=1.-smoothstep(.3,1.,fwidth(w)*3.);N=relevoN(N,(1.-g*g)+.35*f2*vis,.012);a*=.62+.38*smoothstep(0.,.55,1.-g*g)+.10*f2*vis;}
