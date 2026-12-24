@@ -68,16 +68,18 @@
 **NARRADOR:** Com dez anos, chega o dia de levar o pai na escola, pra contar a profissão.
 **NARRADOR:** Você insistiu muito.
 
-*O pai na frente da turma, suando.*
+*O Kleber puxa o pai pela mão, de costas, aos trancos. O pai na frente da turma, de gravata, suando.*
 
 **DINHO:** O que o senhor faz?
-**PAI:** Eu abro porta.
+**PAI:** Eu... abro porta.
 **DINHO:** De quem?
 **PAI:** De todo mundo.
 **DINHO:** E as pessoas estão em casa?
 **PAI:** Geralmente, não.
 
-*Silêncio. A professora puxa a bolsa pra mais perto. Kleber aplaude sozinho, orgulhoso.*
+*Silêncio. A turma inteira pisca junto. A professora puxa a bolsa pra mais perto. Só o Kleber bate palma, orgulhoso.*
+
+**KLEBER:** Esse é o meu pai!
 
 ### 5. Doze anos
 **NARRADOR:** Com doze, você quer ver ele trabalhando. E vai atrás, escondido.

@@ -1,7 +1,7 @@
 # Som do video longo: vozes e musicas da ElevenLabs (pasta audio), efeitos sintetizados aqui
 import numpy as np, wave, json, subprocess, os
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
-SR=48000; DUR=129.8; OFF=0; N=int(SR*DUR); L=np.zeros(N+SR*3); R=np.zeros(N+SR*3); rg=np.random.default_rng(3)
+SR=48000; DUR=161.5; OFF=0; N=int(SR*DUR); L=np.zeros(N+SR*3); R=np.zeros(N+SR*3); rg=np.random.default_rng(3)
 t=lambda d: np.arange(int(d*SR))/SR
 def add(x,s,v=1,p=0):
     i=int((s+OFF)*SR); n=min(len(x),len(L)-i); L[i:i+n]+=x[:n]*v*min(1,1-p); R[i:i+n]+=x[:n]*v*min(1,1+p)
@@ -116,6 +116,19 @@ for k in range(6): add(rui(.16,1400,7000)*np.sin(np.pi*t(.16)/.16)**.5,113.98+k*
 add(rui(.05,800,4000)*np.exp(-t(.05)*60),114.82,.10); add(rui(.05,800,4000)*np.exp(-t(.05)*60),115.1,.05)
 for s0 in (115.75,): q=t(.5); add(freq(330+60*np.sin(2*np.pi*3*q)+25*np.sin(2*np.pi*24*q))*np.sin(np.pi*q/.5),s0,.07,.2)
 OFF=0
+# ---- parte 4: escola
+def chia(s0,d,v,f=900): q=t(d); add(freq(f+260*np.sin(q*31)+500*q)*np.sin(np.pi*q/d)*(.6+.4*np.sin(2*np.pi*47*q)),s0,v)
+E=129.8
+for a,b in ((-.1,.75),(.95,1.75),(1.95,2.8),(3.0,3.85),(4.05,4.95)):
+    chia(E+max(a,.02)+.04,.26,.045,760+90*a); passo(E+max(a,.02)+.18,.13); passo(E+b-.2,.13); passo(E+max(a,.02)+.3,.05,250,2200); passo(E+b-.32,.05,250,2200)
+add(rui(9.7,150,900),151.8,.02); add(rui(7,250,1600)*(.5+.5*np.abs(np.sin(2*np.pi*1.3*t(7))))*np.interp(t(7),[0,.3,5,6.6,7],[0,1,1,.15,0]),E,.022)
+bate(137.0,.05,170); add(rui(.2,1500,6000)*np.sin(np.pi*t(.2)/.2),136.95,.05)
+q=t(.16); add(freq(210-90*q/.16+60*np.sin(2*np.pi*18*q))*np.sin(np.pi*q/.16),139.6,.30); add(rui(.05,500,2500)*np.exp(-t(.05)*60),139.72,.12)
+for k in np.arange(152.0,161.4,1.0): add(rui(.02,1800,6000)*np.exp(-t(.02)*200),k,.55 if k<156.7 else .2); add(freq(1500*np.ones(int(.03*SR)))*np.exp(-t(.03)*120),k,.30 if k<156.7 else .1); add(freq(420*np.ones(int(.05*SR)))*np.exp(-t(.05)*70),k,.22 if k<156.7 else .08)
+for k in range(6): add(rui(.02,3000,9000)*np.exp(-t(.02)*220),153.45+k*.006,.3)   # todos piscam juntos
+for a,d in ((154.75,.5),(155.45,.5),(156.1,.35)): q=t(d); add(rui(d,350,2600)*np.sin(np.pi*q/d)**.6*(.65+.35*np.sin(2*np.pi*29*q)),a,.32,.2); chia(a+.05,d*.8,.02,420)
+for k in range(12):
+    s0=156.7+.12+k*.34; add(rui(.07,700,5200)*np.exp(-t(.07)*62),s0,.6); add(rui(.12,400,1800)*np.exp(-t(.12)*34),s0+.012,.2)
 # sala
 x=np.stack([L,R])
 for d,g in ((.031,.16),(.047,.13),(.083,.09),(.127,.06)):
@@ -127,7 +140,8 @@ F=[('narrador1',0,20.8,.25,'n',1),('narrador1',21.9,23.4,28.2,'n',1),('narrador1
 ('kleber5',0,2.95,21.6,'k',.95),('kleber5',4.4,5.76,37.9,'k',.95),('pai2',0,3.05,24.85,'p',1),('pai2',3.95,5.12,40.0,'p',1),
 ('narrador3',0,3.3,59.55,'n',1),('pai3',0,4.75,63.05,'p',1),('narrador3',3.3,5.9,70.35,'n',1),('narrador3',5.9,10.5,73.5,'n',1),('pai3',4.75,7.15,79.25,'p',.95),
 ('kleber8',0,1.4,81.95,'k',.95),('pai3',7.15,8.1,84.1,'p',.9),('kleber8',1.4,3.25,85.0,'k',.95),('pai3',8.1,9.05,86.75,'p',.9),('kleber8b',0,2.6,88.9,'k',.95),('pai3b',.75,6.56,91.5,'p',1),('narrador3b',0,5.6,99.2,'n',1),
-('kleber8b',2.7,5.7,108.25,'k',1),('policial3',0,2.4,111.3,'g',1),('kleber8b',5.7,6.88,113.35,'k',1),('policial3b',.62,1.92,115.1,'g',1),('kleber8',3.25,4.82,120.65,'k',1),('policial3',2.4,3.85,122.15,'g',1),('kleber8',4.82,6.08,123.5,'k',1),('policial3',3.85,5.44,124.6,'g',1)]
+('kleber8b',2.7,5.7,108.25,'k',1),('policial3',0,2.4,111.3,'g',1),('kleber8b',5.7,6.88,113.35,'k',1),('policial3b',.62,1.92,115.1,'g',1),('kleber8',3.25,4.82,120.65,'k',1),('policial3',2.4,3.85,122.15,'g',1),('kleber8',4.82,6.08,123.5,'k',1),('policial3',3.85,5.44,124.6,'g',1),
+('narrador4',0,4.62,130.1,'n',1),('narrador4',4.62,6.32,134.95,'n',1),('dinho4',0,1.95,137.2,'d',1),('pai4',0,3.0,139.3,'p',1),('dinho4',2.0,2.95,142.55,'d',1),('pai4',3.0,4.75,143.7,'p',1),('dinho4',3.1,6.67,145.8,'d',1),('pai4',4.75,6.88,149.75,'p',.95),('kleber10',0,2.0,157.55,'k',1.05)]
 def mudo(x,c):   # leva o corte para o meio do silencio mais perto; nunca corta em cima de fala
     H=441; n=len(x)//H; q=np.sqrt((x[:n*H].reshape(-1,H)**2).mean(1))<.004; q=np.r_[True,True,q,True,True]; best=None; i=0
     while i<len(q):
@@ -140,7 +154,7 @@ def mudo(x,c):   # leva o corte para o meio do silencio mais perto; nunca corta 
             i=j
         else: i+=1
     assert best is not None and abs(best-c)<.35,('corte em cima de fala',c,best); return min(max(best,0),len(x)/SR)
-voz=np.zeros(N); por={k:np.zeros(N) for k in 'nkpg'}; cache={}
+voz=np.zeros(N); por={k:np.zeros(N) for k in 'nkpgd'}; cache={}
 for f,a,b,at,q,v in F:
     if f not in cache: cache[f]=ler(f)[0]
     a2,b2=mudo(cache[f],a),mudo(cache[f],b); at+=a2-a; a,b=a2,b2
@@ -151,11 +165,11 @@ mus=np.zeros((2,N))
 def musica(f,de,at,ate,v,ent=.4,sai=1.2):
     m=ler(f,2)[:,int(de*SR):].astype(float); n=min(m.shape[1],int((ate-at)*SR)); m=m[:,:n]*v; q=np.arange(n)/SR; i=int(at*SR); mus[:,i:i+n]+=m*np.minimum(1,q/ent)*np.minimum(1,(n/SR-q)/sai)
 musica('mus_furtiva',2.2,0,26.6,.62,.1,2.6); musica('mus_ninar',.45,27.7,59.6,.8,.8,1.3)
-musica('mus_furtiva',12.0,59.5,73.6,.62,.3,1.2); musica('mus_furtiva',2.2,74.6,88.9,.6,.8,2.0); musica('mus_ninar',.45,88.5,105.4,.8,.6,1.2); musica('mus_praca',0,105.1,126.35,.62,.15,.25)
+musica('mus_furtiva',12.0,59.5,73.6,.62,.3,1.2); musica('mus_furtiva',2.2,74.6,88.9,.6,.8,2.0); musica('mus_ninar',.45,88.5,105.4,.8,.6,1.2); musica('mus_praca',0,105.1,126.35,.62,.15,.25); musica('mus_praca',8.0,129.8,137.0,.55,.2,.6); musica('mus_furtiva',12.0,137.0,152.1,.55,.3,.35)
 auto=np.interp(np.arange(N)/SR,[0,7.75,7.9,9.0,9.6,42,48.0,48.5,51.2,52.2,59.4,67.5,67.6,69.2,70.2,77.7,77.9,78.6,79.4,112.6,113.4,118.0,119.8,120.5,129.8],[1,1,.06,.06,1,1,.8,.16,.16,1,1,1,.05,.05,1,1,.12,.12,1,1,.4,.3,.3,1,1])
 e=np.convolve(np.abs(voz)[::480],np.ones(28)/28,'same'); e=np.interp(np.arange(N),np.arange(len(e))*480,e); duck=1-.62*np.clip(e/.05,0,1)
 x=x+mus*auto*duck*.55+voz; x*=np.minimum(1,(DUR-np.arange(N)/SR)*1.6); x=np.tanh(x*1.05); x/=np.abs(x).max()*1.12
-FPS=24; nf=int(DUR*FPS)+1; env={}
+FPS=24; nf=int(DUR*FPS-.01)+1; env={}
 for k,v in por.items():
     r=np.array([np.sqrt(np.mean(v[int(f/FPS*SR):int(f/FPS*SR)+2000]**2)+1e-12) for f in range(nf)]); env[k]=[round(float(min(1,z/.17)),2) for z in r]
 open('tempo.js','w').write('export default '+json.dumps(dict(dur=DUR,env=env,cliques=CLQ))+';\n')
