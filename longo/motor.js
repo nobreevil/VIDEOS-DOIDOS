@@ -24,6 +24,9 @@ float fb(vec3 p){return ns(p)*.55+ns(p*2.1)*.28+ns(p*4.3)*.17;}`;
 const FS = `precision highp float;layout(location=0) out vec4 oC;layout(location=1) out vec4 oN;in vec3 vW,vN,vL,vI;in vec2 vU;
 uniform vec3 cor,cor2,amb0,amb1,kDir,kCor,fogC,fogP,pl[4];uniform vec4 pc[4],par,par2;uniform float id,emi,time,rim;uniform sampler2D sMap;uniform mat4 sMat;
 ${NO}
+#if TIPO==30
+uniform sampler2D tex;
+#endif
 float sombra(vec3 p,vec3 n){vec4 q=sMat*vec4(p+n*.05,1.);vec3 c=q.xyz*.5+.5;if(c.x<0.||c.x>1.||c.y<0.||c.y>1.||c.z>1.)return 1.;float s=0.;for(int i=0;i<9;i++){vec2 o=vec2(i%3,i/3)*1.3-1.3;s+=step(c.z-.0016,texture(sMap,c.xy+o/3072.).r);}return smoothstep(.15,.85,s/9.);}
 void main(){vec3 N=normalize(vN),V=normalize(cameraPosition-vW);if(!gl_FrontFacing)N=-N;vec3 a=cor*vI;float ln=0.,e=emi;
 vec3 an=abs(N);vec2 uv=an.y>.7?vW.xz:(an.x>.6?vW.zy:vW.xy);
@@ -70,6 +73,9 @@ vec3 an=abs(N);vec2 uv=an.y>.7?vW.xz:(an.x>.6?vW.zy:vW.xy);
 #if TIPO==20
 {vec3 d=normalize(vL);float h=clamp(d.y*1.5+.1,0.,1.);a=mix(cor2,cor,pow(h,.55));vec3 c=floor(d*150.);float s=h3(c);float st=step(.9975,s)*smoothstep(.65,.0,length(fract(d*150.)-.5));a+=st*(.6+.4*sin(time*3.+s*900.))*smoothstep(.02,.3,d.y);float cl=fb(vec3(d.x*4.+time*.012,d.y*13.,d.z*4.));a=mix(a,mix(cor2,vec3(.62,.72,1.),.45),smoothstep(.53,.6,cl)*.5*smoothstep(.55,.1,d.y));oC=vec4(a,1);oN=vec4(.5,.5,.5,0);return;}
 #endif
+#if TIPO==30
+a=texture(tex,vU).rgb;
+#endif
 #if TIPO==21
 {vec2 p=vL.xy;float g=fb(vec3(p*par.x,2.));a=mix(cor,cor2,smoothstep(.47,.53,g)*.55);oC=vec4(a*(1.+emi),1);oN=vec4(.5,.5,1,.0);return;}
 #endif
@@ -84,7 +90,7 @@ oC=vec4(c,1);oN=vec4(N*.5+.5,id*(1.-step(.97,f)));}`;
 export const mats = [];
 export function M(cor, o = {}) { const c = x => { const k = new T.Color(x); return V(k.r,k.g,k.b); };
   const m = new T.ShaderMaterial({ glslVersion: T.GLSL3, defines: { TIPO: o.t||0 }, vertexShader: VS, fragmentShader: FS, side: o.duplo ? T.DoubleSide : T.FrontSide,
-    uniforms: { ...U, cor:{value:c(cor)}, cor2:{value:c(o.c2||cor)}, id:{value:o.id ?? (ids = ids%240+1)}, emi:{value:o.emi||0}, par:{value:new T.Vector4(...(o.p||[1,1,0,0]))}, par2:{value:new T.Vector4(...(o.p2||[.42,0,0,0]))}, rim:{value:o.rim ?? .6}, sway:{value:o.sway||0} } });
+    uniforms: { ...U, cor:{value:c(cor)}, cor2:{value:c(o.c2||cor)}, id:{value:o.id ?? (ids = ids%240+1)}, emi:{value:o.emi||0}, par:{value:new T.Vector4(...(o.p||[1,1,0,0]))}, par2:{value:new T.Vector4(...(o.p2||[.42,0,0,0]))}, rim:{value:o.rim ?? .6}, sway:{value:o.sway||0}, ...(o.tex ? { tex:{value:o.tex} } : {}) } });
   if (o.boneco) m.uniforms.id.value += 1000; mats.push(m); return m; }
 const PV = `out vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}`;
 const pass = (fs, un) => new T.ShaderMaterial({ glslVersion: T.GLSL3, vertexShader: PV, fragmentShader: 'precision highp float;in vec2 u;out vec4 o;'+fs, uniforms: un, depthTest: false, depthWrite: false });

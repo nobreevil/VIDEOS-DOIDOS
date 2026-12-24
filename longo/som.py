@@ -1,7 +1,7 @@
 # Som do video longo: vozes e musicas da ElevenLabs (pasta audio), efeitos sintetizados aqui
 import numpy as np, wave, json, subprocess, os
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
-SR=48000; DUR=161.5; OFF=0; N=int(SR*DUR); L=np.zeros(N+SR*3); R=np.zeros(N+SR*3); rg=np.random.default_rng(3)
+SR=48000; DUR=266.5; OFF=0; N=int(SR*DUR); L=np.zeros(N+SR*3); R=np.zeros(N+SR*3); rg=np.random.default_rng(3)
 t=lambda d: np.arange(int(d*SR))/SR
 def add(x,s,v=1,p=0):
     i=int((s+OFF)*SR); n=min(len(x),len(L)-i); L[i:i+n]+=x[:n]*v*min(1,1-p); R[i:i+n]+=x[:n]*v*min(1,1+p)
@@ -121,14 +121,66 @@ def chia(s0,d,v,f=900): q=t(d); add(freq(f+260*np.sin(q*31)+500*q)*np.sin(np.pi*
 E=129.8
 for a,b in ((-.1,.75),(.95,1.75),(1.95,2.8),(3.0,3.85),(4.05,4.95)):
     chia(E+max(a,.02)+.04,.26,.045,760+90*a); passo(E+max(a,.02)+.18,.13); passo(E+b-.2,.13); passo(E+max(a,.02)+.3,.05,250,2200); passo(E+b-.32,.05,250,2200)
-add(rui(9.7,150,900),151.8,.02); add(rui(7,250,1600)*(.5+.5*np.abs(np.sin(2*np.pi*1.3*t(7))))*np.interp(t(7),[0,.3,5,6.6,7],[0,1,1,.15,0]),E,.022)
+add(rui(9.6,150,900),150.6,.02); add(rui(7,250,1600)*(.5+.5*np.abs(np.sin(2*np.pi*1.3*t(7))))*np.interp(t(7),[0,.3,5,6.6,7],[0,1,1,.15,0]),E,.022)
 bate(137.0,.05,170); add(rui(.2,1500,6000)*np.sin(np.pi*t(.2)/.2),136.95,.05)
 q=t(.16); add(freq(210-90*q/.16+60*np.sin(2*np.pi*18*q))*np.sin(np.pi*q/.16),139.6,.30); add(rui(.05,500,2500)*np.exp(-t(.05)*60),139.72,.12)
-for k in np.arange(152.0,161.4,1.0): add(rui(.02,1800,6000)*np.exp(-t(.02)*200),k,.28 if k<156.7 else .1); add(freq(1500*np.ones(int(.03*SR)))*np.exp(-t(.03)*120),k,.16 if k<156.7 else .05); add(freq(420*np.ones(int(.05*SR)))*np.exp(-t(.05)*70),k,.13 if k<156.7 else .04)
-for k in range(6): add(rui(.02,3000,9000)*np.exp(-t(.02)*220),153.45+k*.006,.3)   # todos piscam juntos
-for a,d in ((154.75,.5),(155.45,.5),(156.1,.35)): q=t(d); add(rui(d,350,2600)*np.sin(np.pi*q/d)**.6*(.65+.35*np.sin(2*np.pi*29*q)),a,.32,.2); chia(a+.05,d*.8,.02,420)
+for k in np.arange(151.0,160.2,1.0): add(rui(.02,1800,6000)*np.exp(-t(.02)*200),k,.28 if k<155.5 else .1); add(freq(1500*np.ones(int(.03*SR)))*np.exp(-t(.03)*120),k,.16 if k<155.5 else .05); add(freq(420*np.ones(int(.05*SR)))*np.exp(-t(.05)*70),k,.13 if k<155.5 else .04)
+for k in range(6): add(rui(.02,3000,9000)*np.exp(-t(.02)*220),152.25+k*.006,.3)   # todos piscam juntos
+for a,d in ((153.55,.5),(154.25,.5),(154.9,.35)): q=t(d); add(rui(d,350,2600)*np.sin(np.pi*q/d)**.6*(.65+.35*np.sin(2*np.pi*29*q)),a,.32,.2); chia(a+.05,d*.8,.02,420)
 for k in range(12):
-    s0=156.7+.12+k*.34; add(rui(.07,700,5200)*np.exp(-t(.07)*62),s0,.6); add(rui(.12,400,1800)*np.exp(-t(.12)*34),s0+.012,.2)
+    s0=155.5+.12+k*.34; add(rui(.07,700,5200)*np.exp(-t(.07)*62),s0,.6); add(rui(.12,400,1800)*np.exp(-t(.12)*34),s0+.012,.2)
+# ---- partes 5 a 7
+def grilo(a,b,v=.026):
+    for s0 in np.arange(a,b,.86):
+        for k in range(3): q=t(.045); add(np.sin(2*np.pi*4300*q)*np.sin(np.pi*q/.045)**2,s0+k*.065,v,.7*np.sin(s0*3))
+def ar(a,b,v=.03): add(rui(b-a,120,500)*(.6+.4*np.sin(2*np.pi*.11*t(b-a)))*np.interp(t(b-a),[0,.3,b-a-.3,b-a],[0,1,1,0]),a,v)
+def cor(s0,v=.4):
+    for d,w in ((0,1),(.2,.7)): q=t(.22); add(freq(48+34*np.exp(-q*30))*np.exp(-q*16),s0+d,v*w)
+def clique(s0,v=1): metal(s0,.13*v,1500); bate(s0,.22*v,150); add(rui(.02,2500,8000)*np.exp(-t(.02)*200),s0,.12*v)
+def papel(s0,d,v=.1): q=t(d); add(rui(d,1500,8000)*np.sin(np.pi*q/d)*(.5+.5*np.abs(np.sin(2*np.pi*9*q))),s0,v)
+def impacto(s0,v=.6): q=t(1.1); add(freq(52+70*np.exp(-q*22))*np.exp(-q*4),s0,v); add(rui(.4,150,2500)*np.exp(-t(.4)*14),s0,v*.35)
+VI=160.3; ar(VI,175.6); grilo(VI+.2,175.4)
+for k in range(13): passo(VI+.25+k*.395,.12); 
+for k in range(9): passo(VI+.4+k*.303,.03,500,2500)
+for k in range(5): passo(165.6+k*.36,.13)
+papel(166.95,.3,.05); metal(167.3,.05,820); [passo(168.75+k*.4,.12) for k in range(2)]
+for k in range(8): add(rui(.02,2500,8000)*np.exp(-t(.02)*180),169.6+k*.17+.03*(k%3),.07); metal(169.62+k*.17,.018,2900)
+clique(171.05,1.2); range_(171.4,.6,300,.09); [passo(172.3+k*.38,.10) for k in range(4)]
+impacto(174.0,.5); cor(174.35,.45); cor(175.0,.5); [passo(175.1+k*.15,.08,300,2500) for k in range(4)]
+HA=175.6; ar(HA,193,.022); grilo(HA+.2,192.5,.014)
+for a,d in ((.35,.4),(.95,.45)): q=t(d); add(rui(d,200,1500)*np.sin(np.pi*q/d)**.6*(.6+.4*np.sin(2*np.pi*33*q)),HA+a,.22)
+for k in range(5): add(rui(.015,2500,8000)*np.exp(-t(.015)*220),HA+1.6+k*.11,.08)
+clique(HA+2.12,1.1); range_(HA+2.35,.5,240,.12); bate(HA+2.85,.12,180); papel(HA+4.35,.5,.14)
+papel(180.7,.35,.08); papel(182.3,.25,.04); papel(184.6,.25,.05); cor(183.2,.3); cor(184.4,.35); cor(185.6,.45); cor(186.5,.5)
+FL=187.3
+for i in range(5): impacto(FL+i*.42,.55+.06*i); add(rui(.1,1500,8000)*np.exp(-t(.1)*30),FL+i*.42,.15)
+cor(189.75,.35); cor(190.7,.35); cor(191.5,.4)
+for k in range(4): metal(191.72+k*.07,.05,3600+300*k)
+clique(192.0,1.2); range_(192.2,.7,330,.16); cor(192.35,.6)
+def passaro(a,b):
+    for s0 in np.arange(a,b,1.35):
+        f=2600+500*rg.random()
+        for k in range(2): q=t(.16); add(freq(f+500*np.sin(2*np.pi*14*q))*np.sin(np.pi*q/.16),s0+k*.22,.02,-.5)
+passaro(193.3,199.4); metal(193.1,.04,2700); bate(193.12,.06,240); [passo(196.0+k*.35,.06) for k in range(2)]
+for k in range(3): passo(199.75+k*.5,.08)
+q=t(.5); add(rui(.5,500,3500)*np.sin(np.pi*q/.5)**.5,201.2,.07); metal(201.25,.02,2600)
+for n in range(8): add(rui(.3,200,3000)*np.sin(np.pi*t(.3)/.3),202.25+n*.41,.09); add(cel((74,77,81,86)[n%4],.7),202.35+n*.41,.06); (passaro(202.8+(n-1)*.41,202.81+(n-1)*.41) if n%2 else None)
+ar(205.6,223.1,.022); grilo(205.8,222.8,.014)
+for a in (205.9,206.5,207.3,208.0): metal(a,.05,1700); bate(a+.02,.05,200)
+papel(210.0,.9,.08); bate(211.1,.12,120); cor(211.4,.22); cor(213.0,.25); cor(215.1,.28)
+[passo(218.85+k*.35,.11) for k in range(5)]; range_(218.72,.45,310,.08); range_(220.65,.4,360,.08); bate(221.08,.22,100)
+passaro(223.3,233.4); add(rui(10.5,300,1500)*np.interp(t(10.5),[0,.4,10,10.5],[0,1,1,0]),223.1,.012)
+for k in range(8): passo(223.2+k*.345,.11)
+[passo(226.95+k*.4,.10) for k in range(3)]; impacto(229.3,.28)
+ar(233.6,266.5,.028); grilo(233.8,266,.022)
+for a in (234.2,235.1,236.0): metal(a,.02,2500)
+papel(234.0,.3,.05); papel(237.0,.3,.05)
+for k in range(3): add(freq(np.full(int(.09*SR),697.+110*k))*.5+freq(np.full(int(.09*SR),1336.))*.5,238.42+k*.08,.03)
+for a in (238.85,): q=t(.55); add((np.sin(2*np.pi*425*q))*np.minimum(1,q*60)*np.minimum(1,(.55-q)*60),a,.05,.3)
+cor(241.95,.25); cor(246.9,.3); metal(250.28,.06,2400); bate(250.3,.05,260); metal(251.88,.06,2500); bate(251.9,.05,260); metal(252.4,.03,3300)
+for a in (253.5,254.3,255.05,256.0,257.2,258.3): cor(a,.32)
+for k in range(3): q=t(.16); add(np.sin(2*np.pi*425*q)*np.minimum(1,q*80)*np.minimum(1,(.16-q)*80),259.0+k*.32,.05,.3)
+clique(259.95,.35)
 # sala
 x=np.stack([L,R])
 for d,g in ((.031,.16),(.047,.13),(.083,.09),(.127,.06)):
@@ -141,7 +193,11 @@ F=[('narrador1',0,20.8,.25,'n',1),('narrador1',21.9,23.4,28.2,'n',1),('narrador1
 ('narrador3',0,3.3,59.55,'n',1),('pai3',0,4.75,63.05,'p',1),('narrador3',3.3,5.9,70.35,'n',1),('narrador3',5.9,10.5,73.5,'n',1),('pai3',4.75,7.15,79.25,'p',.95),
 ('kleber8',0,1.4,81.95,'k',.95),('pai3',7.15,8.1,84.1,'p',.9),('kleber8',1.4,3.25,85.0,'k',.95),('pai3',8.1,9.05,86.75,'p',.9),('kleber8b',0,2.6,88.9,'k',.95),('pai3b',.75,6.56,91.5,'p',1),('narrador3b',0,5.6,99.2,'n',1),
 ('kleber8b',2.7,5.7,108.25,'k',1),('policial3',0,2.4,111.3,'g',1),('kleber8b',5.7,6.88,113.35,'k',1),('policial3b',.62,1.92,115.1,'g',1),('kleber8',3.25,4.82,120.65,'k',1),('policial3',2.4,3.85,122.15,'g',1),('kleber8',4.82,6.08,123.5,'k',1),('policial3',3.85,5.44,124.6,'g',1),
-('narrador4',0,4.62,130.1,'n',1),('narrador4',4.62,6.32,134.95,'n',1),('dinho4',0,1.95,137.2,'d',1),('pai4',0,3.0,139.3,'p',1),('dinho4',2.0,2.95,142.55,'d',1),('pai4',3.0,4.75,143.7,'p',1),('dinho4',3.1,6.67,145.8,'d',1),('pai4',4.75,6.88,149.75,'p',.95),('kleber10',0,2.0,157.55,'k',1.05)]
+('narrador4',0,4.62,130.1,'n',1),('narrador4',4.62,6.32,134.95,'n',1),('dinho4',0,1.95,137.2,'d',1),('pai4',0,3.0,139.3,'p',1),('dinho4',2.0,2.95,142.55,'d',1),('pai4',3.0,4.75,143.7,'p',1),('dinho4b',0,1.55,146.7,'d',1),('pai5',0,2.7,148.65,'p',.95),
+('narrador5',0,4.57,160.7,'n',1),('narrador5',4.57,8.15,165.7,'n',1),('narrador5',8.15,10.45,171.9,'n',1),('narrador5',10.45,15.1,175.95,'n',1),('narrador5',15.1,19.45,180.75,'n',1),('narrador5',19.45,21.8,185.05,'n',1),('narrador5',21.8,24.25,189.7,'n',1),
+('pai5',2.7,3.85,193.45,'p',1),('kleber12',1.8,3.1,194.75,'k',.8),('narrador5',24.25,26.65,196.9,'n',1),('narrador5',26.65,32.05,199.65,'n',1),('narrador5',32.05,34.1,205.8,'n',1),('kleber18',0,1.2,208.25,'j',.95),('pai5',3.85,5.1,211.75,'p',.95),('kleber18',1.2,2.45,214.0,'j',.95),('pai5',5.1,7.3,215.95,'p',.95),('narrador5',34.1,36.2,220.4,'n',1),
+('narrador5',36.2,41.55,223.5,'n',1),('narrador5',41.55,45.1,229.5,'n',1),('narrador5',45.1,49.2,234.0,'n',1),('homem7',0,.8,239.5,'h',.85),('kleber18',2.45,4.0,240.45,'j',.95),('homem7',.8,6.2,242.2,'h',.85),('kleber18',4.0,6.2,247.45,'j',.95),('homem7',6.2,7.5,249.9,'h',.85),('homem7',7.5,8.7,251.9,'h',.85),('narrador5',49.2,50.2,255.0,'n',1),('homem7',8.7,11.31,256.4,'h',.85),('pai5',7.3,9.8,261.0,'p',1),('narrador5',50.2,52.61,263.8,'n',1),
+('kleber10',0,2.0,156.35,'k',1.05)]
 def mudo(x,c):   # leva o corte para o meio do silencio mais perto; nunca corta em cima de fala
     H=441; n=len(x)//H; q=np.sqrt((x[:n*H].reshape(-1,H)**2).mean(1))<.004; q=np.r_[True,True,q,True,True]; best=None; i=0
     while i<len(q):
@@ -154,18 +210,19 @@ def mudo(x,c):   # leva o corte para o meio do silencio mais perto; nunca corta 
             i=j
         else: i+=1
     assert best is not None and abs(best-c)<.35,('corte em cima de fala',c,best); return min(max(best,0),len(x)/SR)
-voz=np.zeros(N); por={k:np.zeros(N) for k in 'nkpgd'}; cache={}
+voz=np.zeros(N); por={k:np.zeros(N) for k in 'nkpgdjh'}; cache={}
 for f,a,b,at,q,v in F:
     if f not in cache: cache[f]=ler(f)[0]
     a2,b2=mudo(cache[f],a),mudo(cache[f],b); at+=a2-a; a,b=a2,b2
     s=cache[f][int(a*SR):int(b*SR)].astype(float).copy(); s*=.115*v/np.sqrt(np.mean(s[np.abs(s)>.015]**2)); r=240; s[:r]*=np.linspace(0,1,r); s[-r:]*=np.linspace(1,0,r); i=int(at*SR); s=s[:N-i]; por[q][i:i+len(s)]+=s
+X=np.fft.rfft(por['h']); fq=np.fft.rfftfreq(N,1/SR); X*=1/(1+(330/np.maximum(fq,1))**6)/(1+(fq/3300)**8); por['h']=np.tanh(np.fft.irfft(X,N)*3.2)*.66   # voz de telefone
 voz=sum(por.values()); voz=np.tanh(voz*1.5)/1.5
 # musica: furtiva ate a fala do pai; a cancao entra quando o menino "achou bonito" e some para o cofre ser ouvido
 mus=np.zeros((2,N))
 def musica(f,de,at,ate,v,ent=.4,sai=1.2):
     m=ler(f,2)[:,int(de*SR):].astype(float); n=min(m.shape[1],int((ate-at)*SR)); m=m[:,:n]*v; q=np.arange(n)/SR; i=int(at*SR); mus[:,i:i+n]+=m*np.minimum(1,q/ent)*np.minimum(1,(n/SR-q)/sai)
 musica('mus_furtiva',2.2,0,26.6,.62,.1,2.6); musica('mus_ninar',.45,27.7,59.6,.8,.8,1.3)
-musica('mus_furtiva',12.0,59.5,73.6,.62,.3,1.2); musica('mus_furtiva',2.2,74.6,88.9,.6,.8,2.0); musica('mus_ninar',.45,88.5,105.4,.8,.6,1.2); musica('mus_praca',0,105.1,126.35,.62,.15,.25); musica('mus_praca',8.0,129.8,137.0,.55,.2,.6); musica('mus_furtiva',12.0,137.0,152.1,.55,.3,.35)
+musica('mus_furtiva',12.0,59.5,73.6,.62,.3,1.2); musica('mus_furtiva',2.2,74.6,88.9,.6,.8,2.0); musica('mus_ninar',.45,88.5,105.4,.8,.6,1.2); musica('mus_praca',0,105.1,126.35,.62,.15,.25); musica('mus_praca',8.0,129.8,137.0,.55,.2,.6); musica('mus_furtiva',12.0,137.0,150.9,.55,.3,.35); musica('mus_furtiva',2.2,160.4,170.2,.6,.4,1.0); musica('mus_tensa',0,169.2,187.45,.75,.8,.15); musica('mus_ninar',.45,196.6,208.6,.55,1.2,1.2); musica('mus_tensa',14,209.6,223.6,.55,1.5,1.5); musica('mus_tensa',4,226.0,234.2,.6,1.0,.8); musica('mus_tensa',10,233.8,260.6,.75,.6,.9); musica('mus_ninar',.45,260.9,266.5,.6,.5,1.0)
 auto=np.interp(np.arange(N)/SR,[0,7.75,7.9,9.0,9.6,42,48.0,48.5,51.2,52.2,59.4,67.5,67.6,69.2,70.2,77.7,77.9,78.6,79.4,112.6,113.4,118.0,119.8,120.5,129.8],[1,1,.06,.06,1,1,.8,.16,.16,1,1,1,.05,.05,1,1,.12,.12,1,1,.4,.3,.3,1,1])
 e=np.convolve(np.abs(voz)[::480],np.ones(28)/28,'same'); e=np.interp(np.arange(N),np.arange(len(e))*480,e); duck=1-.62*np.clip(e/.05,0,1)
 x=x+mus*auto*duck*.55+voz; x*=np.minimum(1,(DUR-np.arange(N)/SR)*1.6); x=np.tanh(x*1.05); x/=np.abs(x).max()*1.12

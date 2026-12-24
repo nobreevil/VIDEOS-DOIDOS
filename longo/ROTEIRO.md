@@ -74,8 +74,8 @@
 **PAI:** Eu... abro porta.
 **DINHO:** De quem?
 **PAI:** De todo mundo.
-**DINHO:** E as pessoas estão em casa?
-**PAI:** Geralmente, não.
+**DINHO:** Tipo porteiro?
+**PAI:** Não... Porteiro tem a chave.
 
 *Silêncio. A turma inteira pisca junto. A professora puxa a bolsa pra mais perto. Só o Kleber bate palma, orgulhoso.*
 
@@ -87,11 +87,11 @@
 
 *De longe, atrás de um muro, Kleber vê o pai ajoelhado numa porta, com a lanterna. A porta abre. Ele entra.*
 
-**NARRADOR:** Aquela casa não é a de vocês.
+**NARRADOR:** Aquela casa não é a de vocês. Você corre pra casa e abre o único lugar que ele nunca abriu na sua frente.
 
 *Kleber corre pra casa. Embaixo da cama do pai, uma caixa: um gorro pequeno com lanterna e um jornal velho.*
 
-**NARRADOR:** "Casa é arrombada de madrugada. Vizinho viu um homem fugir com uma trouxa." Na foto, a casa. Na data, o dia do seu aniversário.
+**NARRADOR:** "Casa é arrombada de madrugada. Vizinho viu um homem fugir com uma trouxa." E a data é a do seu aniversário.
 
 *Cortes rápidos: a algema, a janela, o cofre, "eu abro porta", o banco vazio.*
 
@@ -117,8 +117,8 @@
 **NARRADOR:** Era só ele ter dito que sim.
 
 ### 7. O cartaz (18 anos)
-**NARRADOR:** Com dezoito, você vê um cartaz num poste. A foto é a mesma do jornal.
-**NARRADOR:** "Procuro o homem que arrombou a minha casa. Recompensa."
+**NARRADOR:** Com dezoito, você vê um cartaz num poste. A casa da foto é a mesma do jornal.
+**NARRADOR:** "Procuro o homem que arrombou a minha casa. Pago recompensa." Você não quer a recompensa. Você quer que alguém faça ele se arrepender.
 
 *Kleber passa reto. Para. Volta. Pega o telefone.*
 
