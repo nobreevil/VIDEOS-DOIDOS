@@ -1,0 +1,25 @@
+// Telas de celular, relogio e legenda desenhados em canvas
+import { T, cl, sv, mix } from './motor.js';
+const F = (g,s,p = 'Poppins') => { g.font = `800 ${s}px ${p}`; };
+export const TW = 720, TH = 1440;
+export function tela(w = TW, h = TH) { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; t.minFilter = T.LinearFilter; t.generateMipmaps = false; return { g, t, w, h }; }
+const cx = (g,x,y,w,h,r,c) => { g.fillStyle = c; g.beginPath(); g.roundRect(x,y,w,h,r); g.fill(); };
+const barra = (g,h,c = '#cdd3ea') => { g.fillStyle = c; F(g,34); g.textAlign = 'left'; g.fillText(h,48,66); cx(g,TW-110,40,62,28,8,c); };
+export function foto(o, img, rec) { const g = o.g; if (img) { const e = Math.max(TW/img.width,TH/img.height); g.drawImage(img,(TW-img.width*e)/2,(TH-img.height*e)/2,img.width*e,img.height*e); } else { g.fillStyle = '#223'; g.fillRect(0,0,TW,TH); } o.t.needsUpdate = true; }
+export function _r(o, h) { const g = o.g; g.fillStyle = '#120a12'; g.fillRect(0,0,o.w,o.h); g.fillStyle = '#ff4a3a'; g.textAlign = 'center'; F(g,150); g.fillText(h,o.w/2,170); o.t.needsUpdate = true; }
+
+// ---- por cima do video: legenda, contagem e gravacao
+const contorno = (g,x,y,t,s,cor,l = .2) => { g.save(); F(g,s); g.textAlign = 'center'; g.lineJoin = 'round'; g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 18; g.shadowOffsetY = 6; g.strokeStyle = '#0b0a18'; g.lineWidth = s*l; g.strokeText(t,x,y); g.shadowColor = 'transparent'; g.fillStyle = cor; g.fillText(t,x,y); g.restore(); };
+export function legenda(g, txt, k, cor, y = 1385) { let s = 74; F(g,s); const w = g.measureText(txt).width; if (w > 900) s *= 900/w; const e = .86+.14*sv(k/.09); g.save(); g.translate(540,y); g.scale(e,e); contorno(g,0,0,txt,s,cor); g.restore(); }
+export function rec(g, t, s) { g.save(); g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 7; [[90,330,1,1],[990,330,-1,1],[90,1500,1,-1],[990,1500,-1,-1]].forEach(q => { g.beginPath(); g.moveTo(q[0]+q[2]*90,q[1]); g.lineTo(q[0],q[1]); g.lineTo(q[0],q[1]+q[3]*90); g.stroke(); }); if (t%1 < .6) { g.fillStyle = '#ff3b4a'; g.beginPath(); g.arc(150,400,20,0,7); g.fill(); } g.fillStyle = '#fff'; F(g,44); g.textAlign = 'left'; g.fillText('REC',186,416); g.textAlign = 'right'; g.fillText('03:'+String(12+(s|0)),930,416); g.restore(); }
+
+// ---- o numero em cima da cabeca
+export function numero(g, txt, x, y, s, k, cor, ant, sobe) { // k = segundos desde que mudou
+  const e = k < .4 ? (ant === undefined ? sv(k/.16)*(1+.35*Math.sin(Math.min(1,k/.4)*Math.PI)) : 1+.55*Math.sin(Math.min(1,k/.4)*Math.PI)) : 1; if (e <= 0) return;
+  g.save(); g.translate(x,y+Math.sin(performance.fixo*2.2)*s*.05); const h = g.createRadialGradient(0,-s*.35,0,0,-s*.35,s*1.5); h.addColorStop(0,cor+'77'); h.addColorStop(1,cor+'00'); g.fillStyle = h; g.fillRect(-s*2,-s*2,s*4,s*3.4);
+  if (ant !== undefined && k < .55) { g.save(); g.globalAlpha = 1-sv(k/.55); contorno(g,s*.25*k,(sobe ? -1 : 1)*s*1.5*sv(k/.5),ant,s*.8,'#c9c4d8',.16); g.restore(); }
+  g.scale(e,e); contorno(g,0,0,txt,s,cor,.16); g.restore(); }
+const fundo = (g,a,b) => { const q = g.createLinearGradient(0,0,0,TH); q.addColorStop(0,a); q.addColorStop(1,b); g.fillStyle = q; g.fillRect(0,0,TW,TH); };
+export function chamada(o, k) { const g = o.g; fundo(g,'#31406e','#121a36'); barra(g,'19:42','#dfe4f7'); g.textAlign = 'center'; g.fillStyle = '#c9d4f7'; F(g,54); g.fillText('chamando...',TW/2,230); cx(g,TW/2-150,300,300,300,150,'#ff9db0'); g.fillStyle = '#fff'; F(g,190); g.fillText('M',TW/2,518); F(g,190); g.fillText('MÃE',TW/2,840); g.font = '800 56px Poppins'; g.fillStyle = '#ffd98a'; g.fillText('9ª vez hoje',TW/2,930); [[200,'#ff3b52'],[520,'#35c46a']].forEach(q => { g.fillStyle = q[1]; g.beginPath(); g.arc(q[0],1170,105+6*Math.sin(k*22),0,7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 26; g.lineCap = 'round'; g.beginPath(); if (q[1] === '#ff3b52') g.arc(q[0],1215,52,3.6,5.8); else g.arc(q[0]+14,1156,52,1.7,3.6); g.stroke(); }); o.t.needsUpdate = true; }
+export function retrato(o) { const g = o.g, w = o.w, h = o.h; fundo(g,'#8fd0ea','#cfeaf0'); const E = (x,y,a,b,c) => { g.fillStyle = c; g.beginPath(); g.ellipse(x,y,a,b,0,0,7); g.fill(); }; g.fillStyle = '#19b3ad'; g.beginPath(); g.roundRect(w*.14,h*.76,w*.72,h*.5,90); g.fill(); g.fillStyle = '#cf8f66'; g.fillRect(w*.42,h*.6,w*.16,h*.2); E(w*.5,h*.3,w*.32,h*.2,'#231718'); E(w*.5,h*.46,w*.28,h*.24,'#d99b6e'); [[.3,.27],[.42,.22],[.56,.23],[.69,.28]].forEach(q => E(w*q[0],h*q[1],w*.1,h*.07,'#231718')); g.strokeStyle = '#231718'; g.lineWidth = 14; g.lineCap = 'round'; g.beginPath(); g.moveTo(w*.5,h*.18); g.quadraticCurveTo(w*.62,h*.02,w*.44,h*.05); g.stroke(); [.39,.61].forEach(x => { E(w*x,h*.43,w*.085,h*.07,'#fff'); E(w*x,h*.435,w*.035,h*.034,'#1c1430'); }); E(w*.5,h*.5,w*.04,h*.03,'#cf8259'); g.beginPath(); g.arc(w*.5,h*.545,w*.1,.3,2.84); g.stroke(); o.t.needsUpdate = true; }
+export function etiq(g,txt,x,y,s) { const e = sv(s/.2); if (e <= 0) return; g.save(); g.translate(x,y); g.scale(e,e); contorno(g,0,0,txt,96,'#ffffff',.18); g.restore(); }
