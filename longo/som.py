@@ -1,7 +1,7 @@
 # Som do video longo: vozes e musicas da ElevenLabs (pasta audio), efeitos sintetizados aqui
 import numpy as np, wave, json, subprocess, os
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
-SR=48000; DUR=59.4; N=int(SR*DUR); L=np.zeros(N+SR*3); R=np.zeros(N+SR*3); rg=np.random.default_rng(3)
+SR=48000; DUR=117.2; N=int(SR*DUR); L=np.zeros(N+SR*3); R=np.zeros(N+SR*3); rg=np.random.default_rng(3)
 t=lambda d: np.arange(int(d*SR))/SR
 def add(x,s,v=1,p=0):
     i=int(s*SR); n=min(len(x),len(L)-i); L[i:i+n]+=x[:n]*v*min(1,1-p); R[i:i+n]+=x[:n]*v*min(1,1+p)
@@ -71,6 +71,46 @@ for i,s0 in enumerate(CLQ):
 for k in range(5):   # no fim ele continua girando, baixinho
     for j in range(7): add(rui(.012,2500,8000)*np.exp(-t(.012)*250),54.6+k*.95+j*.05,.018)
     bate(54.95+k*.95,.06,120)
+# ---- parte 3
+def range_(s0,d,f0,v):
+    q=t(d); f=f0+80*np.sin(q*8)+50*q/d; g=freq(f)*(.5+.5*np.sign(np.sin(2*np.pi*(34+20*np.sin(q*6))*q)))*np.sin(np.pi*q/d); add(np.convolve(g,np.ones(9)/9,'same'),s0,v)
+def tilinta(s0,v=.05):
+    for j,f in enumerate((3900,4700,5300)): metal(s0+j*.045,v*(1-.2*j),f)
+for k in range(4): passo(59.75+k*.96,.05,90,500)
+passo(63.4,.10); passo(64.85,.08,300,1800); passo(65.85,.06,250,2200); passo(66.8,.05,400,2400); range_(67.62,.62,290,.30); bate(67.62,.08,120)
+for m,s0 in ((62,68.0),(61,68.28),(60,68.6)): add(pizz(m,.5),s0,.16)
+for k in range(9):   # louca: agua e esponja
+    q=t(.22); add(rui(.22,500,3500)*np.sin(np.pi*q/.22),70.3+k*.32,.05); add(freq(700+500*rg.random()+900*t(.07))*np.sin(np.pi*t(.07)/.07),70.42+k*.32,.05)
+for s0 in (70.6,71.7,72.6): metal(s0,.05,2700)
+add(rui(24.9,120,500)*(.6+.4*np.sin(2*np.pi*.11*t(24.9))),73.2,.03)
+for s0 in np.arange(73.5,97.6,.86):
+    for k in range(3): q=t(.045); add(np.sin(2*np.pi*4300*q)*np.sin(np.pi*q/.045)**2,s0+k*.065,.028,.7*np.sin(s0*3))
+for k in range(4): passo(74.0+k*.62,.06)
+for s0 in (77.95,78.17,78.39): bate(s0,.42,150); add(rui(.05,600,2600)*np.exp(-t(.05)*80),s0,.22)
+add(cel(86,.8),78.5,.09); add(cel(93,.8),78.6,.07)
+q=t(.3); add(freq(190+60*np.sin(2*np.pi*13*q))*np.exp(-q*9),83.3,.10); add(rui(.3,1500,7000)*np.sin(np.pi*t(.3)/.3),83.35,.08); bate(83.86,.14,130)
+add(rui(.28,1200,6000)*np.sin(np.pi*t(.28)/.28),87.6,.12); bate(88.3,.26,75); add(rui(.4,1500,6500)*np.exp(-t(.4)*9),88.3,.10)
+range_(92.0,1.1,420,.07); range_(92.15,1.0,360,.05); bate(93.22,.10,170)
+q=t(.16); add(freq(500+900*q/.16)*np.sin(np.pi*q/.16),94.66,.14); bate(95.15,.06,300); add(cel(84,1.2),95.62,.09); add(cel(91,1.2),95.72,.08)
+# praca: passarinhos, agua da fonte, pombos, algema
+add(rui(19.1,900,5000)*(.8+.2*np.sin(2*np.pi*.7*t(19.1))),98.1,.018,-.4)
+for s0 in np.arange(98.3,116.4,1.15):
+    f=2600+500*rg.random(); q=t(.15)
+    for k in range(2): add(freq(f+450*np.sin(2*np.pi*13*q))*np.sin(np.pi*q/.15),s0+k*.2,.018,.6*np.sin(s0*5))
+for k in range(9): add(rui(.06,700,4000)*np.exp(-t(.06)*45),98.62+k*.083,.06,-.3)
+for k in range(5): passo(98.3+k*.62,.08)
+for k in range(5): tilinta(98.3+k*.57,.03)
+add(rui(.05,1500,6000)*np.exp(-t(.05)*60),99.72,.08)
+for s0 in (101.35,101.95,102.55,103.2): tilinta(s0,.045)
+add(rui(.05,1500,6000)*np.exp(-t(.05)*60),103.05,.07)
+for s0 in np.r_[np.arange(104.55,105.6,.14),np.arange(106.2,106.95,.12)]: add(rui(.03,2500,8000)*np.exp(-t(.03)*110),s0,.07)
+for i,s0 in enumerate((105.7,107.0)):
+    metal(s0,.20,1900-120*i); bate(s0,.30,140); add(cel((81,86)[i],1.4),s0+.01,.12); tilinta(s0+.12,.07)
+metal(107.42,.16,1300); tilinta(107.46,.10); tilinta(107.6,.06)
+for k in range(3): passo(108.1+(k+1)*.419,.10,150,1500)
+for k in range(6): add(rui(.16,1400,7000)*np.sin(np.pi*t(.16)/.16)**.5,113.98+k*.507,.13*.72**k,.2)
+add(rui(.05,800,4000)*np.exp(-t(.05)*60),114.82,.10); add(rui(.05,800,4000)*np.exp(-t(.05)*60),115.1,.05)
+for s0 in (115.75,): q=t(.5); add(freq(330+60*np.sin(2*np.pi*3*q)+25*np.sin(2*np.pi*24*q))*np.sin(np.pi*q/.5),s0,.07,.2)
 # sala
 x=np.stack([L,R])
 for d,g in ((.031,.16),(.047,.13),(.083,.09),(.127,.06)):
@@ -79,18 +119,35 @@ x=x[:,:N]*.62
 # vozes: (arquivo, inicio, fim, instante no video, quem, volume)
 def ler(f,ch=1): return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f'audio/{f}.mp3','-ac',str(ch),'-ar',str(SR),'-f','f32le','-'],capture_output=True,check=True).stdout,np.float32).reshape(-1,ch).T
 F=[('narrador1',0,20.8,.25,'n',1),('narrador1',21.9,23.4,28.2,'n',1),('narrador1',23.5,27.82,30.25,'n',1),('narrador1',27.84,30.3,34.7,'n',1),('narrador1',30.36,36.27,42.3,'n',1),('narrador1',36.28,38.78,51.95,'n',1),('narrador1',38.8,40.28,54.75,'n',1),('narrador1',40.29,42,56.75,'n',1),
-('kleber5',0,2.95,21.6,'k',.95),('kleber5',4.4,5.76,37.9,'k',.95),('pai2',0,3.05,24.85,'p',1),('pai2',3.95,5.12,40.0,'p',1)]
-voz=np.zeros(N); por={k:np.zeros(N) for k in 'nkp'}; cache={}
+('kleber5',0,2.95,21.6,'k',.95),('kleber5',4.4,5.76,37.9,'k',.95),('pai2',0,3.05,24.85,'p',1),('pai2',3.95,5.12,40.0,'p',1),
+('narrador3',0,3.3,59.55,'n',1),('pai3',0,4.75,63.05,'p',1),('narrador3',3.3,5.9,70.35,'n',1),('narrador3',5.9,10.5,73.5,'n',1),('pai3',4.75,7.15,79.25,'p',.95),
+('kleber8',0,1.4,81.95,'k',.95),('pai3',7.15,8.1,84.1,'p',.9),('kleber8',1.4,3.25,85.0,'k',.95),('pai3',8.1,9.05,86.75,'p',.9),('pai3',9.05,13.04,88.95,'p',1),('narrador3',10.5,14.16,94.0,'n',1),
+('policial3',0,2.4,101.3,'g',1),('kleber8',3.25,4.82,108.05,'k',1),('policial3',2.4,3.85,109.55,'g',1),('kleber8',4.82,6.08,110.9,'k',1),('policial3',3.85,5.44,112.0,'g',1)]
+def mudo(x,c):   # leva o corte para o meio do silencio mais perto; nunca corta em cima de fala
+    H=441; n=len(x)//H; q=np.sqrt((x[:n*H].reshape(-1,H)**2).mean(1))<.004; q=np.r_[True,True,q,True,True]; best=None; i=0
+    while i<len(q):
+        if q[i]:
+            j=i
+            while j<len(q) and q[j]: j+=1
+            if j-i>=3:
+                p,r=(i-2)*H/SR,(j-2)*H/SR; k=min(max(c,p+.015),r-.015); 
+                if best is None or abs(k-c)<abs(best-c): best=k
+            i=j
+        else: i+=1
+    assert best is not None and abs(best-c)<.35,('corte em cima de fala',c,best); return min(max(best,0),len(x)/SR)
+voz=np.zeros(N); por={k:np.zeros(N) for k in 'nkpg'}; cache={}
 for f,a,b,at,q,v in F:
     if f not in cache: cache[f]=ler(f)[0]
+    a2,b2=mudo(cache[f],a),mudo(cache[f],b); at+=a2-a; a,b=a2,b2
     s=cache[f][int(a*SR):int(b*SR)].astype(float).copy(); s*=.115*v/np.sqrt(np.mean(s[np.abs(s)>.015]**2)); r=240; s[:r]*=np.linspace(0,1,r); s[-r:]*=np.linspace(1,0,r); i=int(at*SR); s=s[:N-i]; por[q][i:i+len(s)]+=s
 voz=sum(por.values()); voz=np.tanh(voz*1.5)/1.5
 # musica: furtiva ate a fala do pai; a cancao entra quando o menino "achou bonito" e some para o cofre ser ouvido
 mus=np.zeros((2,N))
 def musica(f,de,at,ate,v,ent=.4,sai=1.2):
     m=ler(f,2)[:,int(de*SR):].astype(float); n=min(m.shape[1],int((ate-at)*SR)); m=m[:,:n]*v; q=np.arange(n)/SR; i=int(at*SR); mus[:,i:i+n]+=m*np.minimum(1,q/ent)*np.minimum(1,(n/SR-q)/sai)
-musica('mus_furtiva',2.2,0,26.6,.62,.1,2.6); musica('mus_ninar',.45,27.7,59.4,.8,.8,1.0)
-auto=np.interp(np.arange(N)/SR,[0,7.75,7.9,9.0,9.6,42,48.0,48.5,51.2,52.2,59.4],[1,1,.06,.06,1,1,.8,.16,.16,1,1])
+musica('mus_furtiva',2.2,0,26.6,.62,.1,2.6); musica('mus_ninar',.45,27.7,59.6,.8,.8,1.3)
+musica('mus_furtiva',12.0,59.5,73.6,.62,.3,1.2); musica('mus_furtiva',2.2,74.6,88.9,.6,.8,2.0); musica('mus_ninar',.45,88.5,98.4,.8,.6,1.2); musica('mus_praca',0,98.1,113.75,.62,.15,.25)
+auto=np.interp(np.arange(N)/SR,[0,7.75,7.9,9.0,9.6,42,48.0,48.5,51.2,52.2,59.4,67.5,67.6,69.2,70.2,77.7,77.9,78.6,79.4,103.0,103.8,105.4,107.2,107.9,117.2],[1,1,.06,.06,1,1,.8,.16,.16,1,1,1,.05,.05,1,1,.12,.12,1,1,.4,.3,.3,1,1])
 e=np.convolve(np.abs(voz)[::480],np.ones(28)/28,'same'); e=np.interp(np.arange(N),np.arange(len(e))*480,e); duck=1-.62*np.clip(e/.05,0,1)
 x=x+mus*auto*duck*.55+voz; x*=np.minimum(1,(DUR-np.arange(N)/SR)*1.6); x=np.tanh(x*1.05); x/=np.abs(x).max()*1.12
 FPS=24; nf=int(DUR*FPS)+1; env={}
