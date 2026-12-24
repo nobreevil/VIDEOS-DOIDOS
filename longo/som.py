@@ -124,7 +124,7 @@ for a,b in ((-.1,.75),(.95,1.75),(1.95,2.8),(3.0,3.85),(4.05,4.95)):
 add(rui(9.7,150,900),151.8,.02); add(rui(7,250,1600)*(.5+.5*np.abs(np.sin(2*np.pi*1.3*t(7))))*np.interp(t(7),[0,.3,5,6.6,7],[0,1,1,.15,0]),E,.022)
 bate(137.0,.05,170); add(rui(.2,1500,6000)*np.sin(np.pi*t(.2)/.2),136.95,.05)
 q=t(.16); add(freq(210-90*q/.16+60*np.sin(2*np.pi*18*q))*np.sin(np.pi*q/.16),139.6,.30); add(rui(.05,500,2500)*np.exp(-t(.05)*60),139.72,.12)
-for k in np.arange(152.0,161.4,1.0): add(rui(.02,1800,6000)*np.exp(-t(.02)*200),k,.55 if k<156.7 else .2); add(freq(1500*np.ones(int(.03*SR)))*np.exp(-t(.03)*120),k,.30 if k<156.7 else .1); add(freq(420*np.ones(int(.05*SR)))*np.exp(-t(.05)*70),k,.22 if k<156.7 else .08)
+for k in np.arange(152.0,161.4,1.0): add(rui(.02,1800,6000)*np.exp(-t(.02)*200),k,.28 if k<156.7 else .1); add(freq(1500*np.ones(int(.03*SR)))*np.exp(-t(.03)*120),k,.16 if k<156.7 else .05); add(freq(420*np.ones(int(.05*SR)))*np.exp(-t(.05)*70),k,.13 if k<156.7 else .04)
 for k in range(6): add(rui(.02,3000,9000)*np.exp(-t(.02)*220),153.45+k*.006,.3)   # todos piscam juntos
 for a,d in ((154.75,.5),(155.45,.5),(156.1,.35)): q=t(d); add(rui(d,350,2600)*np.sin(np.pi*q/d)**.6*(.65+.35*np.sin(2*np.pi*29*q)),a,.32,.2); chia(a+.05,d*.8,.02,420)
 for k in range(12):
