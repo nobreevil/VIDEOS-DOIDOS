@@ -39,14 +39,21 @@
 **KLEBER:** Nada. Só eu.
 **PAI:** Só você.
 
-*Na volta, ele encosta a janela, mas não fecha.*
+*Na volta, o Kleber está sentado na cama e o pai do lado de fora, de lanterna, saindo pro trabalho.*
 
-**PAI:** De lugar bom, a gente deixa a janela aberta. Pra poder voltar.
-**NARRADOR:** A deste canal fica ali embaixo. É o botão de se inscrever.
+**KLEBER:** Pai, você não vai fechar a janela?
+**PAI:** Não. Essa aqui fica sempre aberta. Pra você sempre poder voltar pra casa.
 
-*Dia. Praça. O pai compra pipoca. Um policial simpático mostra a algema pro Kleber.*
+*Ele abre bem as duas folhas e vai embora. A janela fica aberta.*
 
+**NARRADOR:** A janela deste canal também fica sempre aberta. É só apertar ali embaixo, em se inscrever.
+
+*Dia. Praça. O pai compra pipoca. Um policial simpático passa girando uma algema no dedo. O Kleber não tira o olho dela.*
+
+**KLEBER:** Moço, essa algema é difícil de abrir?
 **POLICIAL:** Essa aqui ninguém abre, campeão.
+**KLEBER:** Posso tentar?
+**POLICIAL:** Pode tentar!
 
 *Clique, clique. A algema cai aberta.*
 
