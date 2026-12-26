@@ -1,3 +1,4 @@
+import { interpretar } from './episodio.js'
 import { simular, reagir } from './colisao.js'
 import { contato, mergulho } from './fisica.js'
 // Tempo absoluto em segundos. Origem na largada, gravidade em unidades de cena/s².
@@ -14,13 +15,13 @@ export const prova = {
   encontros: [
     [4.3, 0, 1, 2.6, 1.95, 0.84],
     [7.8, 2, 3, 1.7, 2.48, 0.78],
-    [10.3, 4, 5, 2.13, 2.56, 0.88],
-    [14.8, 3, 4, 2.58, 1.55, 0.94],
+    [11.3, 4, 5, 2.13, 2.56, 0.88],
+    [19.8, 3, 4, 2.58, 1.55, 0.94],
   ],
-  chegada: 18,
-  duracao: 21,
+  chegada: 24,
+  duracao: 27,
   velocidade: 3,
-  queda: [6, 13, 9, Infinity, 16, 11],
+  queda: [6, 18, 10, Infinity, 22, 14],
 }
 export const mix = (a, b, t) => a + (b - a) * t
 export function trans(a, b, t) {
@@ -43,6 +44,7 @@ function base(i, t, p) {
     corrida * p.velocidade +
     Math.sin(corrida * (1.5 + i * 0.15) + i) *
       0.85 *
+      (1 - trans(14.2, 14.9, tempo)) *
       trans(0, 1, corrida) *
       (1 - trans(p.chegada - 2, p.chegada, tempo))
   const z = percurso(corrida, tempo)
@@ -134,7 +136,7 @@ export function estado(i, t, p = prova) {
   const ev = eventos(p).find(
     (e) => t >= e.alvo - 0.54 && t <= e.alvo + 0.65 && e.ids.includes(i),
   )
-  if (!ev) return a
+  if (!ev) return interpretar(a, i, t)
   const outro = ev.ids.find((k) => k !== i)
-  return reagir(a, i, t, ev, base(outro, t, p))
+  return interpretar(reagir(a, i, t, ev, base(outro, t, p)), i, t)
 }

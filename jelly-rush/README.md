@@ -1,6 +1,6 @@
 # Jelly Rush
 
-Motor de animação vertical com Three.js. Este diretório tem suas próprias dependências. A cena de demonstração dura 21 s e apresenta Blox, Zippy, Sprout, Drip, Hex e Bunny em seis pontes sobre a água.
+Motor de animação vertical com Three.js. Este diretório tem suas próprias dependências. O episódio 01 dura 27 s e apresenta Blox, Zippy, Sprout, Drip, Hex e Bunny em seis pontes sobre a água.
 
 ## Rodar
 
@@ -42,7 +42,7 @@ A abertura mostra o elenco em duas filas. Na largada a câmera desce até o nív
 ## Criar outro desafio
 
 - Em corrida.js, prova.queda contém os tempos de eliminação na ordem do elenco. Troque o valor Infinity com o tempo de outro personagem para mudar o vencedor. Mantenha um único Infinity e as demais quedas entre a largada e a chegada. Para este cenário, mantenha os tempos em segundos inteiros e a velocidade em 3 para alinhar os saltos com as placas.
-- A trajetória é roteirizada. O salto usa uma parábola, a deformação usa oscilação amortecida com compensação de volume e a queda usa aceleração constante. O material mistura a luz do fundo com a cor da gelatina em função da normal e da espessura aparente. A camada dos olhos e da boca permanece opaca. Não há simulação volumétrica ou colisões entre personagens.
+- A trajetória é roteirizada. O salto usa uma parábola, a deformação usa oscilação amortecida com compensação de volume e a queda usa aceleração constante. O material mistura a luz do fundo com a cor da gelatina em função da normal e da espessura aparente. A camada dos olhos e da boca permanece opaca. Os choques laterais usam os volumes aproximados dos personagens.
 - gel.js constrói as malhas, articula os membros e desenha as expressões. arena.js cria a piscina, os obstáculos e as partículas. placar.js desenha a sobreposição. som.js cria a faixa de efeitos.
 - Para substituir a corrida, passe ao motor(canvas, largura, opções) o projeto e as funções palco, pose, enquadrar e hud. Use o formato retornado por estado() para as poses. O palco recebe a cena e o projeto e retorna uma função (tempo, estados). O enquadramento devolve o alvo, largura, elevação e giro em radianos. O HUD fornece uma função (renderizador, tempo). Mantenha os efeitos de player.js e render.js ligados à mesma prova.
 - Para permitir busca e exportação reproduzíveis, derive todo movimento do tempo absoluto em segundos. O método quadro(t) desenha um instante sem depender do anterior.
@@ -64,3 +64,11 @@ No mergulho, a rotação inclui o corpo e os pés. A velocidade horizontal vem d
 Em corrida.js, prova.encontros define aproximações entre duplas. Cada linha contém o segundo de referência, índice da raia esquerda, índice da direita, velocidades laterais de aproximação e coeficiente de restituição. Os índices começam em zero. Reserve intervalos distintos para os encontros e crie um novo objeto de prova ao editar a configuração, pois o motor guarda as amostras por projeto. Para desligar os contatos, use uma lista vazia.
 
 O motor aproxima os corredores na direção da pista e testa a distância entre os volumes dos corpos a 240 passos por segundo. A troca de impulso atua no eixo lateral. O recuo usa uma mola amortecida. O estreitamento dos corpos, a pausa curta no impacto, o susto e a recuperação são estilizados. Os contatos acionam a câmera, os brilhos e o som sem alterar o roteiro de eliminações.
+
+## Episódio 01 • Seis pontes
+
+A corrida dura 27 segundos. Os nove obstáculos estão definidos em episodio.js, junto com as reações individuais dos corredores. obstaculos.js coloca cada peça na posição da raia no instante do encontro. A animação dos obstáculos, os saltos especiais e as eliminações seguem o roteiro. A resposta lateral das duplas usa o cálculo de impulso do motor.
+
+Blox encara uma luva de boxe. Sprout perde o equilíbrio na casca de banana. Bunny atravessa um muro de blocos e enfrenta outra luva. Zippy precisa calcular dois saltos antes da prensa. Hex olha para o lado quando se aproxima o pêndulo. Drip vence o medo para saltar pelo aro dourado.
+
+Para mudar a história, ajuste juntos os tempos de desafios, gestos e câmeras em episodio.js e camera.js e as quedas em corrida.js. A saída de produção é gerada por `npm run render -- final`. Confira com `node validar-video.js out/final.mp4`.

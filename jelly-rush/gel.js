@@ -85,7 +85,7 @@ export function gel(cor, rosto = null) {
  }`,
   })
 }
-function expressao(ctx, medo, blink, ganhou, travesso) {
+function expressao(ctx, medo, blink, ganhou, travesso, i, piscando) {
   ctx.clearRect(0, 0, 512, 512)
   const oval = (x, y, a, b, c) => {
     ctx.fillStyle = c
@@ -98,7 +98,7 @@ function expressao(ctx, medo, blink, ganhou, travesso) {
     ctx.save()
     ctx.translate(256 + lado * 97, 269)
     oval(lado * 48, 49, 30, 14, '#ff798e99')
-    if (blink || ganhou) {
+    if (blink || ganhou || (piscando && lado === 1)) {
       ctx.strokeStyle = tinta
       ctx.lineWidth = 15
       ctx.lineCap = 'round'
@@ -125,7 +125,35 @@ function expressao(ctx, medo, blink, ganhou, travesso) {
     ctx.stroke()
     ctx.restore()
   }
-  if (medo) {
+  if (i === 1) {
+    ctx.strokeStyle = '#151e48'
+    ctx.lineWidth = 12
+    for (const x of [159, 353]) {
+      ctx.beginPath()
+      ctx.roundRect(x - 68, 203, 136, 128, 44)
+      ctx.stroke()
+    }
+    ctx.fillStyle = '#151e48'
+    ctx.fillRect(225, 254, 62, 12)
+  }
+  if (!medo && !ganhou && i === 0) {
+    ctx.fillStyle = tinta
+    ctx.beginPath()
+    ctx.roundRect(188, 339, 136, 55, 20)
+    ctx.fill()
+    ctx.fillStyle = 'white'
+    ctx.beginPath()
+    ctx.roundRect(198, 345, 116, 38, 14)
+    ctx.fill()
+  } else if (!medo && !ganhou && i === 4) {
+    ctx.strokeStyle = tinta
+    ctx.lineWidth = 14
+    ctx.lineCap = 'round'
+    ctx.beginPath()
+    ctx.moveTo(213, 352)
+    ctx.quadraticCurveTo(278, 383, 324, 319)
+    ctx.stroke()
+  } else if (medo) {
     oval(256, 358, 39, 38, tinta)
     oval(256, 379, 23, 10, '#f06c94')
   } else {
@@ -135,7 +163,7 @@ function expressao(ctx, medo, blink, ganhou, travesso) {
     ctx.quadraticCurveTo(256, 350, 313, 323)
     ctx.bezierCurveTo(306, 423, 206, 423, 199, 323)
     ctx.fill()
-    oval(256, 376, 29, 11, '#ff5c80')
+    oval(256, 376, 29, i === 2 ? 32 : 11, '#ff5c80')
   }
 }
 const bola = new T.SphereGeometry(1, 24, 16)
@@ -236,7 +264,8 @@ export function personagem(cena, i) {
       a.y + (h + 0.17) * (1 - Math.cos(giro)),
       a.z,
     )
-    raiz.rotation.y = angulo * 0.52 + 0.11 * Math.sin(a.fase * 0.5 + i)
+    raiz.rotation.y =
+      (a.olhar || 0) + angulo * 0.52 + 0.11 * Math.sin(a.fase * 0.5 + i)
     const s = a.escala,
       pass = Math.sin(a.fase * 0.5 + i)
     const largura = 1 - 0.23 * (a.amassar ?? 0)
@@ -264,8 +293,9 @@ export function personagem(cena, i) {
       maos[k].position.set(
         m * (w - 0.075 - 0.04 * (a.bracos ?? 0)),
         -0.125 + 0.315 * (a.bracos ?? 0) - 0.115 * m * pass + 0.094 * onda,
-        0.2 - m * 0.156 * pass,
+        0.2 - m * 0.156 * pass + 0.27 * a.punho,
       )
+      maos[k].scale.setScalar(0.16 + 0.105 * a.punho)
       if (orelhas[k])
         orelhas[k].rotation.z =
           -m *
@@ -278,9 +308,17 @@ export function personagem(cena, i) {
       (a.batida >= 0 && a.batida < 0.107) ||
       ((t + i * 0.48) % 2.72 > 2.61 && a.queda < -0.52)
     const sorrir = a.vitoria && Math.sin(t * 6) > -0.22
-    const id = [a.medo, blink, sorrir].join()
+    const id = [a.medo, blink, sorrir, a.piscar].join()
     if (id !== anterior) {
-      expressao(cvs.getContext('2d'), a.medo, blink, sorrir, i === 4 || i === 0)
+      expressao(
+        cvs.getContext('2d'),
+        a.medo,
+        blink,
+        sorrir,
+        i === 4 || i === 0,
+        i,
+        a.piscar,
+      )
       tex.needsUpdate = true
       anterior = id
     }

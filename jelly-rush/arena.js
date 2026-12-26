@@ -1,3 +1,4 @@
+import { montar } from './obstaculos.js'
 import { premio } from './coroa.js'
 import { impacto } from './impacto.js'
 import * as T from 'three'
@@ -23,6 +24,7 @@ const esmalte = (color) =>
 export function arena(cena, p = prova) {
   const tempo = piscina(cena)
   const coroar = premio(cena, p)
+  const desafios = montar(cena, p)
   cena.background = new T.Color('#85e5ff')
   cena.fog = new T.FogExp2(0xabbaed, 0.032)
   cena.add(new T.HemisphereLight(0xfffaff, 0xdfacfa, 1.69))
@@ -264,6 +266,7 @@ export function arena(cena, p = prova) {
     })
     tempo.value = t
     coroar(t, estados)
+    desafios(t)
     raias.forEach((fn, i) => fn(t, estados[i]))
     const alvo = estados.find((a) => a.vitoria)
     festa.forEach((m, k) => {

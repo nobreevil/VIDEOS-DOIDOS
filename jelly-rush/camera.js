@@ -23,7 +23,7 @@ export function cameraPontes(t, estados, p) {
       campo: 2.45,
     }
   }
-  if (t < 3.52) return geral()
+  if (t < 3.54) return geral()
   const ev = eventos(p).find(
     (e) =>
       t >= e.alvo - 0.76 &&
@@ -45,6 +45,28 @@ export function cameraPontes(t, estados, p) {
       giro: 0.17 * Math.sin(3 * u),
       elevacao: 0.19 + 0.12 * Math.sin(u * 3 + ev.ids[0]),
       campo: 1.12,
+    }
+  }
+  for (const [ini, ate, i, altura, largura, az] of [
+    [4.91, 5.54, 0, 0.42, 3.64, 0.52],
+    [8.41, 9.54, 2, 0.55, 3.7, -0.27],
+    [11.91, 13.54, 5, 0.34, 3.56, -0.78],
+    [14.9, 17.54, 1, 0.36, 3.93, 0.52],
+    [18.9, 19.04, 4, 0.25, 4.18, 0.26],
+    [20.41, 21.54, 4, 0.39, 4.18, -0.36],
+    [22.89, 24, 3, 0.31, 3.75, -0.68],
+  ]) {
+    if (t >= ini && t < ate && estados[i].queda < -0.45) {
+      const a = estados[i]
+      return {
+        x: a.x,
+        z: a.z + 0.24,
+        y: i === 3 ? 1.35 : 1.04,
+        largura,
+        elevacao: altura,
+        giro: az + 0.12 * Math.sin(4 * t),
+        campo: 1.55,
+      }
     }
   }
   const fim = t - p.chegada

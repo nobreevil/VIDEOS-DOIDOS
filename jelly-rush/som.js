@@ -1,3 +1,4 @@
+import { desafios } from './episodio.js'
 import { eventos } from './corrida.js'
 import { mergulho } from './fisica.js'
 // Efeitos curtos de contato, largada e água sintetizados no tempo do vídeo.
@@ -34,6 +35,24 @@ export function efeitos(p) {
     fx(t + 0.046, 0.28, 115, 315 + j * 47, 0.22)
     fx(t + 0.115, 0.155, 1200, 750, 0.064)
   }
+  for (const [t, , tipo] of desafios) {
+    if (tipo === 'barra' || tipo === 'anel') {
+      fx(t - 0.38, 0.35, 165, 835, 0.17, 0.17)
+      fx(t + 0.33, 0.2, 275, 74, 0.24, 0.26)
+      if (tipo === 'anel') fx(t, 0.55, 1820, 1640, 0.09)
+    } else if (tipo === 'banana') {
+      fx(t, 0.54, 300, 1460, 0.17)
+      fx(t + 0.25, 0.35, 1420, 114, 0.13)
+    } else if (tipo === 'muro') {
+      fx(t, 0.64, 106, 31, 0.68, 0.6)
+      for (let j = 0; j < 17; j++)
+        fx(t + j * 0.018, 0.11, 480 + ruido() * 410, 71, 0.16, 0.6)
+    } else {
+      fx(t - 0.18, 0.23, 340, 90, 0.39, 0.91)
+      fx(t - 0.02, 0.42, 127, 36, 0.44, 0.42)
+    }
+  }
+  for (let k = 0; k < 3; k++) fx(22.88 + 0.095 * k, 0.14, 335, 130, 0.15)
   for (const t of p.queda.filter(Number.isFinite)) {
     fx(t - 0.08, 0.38, 130, 28, 0.5, 0.45)
     fx(t, 0.52, 720, 78, 0.17)

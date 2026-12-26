@@ -4,7 +4,7 @@ import { once } from 'node:events'
 import assert from 'node:assert/strict'
 import { prova } from './corrida.js'
 
-const arquivo = process.argv[2] || 'out/hd.mp4'
+const arquivo = process.argv[2] || 'out/final.mp4'
 const streams = JSON.parse(
   execFileSync(
     'ffprobe',
