@@ -52,3 +52,9 @@ A abertura mostra o elenco em duas filas. Na largada a câmera desce até o nív
 `npm test` testa a câmera e o movimento com seis vencedores, o pouso e o áudio. `npm run verify` empacota o HTML e usa o Chromium em localhost para testar os controles e a repetição de um quadro Full HD depois de um salto temporal.
 
 Com FFmpeg e ffprobe instalados, execute `node validar-video.js out/hd.mp4` após a exportação para verificar a taxa de 60 fps, formato vertical, duração do áudio e duplicações de quadros consecutivos na decodificação.
+
+## Física da V4
+
+Em fisica.js cada perfil segue a ordem do elenco e define massa relativa, frequência angular e amortecimento. A corrida combina arcos balísticos e respostas de mola ao pouso e à impulsão. O motor recalcula cada malha a partir da forma de repouso e aplica uma onda com atraso entre base e topo. As placas cedem no contato e as sombras acompanham o deslocamento.
+
+No mergulho, a rotação inclui o corpo e os pés. A velocidade horizontal vem do instante em que o corredor perde o apoio. A interseção da trajetória de referência com a superfície determina o início das ondas e do efeito sonoro. O modelo é estilizado e mantém a ordem de eliminação roteirizada.

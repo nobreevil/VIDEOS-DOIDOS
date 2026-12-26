@@ -207,41 +207,64 @@ export function personagem(cena, i) {
       )
     }
   }
+  const repouso = pos.array.slice()
   let anterior = ''
   return (t, a, angulo, elevacao) => {
     raiz.visible = a.visivel
     if (!raiz.visible) return
-    raiz.position.set(a.x, a.y, a.z)
+    // A malha se curva por camadas. O topo reage depois da base.
+    const onda = a.onda ?? 0
+    for (let k = 0; k < pos.count; k++) {
+      const x = repouso[k * 3],
+        y = repouso[k * 3 + 1],
+        z = repouso[k * 3 + 2]
+      const radial = 1 + 0.105 * onda * Math.sin(3.3 * y)
+      pos.setXYZ(
+        k,
+        x * radial + 0.05 * onda * y * y * Math.sin(i + 1),
+        y + 0.045 * onda * (1 - y * y),
+        z * radial,
+      )
+    }
+    pos.needsUpdate = true
+    geo.computeVertexNormals()
+    // Rotação de corpo inteiro em torno do centro de massa.
+    const giro = a.giro ?? 0
+    raiz.rotation.z = giro
+    raiz.position.set(
+      a.x + (h + 0.17) * Math.sin(giro),
+      a.y + (h + 0.17) * (1 - Math.cos(giro)),
+      a.z,
+    )
     raiz.rotation.y = angulo * 0.52 + 0.11 * Math.sin(a.fase * 0.5 + i)
     const s = a.escala,
       pass = Math.sin(a.fase * 0.5 + i)
     tronco.scale.set(1 / Math.sqrt(s), s, 1 / Math.sqrt(s))
-    tronco.position.y = h * s + 0.19 + 0.03 * a.y
+    tronco.position.y = h * s + 0.164 + 0.012 * a.y
     tronco.rotation.set(
       -Math.min(0.5, elevacao * 0.59) - 0.06 * Math.cos(a.fase),
       0,
-      0.108 * pass +
-        0.038 * Math.sin(a.fase - 0.78) +
-        Math.max(a.queda, 0) * [5, -1.5, -7, 5, 9, 3][i],
+      0.108 * pass + 0.038 * Math.sin(a.fase - 0.78) + 0.075 * onda,
     )
     for (let k = 0; k < 2; k++) {
       const m = k * 2 - 1
       pes[k].position.set(
         0.22 * m,
-        0.14 + 0.2 * Math.max(0, m * pass) * Math.min(1, Math.max(0, a.y) * 4),
-        0.12 + m * 0.25 * pass,
+        0.14 + 0.16 * Math.max(0, m * pass) * Math.min(1, Math.max(0, a.y) * 4),
+        0.12 + m * 0.19 * pass + (a.recuo ?? 0),
       )
       maos[k].position.set(
-        m * (w - 0.012),
-        a.vitoria || a.queda > 0 ? 0.19 : -0.125 - 0.115 * m * pass,
-        0.24 - m * 0.205 * pass,
+        m * (w - 0.075 - 0.04 * (a.bracos ?? 0)),
+        -0.125 + 0.315 * (a.bracos ?? 0) - 0.115 * m * pass + 0.094 * onda,
+        0.2 - m * 0.156 * pass,
       )
       if (orelhas[k])
         orelhas[k].rotation.z =
           -m *
           ((i === 2 ? 0.99 : 0.34) +
             0.15 * Math.cos(a.fase - 1.28) +
-            0.12 * (1 - s))
+            0.19 * (1 - s) +
+            0.29 * onda)
     }
     const blink = (t + i * 0.48) % 2.72 > 2.61 && a.queda < -0.52
     const sorrir = a.vitoria && Math.sin(t * 6) > -0.22

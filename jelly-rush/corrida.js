@@ -1,3 +1,4 @@
+import { contato, mergulho } from './fisica.js'
 // Tempo absoluto em segundos. Origem na largada, gravidade em unidades de cena/s².
 export const elenco = [
   ['Blox', '#ff1827', 0.56, 0.56],
@@ -20,14 +21,8 @@ export function trans(a, b, t) {
   return f * f * (3 - 2 * f)
 }
 export function salto(t, periodo, altura) {
-  const fase = (t / periodo) % 1
-  const ar = Math.max(0, (fase - 0.22) / 0.78)
-  // Trajetória balística e oscilador amortecido após cada impacto.
-  const impacto = Math.exp(-fase * 7) * Math.sin(15 * fase)
-  return {
-    y: 4 * altura * ar * (1 - ar),
-    escala: 1 - 0.33 * impacto + 0.128 * Math.sin(Math.PI * 2 * ar),
-  }
+  const { y, escala } = contato(0, t, periodo, altura)
+  return { y, escala }
 }
 export function estado(i, t, p = prova) {
   const lane = (i - 2.5) * 1.68
@@ -36,13 +31,17 @@ export function estado(i, t, p = prova) {
   const tempo = Math.min(t, p.queda[i], p.chegada)
   const corrida = Math.max(0, tempo - p.inicio)
   const vitoria = t >= p.chegada && queda < 0
-  const z =
+  const percurso = (corrida, tempo) =>
     mix(i < 3 ? -4.15 : 0.2, 0, trans(1.98, p.inicio, t)) +
     corrida * p.velocidade +
     Math.sin(corrida * (1.5 + i * 0.15) + i) *
       0.85 *
       trans(0, 1, corrida) *
       (1 - trans(p.chegada - 2, p.chegada, tempo))
+  const z = percurso(corrida, tempo)
+  const vz =
+    queda >= 0 ? (z - percurso(corrida - 0.001, tempo - 0.001)) / 0.001 : 0
+  const agua = mergulho(i, queda, vz)
   const fase =
     t < p.inicio
       ? t + i * 0.135 * (1 - trans(1.5, p.inicio, t))
@@ -54,23 +53,60 @@ export function estado(i, t, p = prova) {
             trans(0, 0.65, corrida) *
             (1 - trans(-0.7, 0, queda)) *
             (1 - trans(p.chegada - 0.6, p.chegada, t))
-  const pulando = salto(
-    fase,
-    t < p.inicio ? 0.75 : vitoria ? 0.75 : 0.5,
-    t < p.inicio ? 0.14 : vitoria ? 0.8 : 0.37,
-  )
+  const periodo = t < p.inicio || vitoria ? 0.75 : 0.5
+  const altura =
+    t < p.inicio
+      ? 0.118
+      : vitoria
+        ? 0.76
+        : [0.29, 0.414, 0.375, 0.337, 0.316, 0.45][i]
+  const pulando = contato(i, fase, periodo, altura)
   const dt = Math.max(0, queda)
+  const fasePasso = ((fase + dt) * Math.PI * 2) / periodo
+  const flexao =
+    t >= p.inicio && t < p.chegada && queda < 0
+      ? pulando.flexao *
+        trans(0, 1.2, z) *
+        (1 -
+          trans(
+            (p.chegada - p.inicio) * p.velocidade - 1.6,
+            (p.chegada - p.inicio) * p.velocidade,
+            z,
+          ))
+      : 0
+  const impacto = queda >= 0 ? t - p.queda[i] - agua.entrada : -Infinity
+  const deslocamento = queda >= 0 ? agua.distancia : 0
+  const apoio = pulando.apoio
+  const recuo =
+    t >= p.inicio && !vitoria && queda < 0
+      ? p.velocidade *
+        (apoio * 0.5 -
+          Math.min(apoio, pulando.local) +
+          apoio * trans(apoio, periodo, pulando.local))
+      : 0
   const medo = queda > -0.45 || (i === 3 && !vitoria)
   return {
     x,
-    z: z + dt * 1.65,
-    y: pulando.y + dt * (1.7 - 10 * dt),
-    escala: pulando.escala,
-    fase: (fase * 2 * Math.PI) / (t < p.inicio || vitoria ? 0.75 : 0.5),
+    z: z + deslocamento,
+    impacto,
+    pontoAgua: z + agua.alcance,
+    velocidadeAgua: agua.velocidade,
+    giro: agua.angulo,
+    flexao,
+    recuo,
+    onda: pulando.onda,
+    bracos: Math.max(
+      trans(-0.17, 0.14, queda),
+      trans(p.chegada, p.chegada + 0.24, t),
+    ),
+
+    y: pulando.y + agua.y + flexao,
+    escala: pulando.escala + 0.12 * trans(0.04, 0.43, dt),
+    fase: fasePasso,
     queda,
     vitoria,
     medo,
-    visivel: queda < 0.72,
+    visivel: impacto < 0.24,
     lane,
   }
 }

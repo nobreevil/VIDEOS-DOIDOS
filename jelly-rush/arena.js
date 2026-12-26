@@ -160,7 +160,7 @@ export function arena(cena, p = prova) {
       cena
         .getObjectByName('sombra' + i)
         .position.set(a.x, -2.31, pad.position.z)
-      const altura = t < p.inicio ? 0.009 : 0.016
+      const altura = (t < p.inicio ? 0.009 : 0.016) + a.flexao
       sombraChao.position.set(a.x, altura, a.z)
       projetada.position.copy(sombraChao.position)
       projetada.visible = a.queda < 0.03
@@ -174,7 +174,7 @@ export function arena(cena, p = prova) {
         m.position.set(
           a.x + 0.22 * lado,
           altura + 0.002,
-          a.z + 0.12 + lado * 0.25 * Math.sin(a.fase * 0.5 + i),
+          a.z + 0.12 + a.recuo + lado * 0.19 * Math.sin(a.fase * 0.5 + i),
         )
         m.visible = a.queda < 0.04
         m.material.opacity = 0.86 * Math.exp(-6 * Math.max(0, a.y))
@@ -185,9 +185,13 @@ export function arena(cena, p = prova) {
         const atraso = Math.abs(
           (p.queda[i] - p.inicio) * p.velocidade - b.position.z,
         )
-        const dt = Math.max(0, a.queda + 0.09 - atraso * 0.026)
+        const dt = Math.max(0, a.queda + 0.012 - atraso * 0.026)
         b.visible = t > 1.8 && dt < 0.85
-        b.position.y = -0.117 - 3 * (1 - trans(1.8, 2.9, t)) - dt * dt * 15
+        b.position.y =
+          -0.117 -
+          3 * (1 - trans(1.8, 2.9, t)) -
+          dt * dt * 15 +
+          a.flexao * (1 - trans(1.12, 1.95, Math.abs(a.z - b.position.z)))
         const lado = j % 2 ? 1 : -1
         b.rotation.z = dt * [4 * lado, 0, 1.5, 2 * lado, 8, 0][i]
         b.rotation.x = dt * [2, 5 * lado, 0, 2, 0, 5][i]
@@ -196,16 +200,16 @@ export function arena(cena, p = prova) {
         if (i === 2) b.scale.x = 1 - Math.min(1, dt * 3)
         if (i === 5) b.position.y += dt * 1.6
       }
-      const u = a.queda - 0.59
-      ondas(u, a.x, a.z - u * 1.65)
+      const u = a.impacto
+      ondas(u, a.x, a.pontoAgua)
       gotas.forEach((g, k) => {
         g.visible = u >= 0 && u < 1.25
         if (!g.visible) return
         const r = u * (1.1 + (k % 4) * 0.64)
         g.position.set(
           a.x + r * Math.sin(k * 4),
-          -2.3 + u * (5 + (k % 6) * 1.45 - 10 * u),
-          a.z - u * 1.65 + r * Math.cos(k * 4),
+          -2.3 + u * (a.velocidadeAgua * (0.43 + (k % 6) * 0.135) - 10 * u),
+          a.pontoAgua + r * Math.cos(k * 4),
         )
         g.scale.set(0.6 + 0.5 * Math.sin(k), 1.35 + Math.sin(k), 0.74)
         g.rotation.z = 0.5 * Math.cos(k * 2)

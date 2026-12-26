@@ -1,3 +1,4 @@
+import { mergulho } from './fisica.js'
 // Efeitos curtos de contato, largada e água sintetizados no tempo do vídeo.
 export const taxa = 48000
 export function efeitos(p) {
@@ -30,9 +31,10 @@ export function efeitos(p) {
   for (const t of p.queda.filter(Number.isFinite)) {
     fx(t - 0.08, 0.38, 130, 28, 0.5, 0.45)
     fx(t, 0.52, 720, 78, 0.17)
-    fx(t + 0.58, 1.2, 105, 58, 0.71, 0.95)
+    const agua = t + mergulho(p.queda.indexOf(t), 0, 0).entrada
+    fx(agua, 1.2, 105, 58, 0.71, 0.95)
     for (let j = 0; j < 19; j++)
-      fx(t + 0.58 + 0.34 * (1 + ruido()), 0.1, 510 + ruido() * 314, 1520, 0.065)
+      fx(agua + 0.34 * (1 + ruido()), 0.1, 510 + ruido() * 314, 1520, 0.065)
   }
   fx(p.chegada, 0.8, 95, 48, 0.55, 0.57)
   for (let j = 0; j < 45; j++)
