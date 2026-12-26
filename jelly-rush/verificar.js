@@ -34,6 +34,7 @@ try {
   assert.equal(await page.$eval('output', (b) => b.value), '12.5 s')
   await page.click('footer button')
   await page.goto(url + '?render&w=1080')
+  await page.waitForFunction(() => window.estudio !== undefined)
   const same = await page.evaluate(() => {
     const a = window.estudio.frame(1)
     window.estudio.frame(19)

@@ -10,9 +10,11 @@ export function servir(porta = 0) {
     }
     const file = path === '/' ? '/index.html' : path
     if (
-      !/^\/(?:index\.html|out\/Jelly-Rush\.html|[\w-]+\.js|node_modules\/three\/[\w./-]+\.js)$/.test(
-        file,
-      ) ||
+      (file !==
+        '/node_modules/@fontsource/baloo-2/files/baloo-2-latin-800-normal.woff2' &&
+        !/^\/(?:index\.html|out\/Jelly-Rush\.html|[\w-]+\.js|node_modules\/three\/[\w./-]+\.js)$/.test(
+          file,
+        )) ||
       file.includes('..')
     ) {
       res.writeHead(404).end()
@@ -22,9 +24,11 @@ export function servir(porta = 0) {
       const body = await readFile(new URL('.' + file, import.meta.url))
       res
         .writeHead(200, {
-          'Content-Type': file.endsWith('html')
-            ? 'text/html'
-            : 'text/javascript',
+          'Content-Type': file.endsWith('woff2')
+            ? 'font/woff2'
+            : file.endsWith('html')
+              ? 'text/html'
+              : 'text/javascript',
         })
         .end(body)
     } catch {

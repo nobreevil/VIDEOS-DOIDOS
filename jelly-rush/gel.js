@@ -32,26 +32,45 @@ export function gel(cor, rosto = null) {
  float shine(vec3 r, vec3 l,float e){
  return pow(max(dot(r,normalize(l)),0.),e);
  }
+ float band(float x,float w){return 1.-smoothstep(0.,w,abs(x));}
  void main(){
  vec3 N=normalize(n), V=normalize(v);
  vec3 r=reflect(-V,N);
  float d=clamp(dot(N,V),0.,1.);
- float base=clamp(0.5-N.y,0.,1.);
- vec3 c=mix(tinta*tinta*.77,tinta*1.18,.22+.75*d);
- c+=vec3(.22,.32,.44)*max(N.y,0.)*d;
- c+=tinta*.58*pow(base,4.)+vec3(.85,.82,.36)*pow(base,6.)*d*.65;
- c+=.23*exp(-pow(abs(d-.28)*12.,2.))*tinta;
- c=mix(c,vec3(1.,.97,1.),.88*pow(1.-d,3.));
- c+=vec3(1.,.98,.94)*(shine(r,vec3(-.6,.71,.2),50.)*1.7+
- shine(r,vec3(.5,.8,-.45),16.)*.94+shine(r,vec3(.85,.38,.22),95.)+
- shine(r,vec3(-.5,.55,.5),300.));
- c+=vec3(.7,.88,1.)*smoothstep(.92,.99,abs(r.x))*smoothstep(-.45,.45,r.y+.35)*.57;
+ float topo=clamp(N.y*.5+.5,0.,1.);
+ float rim=pow(1.-d,2.);
+ vec3 profundo=tinta*tinta*vec3(.72,.59,.76);
+ vec3 c=mix(profundo,tinta, .28+.62*d+.13*sin(r.y*6.+r.x*.8));
+ c*=.86+.11*cos(p.y*4.)+.17*max(-N.x,0.);
+ // Luz transmitida pela base e pela borda interna do doce.
+ float base=smoothstep(.0,.86,-N.y);
+ c+=tinta*(.43*base+.27*band(d-.38,.17)+.33*max(0.,N.y));
+ c+=mix(sqrt(tinta)*vec3(.75,.95,1.),vec3(1.,.78,.32),.44)*base*(.33+.61*d);
+ c+=vec3(.12,.14,.21)*smoothstep(.1,.88,N.y);
+ c+=vec3(.34,.29,.49)*band(r.y-.16+.13*r.x,.29)*rim;
+ c=mix(c,vec3(.99,.96,1.),.94*rim);
+ c+=vec3(.51,.55,.59)*band(d-.235,.105)*(.4+.6*abs(N.x));
+ // Painéis difusores, contra-luz e dois pontos de luz menores.
+ c+=vec3(.92,.96,1.)*(shine(r,vec3(-.58,.82,.03),27.)*.63+
+ shine(r,vec3(-.56,.82,.11),155.)*1.55+shine(r,vec3(.49,.74,-.5),14.)*.94+
+ shine(r,vec3(.84,.32,.38),98.)*.95+shine(r,vec3(-.46,.64,.59),460.)*1.62);
+ c+=vec3(.85,.91,1.)*smoothstep(.89,.98,abs(r.x))*smoothstep(-.4,.4,r.y+.38)*.66;
+ c+=.54*vec3(1.,.96,.9)*band(r.y-.78+.19*r.x,.045)*smoothstep(.03,.5,-r.x);
  #ifdef FACE
+ // Microbolhas sob a camada de verniz.
+ vec2 cell=(p.xy-N.xy*.14)*7.;
+ vec2 id=floor(cell);
+ float seed=fract(sin(dot(id,vec2(12.9898,78.233)))*4375.);
+ vec2 b=fract(cell)-.5;
+ float raio=.034+.109*seed;
+ if(seed>.72&&length(p.xy)>.54){
+ c+=band(length(b)-raio,.028)*.39+band(length(b-vec2(-.045,.06)),.048)*.85;
+ }
  vec2 uv=clamp(p.xy*.5+.5,0.,1.);
  vec4 face=texture2D(mapa,uv);
- if(p.z>0.) c=mix(c,face.rgb,face.a);
+ if(p.z>0.)c=mix(c,face.rgb,face.a);
  #endif
- gl_FragColor=vec4(c,1.);
+ gl_FragColor=vec4(pow(max(c,vec3(.0)),vec3(2.2)),1.);
  }`,
   })
 }
@@ -79,10 +98,10 @@ function expressao(ctx, medo, blink, ganhou, travesso) {
     } else {
       const g = ctx.createLinearGradient(0, -50, 0, 61)
       g.addColorStop(0, '#120f26')
-      g.addColorStop(0.72, tinta)
+      g.addColorStop(0.59, tinta)
       g.addColorStop(1, '#753357')
-      oval(0, 0, 35, 55, g)
-      oval(-10, -25, 13, 18, 'white')
+      oval(0, 0, 38, 58, g)
+      oval(-10, -25, 15, 20, 'white')
       oval(13, 21, 6, 7, '#ffc5fb')
     }
     ctx.rotate(lado * (medo ? 0.54 : ganhou ? 0 : travesso ? -0.49 : -0.26))
@@ -95,8 +114,10 @@ function expressao(ctx, medo, blink, ganhou, travesso) {
     ctx.stroke()
     ctx.restore()
   }
-  if (medo) oval(256, 356, 32, 37, tinta)
-  else {
+  if (medo) {
+    oval(256, 358, 39, 38, tinta)
+    oval(256, 379, 23, 10, '#f06c94')
+  } else {
     ctx.fillStyle = tinta
     ctx.beginPath()
     ctx.moveTo(199, 323)
@@ -130,7 +151,7 @@ export function personagem(cena, i) {
       y = pos.getY(k),
       z = pos.getZ(k)
     if (i === 0 || i === 1) {
-      const e = i === 0 ? 5 : 2.9
+      const e = i === 0 ? 3.95 : 2.55
       const s =
         (Math.abs(x) ** e + Math.abs(z) ** e + Math.abs(y) ** e) ** (-1 / e)
       x *= s
@@ -158,7 +179,7 @@ export function personagem(cena, i) {
     orelhas = []
   for (const s of [-1, 1]) {
     pes.push(parte(raiz, s * 0.23, 0.13, 0.09, 0.177, 0.142, 0.23))
-    maos.push(parte(tronco, s * (w + 0.012), -0.15, 0.23, 0.145, 0.15, 0.159))
+    maos.push(parte(tronco, s * (w + 0.012), -0.15, 0.23, 0.164, 0.17, 0.173))
     if (i === 2 || i === 5) {
       const folha = i === 2
       orelhas.push(
@@ -179,15 +200,15 @@ export function personagem(cena, i) {
     raiz.visible = a.visivel
     if (!raiz.visible) return
     raiz.position.set(a.x, a.y, a.z)
-    raiz.rotation.y = angulo
+    raiz.rotation.y = angulo * 0.52 + 0.11 * Math.sin(a.fase * 0.5 + i)
     const s = a.escala,
       pass = Math.sin(a.fase * 0.5 + i)
     tronco.scale.set(1 / Math.sqrt(s), s, 1 / Math.sqrt(s))
-    tronco.position.y = h * s + 0.201 + 0.04 * a.y
+    tronco.position.y = h * s + 0.19 + 0.03 * a.y
     tronco.rotation.set(
       -Math.min(0.5, elevacao * 0.59) - 0.06 * Math.cos(a.fase),
       0,
-      0.12 * pass + Math.max(a.queda, 0) * 5,
+      0.145 * pass + Math.max(a.queda, 0) * [5, -1.5, -7, 5, 9, 3][i],
     )
     for (let k = 0; k < 2; k++) {
       const m = k * 2 - 1
@@ -198,23 +219,18 @@ export function personagem(cena, i) {
       )
       maos[k].position.set(
         m * (w - 0.012),
-        a.vitoria || a.queda > 0 ? 0.19 : -0.14 + 0.105 * Math.sin(a.fase + k),
-        0.25 - m * 0.19 * pass,
+        a.vitoria || a.queda > 0 ? 0.19 : -0.125 - 0.115 * m * pass,
+        0.24 - m * 0.205 * pass,
       )
       if (orelhas[k])
         orelhas[k].rotation.z =
           -m * ((i === 2 ? 0.99 : 0.34) + 0.15 * Math.cos(a.fase - 1))
     }
-    const blink = (t + i * 0.48) % 2.72 > 2.59
-    const id = [a.medo, blink, a.vitoria].join()
+    const blink = (t + i * 0.48) % 2.72 > 2.61 && a.queda < -0.52
+    const sorrir = a.vitoria && Math.sin(t * 6) > -0.22
+    const id = [a.medo, blink, sorrir].join()
     if (id !== anterior) {
-      expressao(
-        cvs.getContext('2d'),
-        a.medo,
-        blink,
-        a.vitoria,
-        i === 4 || i === 0,
-      )
+      expressao(cvs.getContext('2d'), a.medo, blink, sorrir, i === 4 || i === 0)
       tex.needsUpdate = true
       anterior = id
     }

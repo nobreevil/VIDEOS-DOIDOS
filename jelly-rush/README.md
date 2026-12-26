@@ -22,10 +22,19 @@ Use Chromium ou Chrome e FFmpeg com libx264 e AAC no PATH. O navegador padrão �
 ```sh
 npm run render -- frames 0 2.5 8 19
 npm run render -- preview
+npm run render -- hd
 npm run render -- final
 ```
 
-O primeiro comando salva imagens JPEG em out/. Os outros geram preview.mp4 (360 × 640, 30 fps) e final.mp4 (1080 × 1920, 60 fps) em out/. O exportador calcula o tempo por índice de quadro, independente da velocidade da máquina. Os efeitos são sintetizados em 48 kHz e codificados em AAC. Rodar o mesmo modo de novo substitui sua saída local.
+O primeiro comando salva imagens JPEG em out/. Os outros geram preview.mp4 (360 × 640, 30 fps), hd.mp4 (720 × 1280, 30 fps) e final.mp4 (1080 × 1920, 60 fps) em out/. O exportador calcula o tempo por índice de quadro, independente da velocidade da máquina. Os efeitos são sintetizados em 48 kHz e codificados em AAC. Rodar o mesmo modo de novo substitui sua saída local.
+
+## Direção visual
+
+A abertura mostra o elenco em duas filas. Na largada a câmera desce até o nível das pontes. Antes de cada queda, o enquadramento se aproxima do competidor e depois segue o mergulho. O plano final acompanha o vencedor e a coroa.
+
+- camera.js escolhe o plano pelo tempo e pela ordem das quedas. O campo de foco corresponde à faixa de profundidade preservada em torno do alvo. lente.js usa a textura de profundidade para desfocar o restante e aplicar brilho nos realces.
+- cristal.js cuida da piscina, do cenário e da luz nas pontes. impacto.js anima a lâmina de água e os anéis de cada mergulho. coroa.js monta o prêmio em 3D.
+- Os textos usam Baloo 2 com licença SIL OFL 1.1. O player portátil incorpora a fonte e as licenças.
 
 ## Criar outro desafio
 

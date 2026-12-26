@@ -1,37 +1,17 @@
+import { premio } from './coroa.js'
+import { impacto } from './impacto.js'
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { elenco, trans, prova } from './corrida.js'
 import { mesh, gel } from './gel.js'
 
-function piscina(cena) {
-  const tempo = { value: 0 }
-  const agua = new T.ShaderMaterial({
-    uniforms: { tempo },
-    vertexShader: `varying vec2 q;
- void main(){q=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-    fragmentShader: `
- varying vec2 q;
- uniform float tempo;
- void main(){
- vec2 p=q*2.;
- float t=tempo*.8;
- p+=.38*sin(p.yx*1.8+t)+.14*cos(p.yx*4.-t);
- float a=sin(p.x+t)+sin(p.y)+sin(p.x*.9+p.y*1.4-t);
- float c=1./(1.+30.*a*a);
- vec3 col=mix(vec3(.015,.51,.76),vec3(.12,.96,.93),.5+.35*sin(q.y+q.x*.47+t));
- gl_FragColor=vec4(col+vec3(.34,.23,.17)*c,1.);
- }`,
-  })
-  mesh(cena, new T.PlaneGeometry(260, 260), agua, 0, -2.35).rotation.x =
-    -Math.PI / 2
-  return tempo
-}
+import { piscina, cristal, palacio } from './cristal.js'
 function sombra() {
   const c = document.createElement('canvas')
   c.width = c.height = 128
   const ctx = c.getContext('2d'),
     g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64)
-  g.addColorStop(0, '#201744bb')
+  g.addColorStop(0, '#22104bfd')
   g.addColorStop(0.6, '#2e17535a')
   g.addColorStop(1, '#431a6600')
   ctx.fillStyle = g
@@ -42,32 +22,17 @@ const esmalte = (color) =>
   new T.MeshPhongMaterial({ color, specular: 0xffffff, shininess: 38 })
 export function arena(cena, p = prova) {
   const tempo = piscina(cena)
+  const coroar = premio(cena, p)
   cena.background = new T.Color('#85e5ff')
-  cena.fog = new T.FogExp2(0xb2eeff, 0.021)
-  cena.add(new T.HemisphereLight(0xfffaff, 0x89bcff, 1.8))
-  const sol = new T.DirectionalLight(0xffeadc, 1.65)
+  cena.fog = new T.FogExp2(0xabbaed, 0.032)
+  cena.add(new T.HemisphereLight(0xfffaff, 0xdfacfa, 1.69))
+  const sol = new T.DirectionalLight(0xffedc2, 1.96)
   sol.position.set(-4, 7, 3)
   cena.add(sol)
   const branco = esmalte(0xe5dff0),
     ouro = esmalte(0xffaf13)
   const fim = (p.chegada - p.inicio) * p.velocidade
-  const arco = new T.TorusGeometry(3, 0.38, 12, 40, Math.PI)
-  for (let z = -12; z < fim + 14; z += 6) {
-    for (let s of [-1, 1]) {
-      const x = s * 9
-      mesh(cena, arco, branco, x, -1, z).rotation.y = Math.PI / 2
-      mesh(
-        cena,
-        new T.CylinderGeometry(0.38, 0.47, 2, 16),
-        branco,
-        x,
-        -2,
-        z + 3,
-      )
-      mesh(cena, new T.SphereGeometry(0.53, 16, 12), ouro, x, -0.84, z + 3)
-    }
-  }
-  for (let x = -12; x <= 12; x += 6) mesh(cena, arco, branco, x, -0.2, -8)
+  palacio(cena, fim, branco, ouro)
   const tex = sombra()
   for (let i = 0; i < 6; i++) {
     const sh = mesh(
@@ -86,16 +51,30 @@ export function arena(cena, p = prova) {
     sh.name = 'sombra' + i
   }
   const pista = new RoundedBoxGeometry(1.29, 0.23, 2.96, 2, 0.1)
-  const ponte = new T.BoxGeometry(1.14, 0.04, 2.62)
+
   const base = new T.CylinderGeometry(0.81, 0.72, 0.43, 48)
   const aro = new T.TorusGeometry(0.68, 0.035, 8, 48)
-  const gota = new T.SphereGeometry(0.095, 10, 8)
-  const splash = new T.MeshBasicMaterial({ color: 0xecffff })
+  const gota = new T.SphereGeometry(0.076, 12, 8)
+  const splash = gel('#87edff')
   const raias = elenco.map(([, cor], i) => {
     const mat = gel(cor),
-      piso = esmalte(cor)
+      piso = cristal(cor, tempo)
     const pad = mesh(cena, base, branco)
     mesh(pad, aro, mat, 0, 0.22).rotation.x = Math.PI / 2
+    mesh(
+      pad,
+      new T.TorusGeometry(0.77, 0.032, 10, 64),
+      mat,
+      0,
+      0.01,
+    ).rotation.x = Math.PI / 2
+    mesh(
+      pad,
+      new T.TorusGeometry(0.78, 0.022, 10, 64),
+      ouro,
+      0,
+      -0.06,
+    ).rotation.x = Math.PI / 2
     const sombraChao = mesh(
       cena,
       new T.PlaneGeometry(1.57, 1.02),
@@ -120,24 +99,28 @@ export function arena(cena, p = prova) {
     )
     fundo.rotation.x = -Math.PI / 2
     const partes = Array.from({ length: Math.ceil(fim / 3) }, (_, j) => {
-      const bloco = mesh(cena, pista, mat, (i - 2.5) * 1.68, 0, 2.21 + j * 3)
-      mesh(bloco, ponte, piso, 0, 0.104)
+      const bloco = mesh(cena, pista, piso, (i - 2.5) * 1.68, 0, 2.21 + j * 3)
+
       if (j === Math.ceil(fim / 3) - 1) {
         bloco.scale.z = 0.54
         bloco.position.z -= 0.69
       }
       return bloco
     })
-    const gotas = Array.from({ length: 19 }, () => mesh(cena, gota, splash))
+    const ondas = impacto(cena)
+    const gotas = Array.from({ length: 37 }, () => mesh(cena, gota, splash))
     return (t, a) => {
-      fundo.visible = t > 2.18 && a.queda < 0.4
+      piso.uniforms.pos.value.set(a.x, a.y, a.z)
+      fundo.visible = t > 1.8 && a.queda < 0.5
+      fundo.material.opacity =
+        0.23 * trans(1.8, 2.7, t) * (1 - trans(0.11, 0.5, a.queda))
       pad.position.set(a.x, -0.215, t < p.inicio ? a.z : 0)
       cena
         .getObjectByName('sombra' + i)
         .position.set(a.x, -2.31, pad.position.z)
-      sombraChao.position.set(a.x, 0.025, a.z)
+      sombraChao.position.set(a.x, 0.036, a.z)
       sombraChao.visible = a.queda < 0.03
-      sombraChao.material.opacity = 1 - 0.67 * Math.max(0, a.y)
+      sombraChao.material.opacity = 1 - 0.46 * Math.max(0, a.y)
       for (const [j, b] of partes.entries()) {
         const atraso = Math.abs(
           (p.queda[i] - p.inicio) * p.velocidade - b.position.z,
@@ -145,10 +128,16 @@ export function arena(cena, p = prova) {
         const dt = Math.max(0, a.queda + 0.09 - atraso * 0.026)
         b.visible = t > 1.8 && dt < 0.85
         b.position.y = -0.117 - 3 * (1 - trans(1.8, 2.9, t)) - dt * dt * 15
-        b.rotation.z = dt * (j % 2 ? 4 : -4)
-        b.rotation.x = dt * 2
+        const lado = j % 2 ? 1 : -1
+        b.rotation.z = dt * [4 * lado, 0, 1.5, 2 * lado, 8, 0][i]
+        b.rotation.x = dt * [2, 5 * lado, 0, 2, 0, 5][i]
+        b.rotation.y = dt * [0, 0, 6 * lado, 1, 0, 3][i]
+        b.position.x = a.lane + dt * dt * [0, 0, 4 * lado, 0, 0, 6][i]
+        if (i === 2) b.scale.x = 1 - Math.min(1, dt * 3)
+        if (i === 5) b.position.y += dt * 1.6
       }
-      const u = a.queda - 0.57
+      const u = a.queda - 0.59
+      ondas(u, a.x, a.z - u * 1.65)
       gotas.forEach((g, k) => {
         g.visible = u >= 0 && u < 1.25
         if (!g.visible) return
@@ -158,7 +147,8 @@ export function arena(cena, p = prova) {
           -2.3 + u * (5 + (k % 6) * 1.45 - 10 * u),
           a.z - u * 1.65 + r * Math.cos(k * 4),
         )
-        g.scale.set(0.92, 1.7 + Math.sin(k), 0.92)
+        g.scale.set(0.6 + 0.5 * Math.sin(k), 1.35 + Math.sin(k), 0.74)
+        g.rotation.z = 0.5 * Math.cos(k * 2)
       })
     }
   })
@@ -186,6 +176,7 @@ export function arena(cena, p = prova) {
   )
   return (t, estados) => {
     tempo.value = t
+    coroar(t, estados)
     raias.forEach((fn, i) => fn(t, estados[i]))
     const alvo = estados.find((a) => a.vitoria)
     festa.forEach((m, k) => {

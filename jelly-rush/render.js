@@ -7,8 +7,10 @@ import puppeteer from 'puppeteer-core'
 import { servir } from './server.js'
 const [modo = 'preview', ...tempos] = process.argv.slice(2)
 const [w, fps] =
-  { preview: [360, 30], final: [1080, 60], frames: [540, 30] }[modo] || []
-if (!w) throw Error('Escolha preview, final ou frames')
+  { preview: [360, 30], hd: [720, 30], final: [1080, 60], frames: [540, 30] }[
+    modo
+  ] || []
+if (!w) throw Error('Escolha preview, hd, final ou frames')
 await mkdir('out', { recursive: true })
 const srv = await servir()
 let browser, enc

@@ -19,15 +19,31 @@ export function placar(p) {
   overlay.add(painel)
   let anterior
   function texto(str, y, size, cor) {
-    ctx.font = '1000 ' + size + 'px "Arial Black", "DejaVu Sans", sans-serif'
+    ctx.font = size + 'px Jelly, sans-serif'
     ctx.textAlign = 'center'
     ctx.lineJoin = 'round'
-    ctx.strokeStyle = '#20154f'
-    ctx.lineWidth = size * 0.18
-    ctx.strokeText(str, 540, y + 10)
-    ctx.strokeText(str, 540, y)
-    ctx.fillStyle = cor
-    ctx.fillText(str, 540, y)
+    ctx.save()
+    ctx.translate(540, y)
+    ctx.rotate(-0.045)
+    ctx.shadowBlur = 23
+    ctx.shadowOffsetY = 14
+    ctx.shadowColor = '#20134766'
+    ctx.strokeStyle = '#44186e'
+    ctx.lineWidth = size * 0.16
+    ctx.strokeText(str, 0, size * 0.045)
+    ctx.shadowColor = 'transparent'
+    ctx.strokeStyle = '#211952'
+    ctx.strokeText(str, 0, 0)
+    ctx.strokeStyle = '#fffaff'
+    ctx.lineWidth = size * 0.078
+    ctx.strokeText(str, 0, 0)
+    const g = ctx.createLinearGradient(0, -size * 0.64, 0, 0)
+    g.addColorStop(0, cor ? '#fff3a2' : '#dcfeff')
+    g.addColorStop(0.55, cor ? '#ffcc28' : '#60f5ff')
+    g.addColorStop(1, cor ? '#ff7926' : '#078aff')
+    ctx.fillStyle = g
+    ctx.fillText(str, 0, 0)
+    ctx.restore()
   }
   return (render, t) => {
     const i = p.queda.indexOf(Infinity)
@@ -47,18 +63,23 @@ export function placar(p) {
     if (id !== anterior) {
       ctx.clearRect(0, 0, 1080, 480)
       if (titulo) {
-        texto('JELLY RUSH', 175, 54, '#95faff')
-        texto(titulo, 344, Math.min(162, 1190 / titulo.length), '#fff46c')
+        if (titulo.length > 3) texto('JELLY RUSH', 156, 62, false)
+        texto(titulo, 299, Math.min(202, 1350 / titulo.length), true)
       } else {
-        ctx.fillStyle = '#14113acc'
+        ctx.fillStyle = '#120e46aa'
         ctx.beginPath()
-        ctx.roundRect(290, 128, 500, 98, 49)
+        ctx.roundRect(290, 125, 500, 98, 49)
         ctx.fill()
         elenco.forEach(([, cor], k) => {
           const x = 350 + 76 * k
           ctx.beginPath()
-          ctx.arc(x, 177, 26, 0, Math.PI * 2)
-          ctx.fillStyle = t < p.queda[k] ? cor : '#413765'
+          ctx.arc(x, 174, 27, 0, Math.PI * 2)
+          const shine = ctx.createRadialGradient(x - 10, 162, 0, x, 174, 32)
+          shine.addColorStop(0, 'white')
+          shine.addColorStop(0.36, cor)
+          shine.addColorStop(0.82, cor)
+          shine.addColorStop(1, '#16084a')
+          ctx.fillStyle = t < p.queda[k] ? shine : '#413765'
           ctx.fill()
           ctx.strokeStyle = t < p.queda[k] ? '#fff' : '#675d92'
           ctx.lineWidth = 5
@@ -68,6 +89,9 @@ export function placar(p) {
       tex.needsUpdate = true
       anterior = id
     }
+    const fase = (p.inicio - t) * 2
+    const escala = contagem > 0 && contagem <= 3 ? 0.87 + 0.19 * (fase % 1) : 1
+    painel.scale.setScalar(escala)
     render.autoClear = false
     render.render(overlay, cam)
     render.autoClear = true

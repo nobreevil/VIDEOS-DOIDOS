@@ -41,3 +41,28 @@ test('áudio é repetível e cobre toda a duração', () => {
   assert.ok(a.every((x) => Math.abs(x) <= 1))
   assert.deepEqual(a, efeitos(prova))
 })
+
+test('o competidor em destaque permanece no centro antes de cada queda', () => {
+  prova.queda.forEach((instante, i) => {
+    if (!Number.isFinite(instante)) return
+    for (let f = -27; f <= 0; f++) {
+      const t = instante + f / 60
+      const estados = elenco.map((_, j) => estado(j, t))
+      const plano = cameraPontes(t, estados, prova)
+      assert.ok(plano.largura < 2.6)
+      assert.ok(Math.abs(plano.x - estados[i].x) < 0.3)
+      assert.ok(Math.abs(plano.z - estados[i].z) < 0.1)
+    }
+  })
+})
+
+test('a câmera acompanha o vencedor na chegada', () => {
+  const i = prova.queda.indexOf(Infinity)
+  for (let frame = 0; frame < 180; frame++) {
+    const t = prova.chegada + frame / 60
+    const estados = elenco.map((_, j) => estado(j, t))
+    const plano = cameraPontes(t, estados, prova)
+    assert.equal(plano.x, estados[i].x)
+    assert.ok(plano.largura < 3)
+  }
+})

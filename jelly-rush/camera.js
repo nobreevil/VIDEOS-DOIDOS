@@ -1,0 +1,78 @@
+import { mix, trans } from './corrida.js'
+
+// Planos gerais para orientar a torcida e travellings junto às eliminações.
+export function cameraPontes(t, estados, p) {
+  const rank = estados.slice().sort((a, b) => b.queda - a.queda)
+  const winner = rank.at(-1)
+  const media =
+    Math.min(Math.max(t - p.inicio, 0), p.chegada - p.inicio) * p.velocidade
+  function geral() {
+    const abrir = trans(1.41, 2.72, t)
+    const xs = estados.map((a) =>
+      mix(a.lane, winner.lane, trans(0.5, 1.3, a.queda)),
+    )
+    const ini = Math.min(...xs),
+      fim = Math.max(...xs)
+    return {
+      x: (ini + fim) / 2,
+      z: mix(-1.66, media, trans(1.98, p.inicio, t)),
+      y: 0.75,
+      largura: mix(5.81 - 0.27 * trans(0, 1.46, t), fim - ini + 2.76, abrir),
+      elevacao: mix(0.58, 0.8, abrir) + 0.043 * Math.sin(t * 2),
+      giro: 0.07 * Math.sin(t * 1.98),
+      campo: 2.45,
+    }
+  }
+  if (t < 3.52) return geral()
+  const fim = t - p.chegada
+  if (fim >= -1.11) {
+    const f = trans(-1.08, 0.53, fim)
+    return {
+      x: winner.x,
+      z: media,
+      y: mix(0.8, 1.36, f),
+      largura: mix(3.33, 2.32, f) + 0.14 * Math.sin(fim * 2),
+      elevacao: mix(0.45, 0.075, f),
+      giro: 0.35 * Math.sin(fim * 1.26),
+      campo: 0.91,
+    }
+  }
+  const ator = rank.find((a) => a.queda < 0.9)
+  const u = ator.queda
+  if (u < -1.53 || ator === winner) {
+    if (t < 4.47) {
+      const s = trans(3.52, 4.47, t)
+      return {
+        x: mix(1.18, -1.08, s),
+        z: media,
+        y: 1.04,
+        largura: 4.44,
+        elevacao: 0.09,
+        giro: 0.43 - 0.54 * s,
+        campo: 1.18,
+      }
+    }
+    return geral()
+  }
+  const lado = Math.sign(ator.lane) || 1
+  const f = trans(-1.53, -0.21, u)
+  const cair = trans(0, 0.81, u)
+  const plano = rank.indexOf(ator)
+  const angulo =
+    mix([0.43, -0.28, 0.27, -0.41, 0.44][plano], 0.095, f) + cair * 0.19
+  return {
+    x: ator.x - lado * (0.76 * (1 - f) + 0.15),
+    z: ator.z + 0.07,
+    y: mix(1.07, -1.49, cair),
+    largura: mix(3.94, 2.35, f) + cair * 1.69,
+    elevacao:
+      mix(
+        [0.24, 0.57, 0.092, 0.42, 0.19][plano],
+        [0.11, 0.28, 0.13, 0.08, 0.18][plano],
+        f,
+      ) +
+      [0.48, 0.76, 0.35, 0.58, 0.45][plano] * cair,
+    giro: lado * angulo,
+    campo: 0.86,
+  }
+}
