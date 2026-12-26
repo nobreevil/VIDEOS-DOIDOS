@@ -1,0 +1,20 @@
+{
+  "name": "jelly-rush",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "render": "node render.js",
+    "test": "node --test",
+    "portable": "node portable.js",
+    "verify": "npm run portable && node verificar.js"
+  },
+  "dependencies": {
+    "puppeteer-core": "24.23.0",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12"
+  }
+}

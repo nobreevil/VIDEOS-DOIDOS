@@ -1,0 +1,40 @@
+# Jelly Rush
+
+Motor de animação vertical com Three.js. Este diretório tem suas próprias dependências. A cena de demonstração dura 21 s e apresenta Blox, Zippy, Sprout, Drip, Hex e Bunny em seis pontes sobre a água.
+
+## Rodar
+
+Use Node.js 22 ou 24 com npm. Na pasta jelly-rush, execute
+
+```sh
+npm ci
+npm start
+```
+
+Abra http://127.0.0.1:8080 em um navegador com WebGL 2. A reprodução começa muda. Use o botão Som para ativar os efeitos, pause e arraste a barra para inspecionar um instante. A opção `?w=360` reduz o trabalho da GPU.
+
+Para distribuir o player em um arquivo sem servidor, rode `npm run portable` e copie `out/Jelly-Rush.html`. O HTML já contém o Three.js e os efeitos de áudio.
+
+## Renderizar
+
+Use Chromium ou Chrome e FFmpeg com libx264 e AAC no PATH. O navegador padrão é /usr/bin/chromium. A variável CHROME aceita o caminho de outro executável.
+
+```sh
+npm run render -- frames 0 2.5 8 19
+npm run render -- preview
+npm run render -- final
+```
+
+O primeiro comando salva imagens JPEG em out/. Os outros geram preview.mp4 (360 × 640, 30 fps) e final.mp4 (1080 × 1920, 60 fps) em out/. O exportador calcula o tempo por índice de quadro, independente da velocidade da máquina. Os efeitos são sintetizados em 48 kHz e codificados em AAC. Rodar o mesmo modo de novo substitui sua saída local.
+
+## Criar outro desafio
+
+- Em corrida.js, prova.queda contém os tempos de eliminação na ordem do elenco. Troque o valor Infinity com o tempo de outro personagem para mudar o vencedor. Mantenha um único Infinity e as demais quedas entre a largada e a chegada. Para este cenário, mantenha os tempos em segundos inteiros e a velocidade em 3 para alinhar os saltos com as placas.
+- A trajetória é roteirizada. O salto usa uma parábola, a deformação usa oscilação amortecida com compensação de volume e a queda usa aceleração constante. A aparência translúcida usa um shader de reflexo e cor interna. Não há simulação volumétrica ou colisões entre personagens.
+- gel.js constrói as malhas, articula os membros e desenha as expressões. arena.js cria a piscina, os obstáculos e as partículas. placar.js desenha a sobreposição. som.js cria a faixa de efeitos.
+- Para substituir a corrida, passe ao motor(canvas, largura, opções) o projeto e as funções palco, pose, enquadrar e hud. Use o formato retornado por estado() para as poses. O palco recebe a cena e o projeto e retorna uma função (tempo, estados). O enquadramento devolve o alvo, largura, elevação e giro em radianos. O HUD fornece uma função (renderizador, tempo). Mantenha os efeitos de player.js e render.js ligados à mesma prova.
+- Para permitir busca e exportação reproduzíveis, derive todo movimento do tempo absoluto em segundos. O método quadro(t) desenha um instante sem depender do anterior.
+
+## Verificar
+
+`npm test` testa a câmera e o movimento com seis vencedores, o pouso e o áudio. `npm run verify` empacota o HTML e usa o Chromium em localhost para testar os controles e a repetição de um quadro Full HD depois de um salto temporal.

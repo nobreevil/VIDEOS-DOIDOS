@@ -1,0 +1,20 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jelly Rush · Estúdio</title>
+<style>
+body{margin:0;background:#121127;color:#fff;font:16px system-ui;display:grid;justify-items:center;align-content:center;height:100dvh;gap:12px}
+canvas,header,footer{width:min(94vw,calc((100dvh - 130px)*9/16))}
+canvas{border-radius:20px;box-shadow:0 12px 60px #060419}
+header,footer{display:flex;align-items:center;gap:12px}
+strong{font-size:22px;letter-spacing:-1px;color:#61e2ff}
+b{color:#ff76bb}
+small{margin-left:auto}
+button{background:#84edff;border:0;border-radius:20px;padding:9px 15px;font-weight:bold;cursor:pointer}
+input{flex:1;min-width:0;accent-color:#ff76bb}
+output{font-variant-numeric:tabular-nums}
+</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<header><strong>JELLY <b>RUSH</b></strong><small>01　 Seis pontes</small><button id="som" aria-pressed="false">Som off</button></header>
+<canvas></canvas>
+<footer><button>Pausar</button><input type="range" aria-label="Tempo" min="0" step="0.01" value="0"><output></output></footer>
+<script type="module" src="./player.js"></script></html>
