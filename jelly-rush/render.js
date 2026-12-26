@@ -7,7 +7,7 @@ import puppeteer from 'puppeteer-core'
 import { servir } from './server.js'
 const [modo = 'preview', ...tempos] = process.argv.slice(2)
 const [w, fps] =
-  { preview: [360, 30], hd: [720, 30], final: [1080, 60], frames: [540, 30] }[
+  { preview: [360, 60], hd: [720, 60], final: [1080, 60], frames: [540, 30] }[
     modo
   ] || []
 if (!w) throw Error('Escolha preview, hd, final ou frames')
@@ -80,7 +80,7 @@ try {
         '-c:v',
         'libx264',
         '-crf',
-        modo === 'final' ? '16' : '18',
+        modo === 'preview' ? '18' : '16',
         '-pix_fmt',
         'yuv420p',
         '-movflags',

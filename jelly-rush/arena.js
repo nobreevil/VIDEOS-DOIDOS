@@ -27,7 +27,7 @@ export function arena(cena, p = prova) {
   cena.fog = new T.FogExp2(0xabbaed, 0.032)
   cena.add(new T.HemisphereLight(0xfffaff, 0xdfacfa, 1.69))
   const sol = new T.DirectionalLight(0xffedc2, 1.96)
-  sol.position.set(-4, 7, 3)
+  sol.position.set(-4, 7, -3)
   cena.add(sol)
   const branco = esmalte(0xe5dff0),
     ouro = esmalte(0xffaf13)
@@ -77,7 +77,7 @@ export function arena(cena, p = prova) {
     ).rotation.x = Math.PI / 2
     const sombraChao = mesh(
       cena,
-      new T.PlaneGeometry(1.57, 1.02),
+      new T.PlaneGeometry(1.39, 1.32),
       new T.MeshBasicMaterial({
         map: tex,
         transparent: true,
@@ -85,6 +85,48 @@ export function arena(cena, p = prova) {
       }),
     )
     sombraChao.rotation.x = -Math.PI / 2
+    // Sombra elíptica projetada na direção oposta à luz principal.
+    const projetada = mesh(
+      cena,
+      new T.PlaneGeometry(2.6, 3.2),
+      new T.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        uniforms: {
+          altura: { value: 0 },
+          centro: { value: 0 },
+          raio: { value: 1 },
+          base: { value: 0 },
+        },
+        vertexShader: `varying vec2 local; varying vec3 world;
+      void main(){local=position.xy;vec4 w=modelMatrix*vec4(position,1.);world=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+        fragmentShader: `varying vec2 local; varying vec3 world;
+      uniform float altura,centro,raio,base;
+      void main(){
+       float h=max(0.,altura);
+       vec2 q=local+vec2(-.32,.48)*(.81+h);
+       float dist=length(q*vec2(1.,.78));
+       float a=(1.-smoothstep(.28*raio,.73*raio+.15*h,dist))*.65/(1.+h);
+       if(base>.5 && length(local)>.79)discard;
+       if(base<.5 && base>-.5 && abs(world.x-centro)>.635)discard;
+       gl_FragColor=vec4(.009,.004,.052,a);
+      }`,
+      }),
+    )
+    projetada.rotation.x = -Math.PI / 2
+    const contatos = [-1, 1].map(() => {
+      const m = mesh(
+        cena,
+        new T.PlaneGeometry(0.57, 0.64),
+        new T.MeshBasicMaterial({
+          map: tex,
+          transparent: true,
+          depthWrite: false,
+        }),
+      )
+      m.rotation.x = -Math.PI / 2
+      return m
+    })
     const fundo = mesh(
       cena,
       new T.PlaneGeometry(1.7, fim),
@@ -113,12 +155,30 @@ export function arena(cena, p = prova) {
       piso.uniforms.pos.value.set(a.x, a.y, a.z)
       fundo.visible = t > 1.8 && a.queda < 0.5
       fundo.material.opacity =
-        0.23 * trans(1.8, 2.7, t) * (1 - trans(0.11, 0.5, a.queda))
+        0.41 * trans(1.8, 2.7, t) * (1 - trans(0.11, 0.5, a.queda))
       pad.position.set(a.x, -0.215, t < p.inicio ? a.z : 0)
       cena
         .getObjectByName('sombra' + i)
         .position.set(a.x, -2.31, pad.position.z)
-      sombraChao.position.set(a.x, 0.036, a.z)
+      const altura = t < p.inicio ? 0.009 : 0.016
+      sombraChao.position.set(a.x, altura, a.z)
+      projetada.position.copy(sombraChao.position)
+      projetada.visible = a.queda < 0.03
+      const uS = projetada.material.uniforms
+      uS.altura.value = a.y
+      uS.centro.value = a.lane
+      uS.raio.value = 1 / Math.sqrt(a.escala)
+      uS.base.value = t < p.inicio ? 1 : a.z > fim - 0.7 ? -1 : 0
+      contatos.forEach((m, k) => {
+        const lado = k * 2 - 1
+        m.position.set(
+          a.x + 0.22 * lado,
+          altura + 0.002,
+          a.z + 0.12 + lado * 0.25 * Math.sin(a.fase * 0.5 + i),
+        )
+        m.visible = a.queda < 0.04
+        m.material.opacity = 0.86 * Math.exp(-6 * Math.max(0, a.y))
+      })
       sombraChao.visible = a.queda < 0.03
       sombraChao.material.opacity = 1 - 0.46 * Math.max(0, a.y)
       for (const [j, b] of partes.entries()) {

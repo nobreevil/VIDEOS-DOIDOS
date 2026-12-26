@@ -69,7 +69,7 @@ export function cristal(cor, tempo) {
  vec3 cor=mix(tinta*tinta*.76,tinta, .29+.24*faixa+.13*sin(world.z*3.)+.23*luz);
  cor+=vec3(.18,.24,.32)*(.5+.5*faixa)+sqrt(tinta)*luz*.27;
  cor+=.25*smoothstep(.7,1.,orla)*sqrt(tinta);
- cor+=vec3(.48,.54,.68)*(1.-smoothstep(.004,.033,abs(orla-.815)));
+ cor+=vec3(.48,.54,.68)*(1.-smoothstep(.004,.031+fwidth(orla),abs(orla-.815)));
  cor+=.18*sqrt(tinta)*exp(-2.*d)*cos(9.*d-tempo*12.);
  // Reflexo elíptico do corpo deslocado pela direção de visão.
  vec2 delta=world.xz-pos.xz;
@@ -101,6 +101,28 @@ export function palacio(cena, fim, branco, ouro) {
  }`,
   })
   mesh(cena, new T.SphereGeometry(135, 32, 16), ceu)
+  // Fileiras de pérolas e arcos concêntricos no fundo da arena.
+  const perola = new T.SphereGeometry(0.23, 16, 12)
+  for (let i = 0; i < 31; i++) {
+    const a = (Math.PI * i) / 30
+    mesh(
+      cena,
+      perola,
+      i % 3 === 0 ? ouro : branco,
+      5.23 * Math.cos(a),
+      3.07 + 5.23 * Math.sin(a),
+      -11,
+    )
+  }
+  for (let k = 0; k < 3; k++)
+    mesh(
+      cena,
+      new T.TorusGeometry(6.3 + k * 0.74, 0.12, 10, 84),
+      k === 1 ? ouro : branco,
+      0,
+      3,
+      -13 - k,
+    )
   const arco = new T.TorusGeometry(3, 0.41, 18, 64, Math.PI)
   const friso = new T.TorusGeometry(2.59, 0.052, 8, 56, Math.PI)
   const joia = new T.SphereGeometry(0.33, 20, 12)

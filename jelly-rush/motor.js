@@ -21,6 +21,7 @@ export function motor(
   const cena = new T.Scene()
   const render = new T.WebGLRenderer({
     canvas,
+    // O MSAA é aplicado ao alvo de profundidade em lente.js.
     antialias: false,
     preserveDrawingBuffer: true,
   })

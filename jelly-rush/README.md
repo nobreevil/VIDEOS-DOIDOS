@@ -26,9 +26,12 @@ npm run render -- hd
 npm run render -- final
 ```
 
-O primeiro comando salva imagens JPEG em out/. Os outros geram preview.mp4 (360 × 640, 30 fps), hd.mp4 (720 × 1280, 30 fps) e final.mp4 (1080 × 1920, 60 fps) em out/. O exportador calcula o tempo por índice de quadro, independente da velocidade da máquina. Os efeitos são sintetizados em 48 kHz e codificados em AAC. Rodar o mesmo modo de novo substitui sua saída local.
+O primeiro comando salva imagens JPEG em out/. Os outros geram preview.mp4 (360 × 640, 60 fps), hd.mp4 (720 × 1280, 60 fps) e final.mp4 (1080 × 1920, 60 fps) em out/. O exportador calcula o tempo por índice de quadro, independente da velocidade da máquina. Os efeitos são sintetizados em 48 kHz e codificados em AAC. Rodar o mesmo modo de novo substitui sua saída local.
 
 ## Direção visual
+
+A cena 3D usa MSAA com até 4 amostras no alvo de renderização, seguido de suavização adaptativa no plano de foco. As sombras no chão usam uma projeção elíptica orientada pela iluminação e duas manchas de contato que seguem os pés. A abertura e a altura da projeção acompanham a deformação durante os saltos.
+
 
 A abertura mostra o elenco em duas filas. Na largada a câmera desce até o nível das pontes. Antes de cada queda, o enquadramento se aproxima do competidor e depois segue o mergulho. O plano final acompanha o vencedor e a coroa.
 
@@ -39,7 +42,7 @@ A abertura mostra o elenco em duas filas. Na largada a câmera desce até o nív
 ## Criar outro desafio
 
 - Em corrida.js, prova.queda contém os tempos de eliminação na ordem do elenco. Troque o valor Infinity com o tempo de outro personagem para mudar o vencedor. Mantenha um único Infinity e as demais quedas entre a largada e a chegada. Para este cenário, mantenha os tempos em segundos inteiros e a velocidade em 3 para alinhar os saltos com as placas.
-- A trajetória é roteirizada. O salto usa uma parábola, a deformação usa oscilação amortecida com compensação de volume e a queda usa aceleração constante. A aparência translúcida usa um shader de reflexo e cor interna. Não há simulação volumétrica ou colisões entre personagens.
+- A trajetória é roteirizada. O salto usa uma parábola, a deformação usa oscilação amortecida com compensação de volume e a queda usa aceleração constante. O material mistura a luz do fundo com a cor da gelatina em função da normal e da espessura aparente. A camada dos olhos e da boca permanece opaca. Não há simulação volumétrica ou colisões entre personagens.
 - gel.js constrói as malhas, articula os membros e desenha as expressões. arena.js cria a piscina, os obstáculos e as partículas. placar.js desenha a sobreposição. som.js cria a faixa de efeitos.
 - Para substituir a corrida, passe ao motor(canvas, largura, opções) o projeto e as funções palco, pose, enquadrar e hud. Use o formato retornado por estado() para as poses. O palco recebe a cena e o projeto e retorna uma função (tempo, estados). O enquadramento devolve o alvo, largura, elevação e giro em radianos. O HUD fornece uma função (renderizador, tempo). Mantenha os efeitos de player.js e render.js ligados à mesma prova.
 - Para permitir busca e exportação reproduzíveis, derive todo movimento do tempo absoluto em segundos. O método quadro(t) desenha um instante sem depender do anterior.
@@ -47,3 +50,5 @@ A abertura mostra o elenco em duas filas. Na largada a câmera desce até o nív
 ## Verificar
 
 `npm test` testa a câmera e o movimento com seis vencedores, o pouso e o áudio. `npm run verify` empacota o HTML e usa o Chromium em localhost para testar os controles e a repetição de um quadro Full HD depois de um salto temporal.
+
+Com FFmpeg e ffprobe instalados, execute `node validar-video.js out/hd.mp4` após a exportação para verificar a taxa de 60 fps, formato vertical, duração do áudio e duplicações de quadros consecutivos na decodificação.

@@ -6,7 +6,7 @@ export function lente(renderer) {
   const { width: w, height: h } = renderer.domElement
   const buffer = new T.WebGLRenderTarget(w, h, {
     depthTexture: new T.DepthTexture(w, h),
-    samples: 0,
+    samples: Math.min(4, renderer.capabilities.maxSamples),
   })
   const scene = new T.Scene(),
     camera = new T.OrthographicCamera(-1, 1, 1, -1, 0, 2)
@@ -30,7 +30,14 @@ export function lente(renderer) {
  vec2 ratio=vec2(1.,.5625);
  float blur=smoothstep(campo,campo+foco*.85,abs(z-foco))*.012;
  vec3 c=texture2D(rgb,u).rgb;
- if(blur>.0002){
+ // Reconstrução suave das bordas finas dentro da área em foco.
+ if(blur<=.0002){
+ vec2 px=0.57/vec2(textureSize(rgb,0));
+ vec3 a=texture2D(rgb,u+px).rgb, b=texture2D(rgb,u-px).rgb;
+ vec3 e=texture2D(rgb,u+vec2(px.x,-px.y)).rgb,f=texture2D(rgb,u-vec2(px.x,-px.y)).rgb;
+ float edge=max(length(a-b),length(e-f));
+ c=mix(c,(a+b+e+f)*.25,.39*smoothstep(.12,.64,edge));
+ }else{
  vec2 r=vec2(.333,0.);
  for(int i=0;i<12;i++){
  c+=texture2D(rgb,u+r*blur*ratio).rgb;

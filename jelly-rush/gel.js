@@ -11,6 +11,7 @@ export function mesh(parent, geo, mat, x = 0, y = 0, z = 0) {
 // transmissão aproximada por cor interna. O rosto acompanha a superfície.
 export function gel(cor, rosto = null) {
   return new T.ShaderMaterial({
+    transparent: !!rosto,
     defines: rosto ? { FACE: 1 } : {},
     uniforms: {
       tinta: { value: new T.Color(cor).convertLinearToSRGB() },
@@ -32,7 +33,7 @@ export function gel(cor, rosto = null) {
  float shine(vec3 r, vec3 l,float e){
  return pow(max(dot(r,normalize(l)),0.),e);
  }
- float band(float x,float w){return 1.-smoothstep(0.,w,abs(x));}
+ float band(float x,float w){return 1.-smoothstep(0.,max(w,fwidth(x)*1.2),abs(x));}
  void main(){
  vec3 N=normalize(n), V=normalize(v);
  vec3 r=reflect(-V,N);
@@ -56,21 +57,31 @@ export function gel(cor, rosto = null) {
  shine(r,vec3(.84,.32,.38),98.)*.95+shine(r,vec3(-.46,.64,.59),460.)*1.62);
  c+=vec3(.85,.91,1.)*smoothstep(.89,.98,abs(r.x))*smoothstep(-.4,.4,r.y+.38)*.66;
  c+=.54*vec3(1.,.96,.9)*band(r.y-.78+.19*r.x,.045)*smoothstep(.03,.5,-r.x);
+ float alphaGel=1.;
  #ifdef FACE
  // Microbolhas sob a camada de verniz.
  vec2 cell=(p.xy-N.xy*.14)*7.;
  vec2 id=floor(cell);
- float seed=fract(sin(dot(id,vec2(12.9898,78.233)))*4375.);
- vec2 b=fract(cell)-.5;
- float raio=.034+.109*seed;
- if(seed>.72&&length(p.xy)>.54){
+ float seed=fract(dot(id,vec2(.241,.439))+abs(id.x*id.y)*.197);
+ vec2 b=fract(cell)-.5+.215*sin(id.yx*2.31+id.xy);
+ float raio=.03+.086*seed;
+ if(seed>.81&&length(p.xy)>.54){
  c+=band(length(b)-raio,.028)*.39+band(length(b-vec2(-.045,.06)),.048)*.85;
  }
  vec2 uv=clamp(p.xy*.5+.5,0.,1.);
  vec4 face=texture2D(mapa,uv);
- if(p.z>0.)c=mix(c,face.rgb,face.a);
+ // A matriz de gel deixa passar mais luz onde a espessura é menor.
+ float espessura=1.-exp(-3.1*d);
+ float brilho=smoothstep(.93,1.34,max(c.r,max(c.g,c.b)));
+ alphaGel=mix(.52+.443*espessura,.99,max(rim,brilho*.69));
+ alphaGel=mix(alphaGel,.995,1.-smoothstep(.45,.87,length(p.xy)));
+ c+=tinta*.105*band(d-.5,.28);
+ if(p.z>0.){
+ c=mix(c,face.rgb,face.a);
+ alphaGel=mix(alphaGel,1.,face.a);
+ }
  #endif
- gl_FragColor=vec4(pow(max(c,vec3(.0)),vec3(2.2)),1.);
+ gl_FragColor=vec4(pow(max(c,vec3(.0)),vec3(2.2)),alphaGel);
  }`,
   })
 }
@@ -173,6 +184,7 @@ export function personagem(cena, i) {
   geo.computeVertexNormals()
   // A projeção do rosto usa coordenadas locais antes da escala.
   const corpo = mesh(tronco, geo, gel(cor, tex))
+  corpo.renderOrder = 3
   corpo.scale.set(w, h, 0.48)
   const pes = [],
     maos = [],
@@ -208,14 +220,16 @@ export function personagem(cena, i) {
     tronco.rotation.set(
       -Math.min(0.5, elevacao * 0.59) - 0.06 * Math.cos(a.fase),
       0,
-      0.145 * pass + Math.max(a.queda, 0) * [5, -1.5, -7, 5, 9, 3][i],
+      0.108 * pass +
+        0.038 * Math.sin(a.fase - 0.78) +
+        Math.max(a.queda, 0) * [5, -1.5, -7, 5, 9, 3][i],
     )
     for (let k = 0; k < 2; k++) {
       const m = k * 2 - 1
       pes[k].position.set(
         0.22 * m,
-        0.14 + 0.14 * Math.max(0, m * pass) * Math.min(1, Math.max(0, a.y) * 4),
-        0.11 + m * 0.21 * pass,
+        0.14 + 0.2 * Math.max(0, m * pass) * Math.min(1, Math.max(0, a.y) * 4),
+        0.12 + m * 0.25 * pass,
       )
       maos[k].position.set(
         m * (w - 0.012),
@@ -224,7 +238,10 @@ export function personagem(cena, i) {
       )
       if (orelhas[k])
         orelhas[k].rotation.z =
-          -m * ((i === 2 ? 0.99 : 0.34) + 0.15 * Math.cos(a.fase - 1))
+          -m *
+          ((i === 2 ? 0.99 : 0.34) +
+            0.15 * Math.cos(a.fase - 1.28) +
+            0.12 * (1 - s))
     }
     const blink = (t + i * 0.48) % 2.72 > 2.61 && a.queda < -0.52
     const sorrir = a.vitoria && Math.sin(t * 6) > -0.22

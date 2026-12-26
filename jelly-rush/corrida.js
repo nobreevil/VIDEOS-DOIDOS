@@ -26,7 +26,7 @@ export function salto(t, periodo, altura) {
   const impacto = Math.exp(-fase * 7) * Math.sin(15 * fase)
   return {
     y: 4 * altura * ar * (1 - ar),
-    escala: 1 - 0.29 * impacto + 0.09 * Math.sin(Math.PI * 2 * ar),
+    escala: 1 - 0.33 * impacto + 0.128 * Math.sin(Math.PI * 2 * ar),
   }
 }
 export function estado(i, t, p = prova) {
@@ -48,7 +48,12 @@ export function estado(i, t, p = prova) {
       ? t + i * 0.135 * (1 - trans(1.5, p.inicio, t))
       : vitoria
         ? t - p.chegada
-        : corrida
+        : corrida +
+          0.019 *
+            (i - 2.5) *
+            trans(0, 0.65, corrida) *
+            (1 - trans(-0.7, 0, queda)) *
+            (1 - trans(p.chegada - 0.6, p.chegada, t))
   const pulando = salto(
     fase,
     t < p.inicio ? 0.75 : vitoria ? 0.75 : 0.5,
@@ -61,7 +66,7 @@ export function estado(i, t, p = prova) {
     z: z + dt * 1.65,
     y: pulando.y + dt * (1.7 - 10 * dt),
     escala: pulando.escala,
-    fase: (t * 2 * Math.PI) / (t < p.inicio ? 0.75 : vitoria ? 0.75 : 0.5),
+    fase: (fase * 2 * Math.PI) / (t < p.inicio || vitoria ? 0.75 : 0.5),
     queda,
     vitoria,
     medo,
