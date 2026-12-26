@@ -1,3 +1,4 @@
+import { abertura } from './escolha.js'
 import { efeitos, taxa } from './som.js'
 import { prova } from './corrida.js'
 
@@ -6,7 +7,10 @@ document.fonts.load('60px Jelly').then(iniciar)
 function iniciar() {
   const q = new URLSearchParams(location.search)
   const canvas = document.querySelector('canvas')
-  const { quadro, duracao } = motor(canvas, Number(q.get('w')) || 540)
+  const { quadro, duracao } = (q.has('escolha') ? abertura : motor)(
+    canvas,
+    Number(q.get('w')) || 540,
+  )
   if (q.has('render')) {
     window.estudio = {
       duracao,

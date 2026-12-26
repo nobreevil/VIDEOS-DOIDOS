@@ -72,3 +72,9 @@ A corrida dura 27 segundos. Os nove obstáculos estão definidos em episodio.js,
 Blox encara uma luva de boxe. Sprout perde o equilíbrio na casca de banana. Bunny atravessa um muro de blocos e enfrenta outra luva. Zippy precisa calcular dois saltos antes da prensa. Hex olha para o lado quando se aproxima o pêndulo. Drip vence o medo para saltar pelo aro dourado.
 
 Para mudar a história, ajuste juntos os tempos de desafios, gestos e câmeras em episodio.js e camera.js e as quedas em corrida.js. A saída de produção é gerada por `npm run render -- final`. Confira com `node validar-video.js out/final.mp4`.
+
+## Versão de 31 segundos para o TikTok
+
+A abertura opcional de escolha mostra a chamada por dois segundos e conta de cinco a um. O duplo toque é uma curtida no vídeo. O projeto não contabiliza votos por personagem.
+
+Use `npm run render -- abertura` para criar os 420 quadros da abertura. Em seguida, com Python 3, NumPy e FFmpeg, execute `python3 montar-escolha.py episodio-com-musica.mp4 trilha.wav episodio-so-efeitos.mp4`. Os três arquivos de entrada são as versões de 27 s do episódio 01, com a mesma sincronização. O arquivo resultante fica em out/escolha.mp4. A montagem substitui os três primeiros segundos, aproveita o sinal sonoro anterior e mantém o final da mixagem. A renderização padrão do episódio de 27 s continua disponível.

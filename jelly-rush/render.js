@@ -7,10 +7,14 @@ import puppeteer from 'puppeteer-core'
 import { servir } from './server.js'
 const [modo = 'preview', ...tempos] = process.argv.slice(2)
 const [w, fps] =
-  { preview: [360, 60], hd: [720, 60], final: [1080, 60], frames: [540, 30] }[
-    modo
-  ] || []
-if (!w) throw Error('Escolha preview, hd, final ou frames')
+  {
+    abertura: [1080, 60],
+    preview: [360, 60],
+    hd: [720, 60],
+    final: [1080, 60],
+    frames: [540, 30],
+  }[modo] || []
+if (!w) throw Error('Escolha abertura, preview, hd, final ou frames')
 await mkdir('out', { recursive: true })
 const srv = await servir()
 let browser, enc
@@ -35,7 +39,13 @@ try {
       console.error(erro)
     }
   })
-  await page.goto('http://127.0.0.1:' + srv.address().port + '/?render&w=' + w)
+  await page.goto(
+    'http://127.0.0.1:' +
+      srv.address().port +
+      '/?render&w=' +
+      w +
+      (modo === 'abertura' || process.env.ESCOLHA ? '&escolha' : ''),
+  )
   await page.waitForFunction(() => !!window.estudio)
   const duracao = await page.evaluate(() => window.estudio.duracao)
   async function frame(t) {
@@ -50,7 +60,10 @@ try {
       await writeFile('out/' + Number(t) + '.jpg', await frame(+t))
     }
   } else {
-    await writeFile('out/' + modo + '.f32', efeitos(prova))
+    await writeFile(
+      'out/' + modo + '.f32',
+      modo === 'abertura' ? new Float32Array(48000 * duracao) : efeitos(prova),
+    )
     enc = spawn(
       'ffmpeg',
       [

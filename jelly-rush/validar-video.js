@@ -17,8 +17,9 @@ const audio = streams.find((s) => s.codec_type === 'audio')
 assert.equal(video.avg_frame_rate, '60/1')
 assert.equal(video.r_frame_rate, '60/1')
 assert.equal(video.width * 16, video.height * 9)
-assert.equal(Number(video.nb_frames), prova.duracao * 60)
-assert.ok(Math.abs(+audio.duration - prova.duracao) < 0.02)
+const duracao = Number(process.argv[3] || prova.duracao)
+assert.equal(Number(video.nb_frames), duracao * 60)
+assert.ok(Math.abs(+audio.duration - duracao) < 0.02)
 const decodificador = spawn(
   'ffmpeg',
   [
@@ -47,7 +48,7 @@ for await (const linha of createInterface({ input: decodificador.stdout })) {
   lidos++
 }
 assert.equal((await fim)[0], 0)
-assert.equal(lidos, prova.duracao * 60)
+assert.equal(lidos, duracao * 60)
 console.log({
   largura: video.width,
   altura: video.height,
