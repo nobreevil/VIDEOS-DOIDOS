@@ -239,12 +239,20 @@ export function personagem(cena, i) {
     raiz.rotation.y = angulo * 0.52 + 0.11 * Math.sin(a.fase * 0.5 + i)
     const s = a.escala,
       pass = Math.sin(a.fase * 0.5 + i)
-    tronco.scale.set(1 / Math.sqrt(s), s, 1 / Math.sqrt(s))
+    const largura = 1 - 0.23 * (a.amassar ?? 0)
+    tronco.scale.set(
+      largura / Math.sqrt(s),
+      s / Math.sqrt(largura),
+      1 / Math.sqrt(s * largura),
+    )
     tronco.position.y = h * s + 0.164 + 0.012 * a.y
     tronco.rotation.set(
       -Math.min(0.5, elevacao * 0.59) - 0.06 * Math.cos(a.fase),
       0,
-      0.108 * pass + 0.038 * Math.sin(a.fase - 0.78) + 0.075 * onda,
+      (a.inclinar ?? 0) +
+        0.108 * pass +
+        0.038 * Math.sin(a.fase - 0.78) +
+        0.075 * onda,
     )
     for (let k = 0; k < 2; k++) {
       const m = k * 2 - 1
@@ -266,7 +274,9 @@ export function personagem(cena, i) {
             0.19 * (1 - s) +
             0.29 * onda)
     }
-    const blink = (t + i * 0.48) % 2.72 > 2.61 && a.queda < -0.52
+    const blink =
+      (a.batida >= 0 && a.batida < 0.107) ||
+      ((t + i * 0.48) % 2.72 > 2.61 && a.queda < -0.52)
     const sorrir = a.vitoria && Math.sin(t * 6) > -0.22
     const id = [a.medo, blink, sorrir].join()
     if (id !== anterior) {

@@ -2,7 +2,7 @@ import { premio } from './coroa.js'
 import { impacto } from './impacto.js'
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
-import { elenco, trans, prova } from './corrida.js'
+import { elenco, trans, prova, eventos } from './corrida.js'
 import { mesh, gel } from './gel.js'
 
 import { piscina, cristal, palacio } from './cristal.js'
@@ -238,7 +238,30 @@ export function arena(cena, p = prova) {
   const festa = Array.from({ length: 110 }, (_, k) =>
     mesh(cena, confete, cores[k % 6]),
   )
+  const faiscas = Array.from({ length: 10 }, (_, k) =>
+    mesh(
+      cena,
+      new T.OctahedronGeometry(1),
+      new T.MeshBasicMaterial({ color: k % 2 ? 0xffef79 : 0xffffff }),
+    ),
+  )
   return (t, estados) => {
+    const ev = eventos(p).find((e) => t >= e.t && t < e.t + 0.34)
+    faiscas.forEach((m, k) => {
+      m.visible = !!ev
+      if (!ev) return
+      const [a, b] = ev.ids.map((i) => estados[i])
+      const u = (t - ev.t) / 0.34
+      const ang = ((k % 5) - 2) * 0.43 + (k >= 5 ? Math.PI : 0)
+      const r = 0.17 + 1.25 * (1 - (1 - u) ** 2)
+      m.position.set(
+        (a.lane + b.lane) / 2 + Math.sin(ang) * r,
+        1.16 + r * Math.cos(ang),
+        (a.z + b.z) / 2 + 0.54,
+      )
+      m.rotation.z = -ang
+      m.scale.set(0.044, 0.215, 0.038).multiplyScalar((1 - u) ** 1.5)
+    })
     tempo.value = t
     coroar(t, estados)
     raias.forEach((fn, i) => fn(t, estados[i]))

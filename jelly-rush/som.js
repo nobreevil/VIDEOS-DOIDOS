@@ -1,3 +1,4 @@
+import { eventos } from './corrida.js'
 import { mergulho } from './fisica.js'
 // Efeitos curtos de contato, largada e água sintetizados no tempo do vídeo.
 export const taxa = 48000
@@ -27,6 +28,11 @@ export function efeitos(p) {
   for (let t = p.inicio; t < p.chegada; t += 0.5) {
     fx(t, 0.15, 180, 50, 0.16, 0.28)
     fx(t + 0.03, 0.12, 320, 580, 0.063)
+  }
+  for (const { t, j } of eventos(p)) {
+    fx(t, 0.21, 610, 83, 0.38, 0.16)
+    fx(t + 0.046, 0.28, 115, 315 + j * 47, 0.22)
+    fx(t + 0.115, 0.155, 1200, 750, 0.064)
   }
   for (const t of p.queda.filter(Number.isFinite)) {
     fx(t - 0.08, 0.38, 130, 28, 0.5, 0.45)

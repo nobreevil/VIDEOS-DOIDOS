@@ -1,4 +1,4 @@
-import { mix, trans } from './corrida.js'
+import { mix, trans, eventos } from './corrida.js'
 
 // Planos gerais para orientar a torcida e travellings junto às eliminações.
 export function cameraPontes(t, estados, p) {
@@ -24,6 +24,29 @@ export function cameraPontes(t, estados, p) {
     }
   }
   if (t < 3.52) return geral()
+  const ev = eventos(p).find(
+    (e) =>
+      t >= e.alvo - 0.76 &&
+      t < e.alvo + 0.61 &&
+      e.ids.every((i) => estados[i].queda < -0.47),
+  )
+  if (ev) {
+    const [a, b] = ev.ids.map((i) => estados[i])
+    const u = t - ev.t
+    const pulso =
+      Math.max(0, Math.sin(32 * u)) *
+      Math.exp(-12 * Math.max(0, u)) *
+      (u > 0 ? 1 : 0)
+    return {
+      x: (a.x + b.x) / 2,
+      z: (a.z + b.z) / 2,
+      y: 1.05 + 0.065 * pulso,
+      largura: 4.25 - 0.94 * Math.exp(-u * u * 12) + 0.22 * pulso,
+      giro: 0.17 * Math.sin(3 * u),
+      elevacao: 0.19 + 0.12 * Math.sin(u * 3 + ev.ids[0]),
+      campo: 1.12,
+    }
+  }
   const fim = t - p.chegada
   if (fim >= -1.11) {
     const f = trans(-1.08, 0.53, fim)

@@ -58,3 +58,9 @@ Com FFmpeg e ffprobe instalados, execute `node validar-video.js out/hd.mp4` apó
 Em fisica.js cada perfil segue a ordem do elenco e define massa relativa, frequência angular e amortecimento. A corrida combina arcos balísticos e respostas de mola ao pouso e à impulsão. O motor recalcula cada malha a partir da forma de repouso e aplica uma onda com atraso entre base e topo. As placas cedem no contato e as sombras acompanham o deslocamento.
 
 No mergulho, a rotação inclui o corpo e os pés. A velocidade horizontal vem do instante em que o corredor perde o apoio. A interseção da trajetória de referência com a superfície determina o início das ondas e do efeito sonoro. O modelo é estilizado e mantém a ordem de eliminação roteirizada.
+
+## Contatos da V5
+
+Em corrida.js, prova.encontros define aproximações entre duplas. Cada linha contém o segundo de referência, índice da raia esquerda, índice da direita, velocidades laterais de aproximação e coeficiente de restituição. Os índices começam em zero. Reserve intervalos distintos para os encontros e crie um novo objeto de prova ao editar a configuração, pois o motor guarda as amostras por projeto. Para desligar os contatos, use uma lista vazia.
+
+O motor aproxima os corredores na direção da pista e testa a distância entre os volumes dos corpos a 240 passos por segundo. A troca de impulso atua no eixo lateral. O recuo usa uma mola amortecida. O estreitamento dos corpos, a pausa curta no impacto, o susto e a recuperação são estilizados. Os contatos acionam a câmera, os brilhos e o som sem alterar o roteiro de eliminações.

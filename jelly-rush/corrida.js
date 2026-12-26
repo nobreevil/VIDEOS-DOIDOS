@@ -1,3 +1,4 @@
+import { simular, reagir } from './colisao.js'
 import { contato, mergulho } from './fisica.js'
 // Tempo absoluto em segundos. Origem na largada, gravidade em unidades de cena/s².
 export const elenco = [
@@ -10,6 +11,12 @@ export const elenco = [
 ]
 export const prova = {
   inicio: 3,
+  encontros: [
+    [4.3, 0, 1, 2.6, 1.95, 0.84],
+    [7.8, 2, 3, 1.7, 2.48, 0.78],
+    [10.3, 4, 5, 2.13, 2.56, 0.88],
+    [14.8, 3, 4, 2.58, 1.55, 0.94],
+  ],
   chegada: 18,
   duracao: 21,
   velocidade: 3,
@@ -24,7 +31,7 @@ export function salto(t, periodo, altura) {
   const { y, escala } = contato(0, t, periodo, altura)
   return { y, escala }
 }
-export function estado(i, t, p = prova) {
+function base(i, t, p) {
   const lane = (i - 2.5) * 1.68
   const x = mix(((i % 3) - 1) * 1.69, lane, trans(1.5, p.inicio - 0.48, t))
   const queda = t - p.queda[i]
@@ -109,4 +116,25 @@ export function estado(i, t, p = prova) {
     visivel: impacto < 0.24,
     lane,
   }
+}
+
+const cache = new WeakMap()
+export function eventos(p = prova) {
+  if (!cache.has(p))
+    cache.set(
+      p,
+      (p.encontros || [])
+        .map((d) => simular(d, (i, t) => base(i, t, p), elenco))
+        .filter(Boolean),
+    )
+  return cache.get(p)
+}
+export function estado(i, t, p = prova) {
+  const a = base(i, t, p)
+  const ev = eventos(p).find(
+    (e) => t >= e.alvo - 0.54 && t <= e.alvo + 0.65 && e.ids.includes(i),
+  )
+  if (!ev) return a
+  const outro = ev.ids.find((k) => k !== i)
+  return reagir(a, i, t, ev, base(outro, t, p))
 }
