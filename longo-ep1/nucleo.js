@@ -1,5 +1,5 @@
 // Base do episodio: relogios, poses, luzes prontas, camera, legenda. As cenas ficam em c01.js a c10.js
-import { numera, cam as CAM, T, V, M, W, H, U, luz, olhar, cfg, movel, sombraFixa, K, mix, cl, sv, rnd } from './motor.js'; import * as P from './corpo.js'; import * as EL from './elenco.js'; import tempo from './tempo.js'; import { cx, es, inst } from './pecas.js';
+import { numera, cam as CAM, T, V, M, W, H, U, luz, olhar, cfg, movel, sombraFixa, K, mix, cl, sv, rnd } from './motor.js'; import * as P from './corpo.js'; import * as EL from './elenco.js'; import tempo from './tempo.js'; import { atua } from './atua.js'; import { cx, es, inst } from './pecas.js';
 export { CAM, T, V, M, W, H, U, luz, olhar, cfg, movel, sombraFixa, K, mix, cl, sv, rnd, P, tempo, cx, es, inst };
 export const { sin, cos, PI, max, min, abs, floor, exp, sqrt, hypot, pow } = Math, FPS = 60, pal = P.pal, Yv = V(0,1,0), fr = x => x-floor(x);
 export const X = {}, S = {}, E = { sc: null, NEV: [], semS: [], pinta: [], fixo: '', f: 0, t: 0 }; const O3 = new T.Object3D(), pv = V();
@@ -13,7 +13,9 @@ export const fechaSombra = () => { if (E.pedeSombra && E.fixo !== E.pedeSombra[0
 // ---- contas
 export const mist = (a,b,u) => a.map((x,i) => mix(x,b[i],u)), soma = (a,b) => a.map((x,i) => x+b[i]), boing = (u,f = 8,a = 5) => u <= 0 ? 0 : 1-exp(-a*u)*cos(f*u), treme = (s,a,k = 4) => s > 0 ? a*exp(-s*k) : 0;
 export const passo01 = (s,a,b) => sv(cl((s-a)/(b-a))), pisca = (s,a,d = .24) => s > a && s < a+d ? sin((s-a)/d*PI) : 0, pis = (t,a = 3.7,f = 0) => pisca((t+f)%a,.4,.18);
-export const env = (q,t) => { const e = tempo.env[q]; if (!e) return 0; const x = max(0,t*60), i = floor(x); return .25*(e[i-1]||0)+.5*(e[i]||0)+.25*(e[i+1]||0); };
+// t das cenas corre mais rapido que o video (velocidade de cada plano em planos.py); real(t) devolve o tempo do video
+let uSC = 0; export const real = t => { const L = tempo.sc; if (!(t >= L[uSC][1] && t < L[uSC][2])) { uSC = L.findIndex(c => t < c[2]); if (uSC < 0) uSC = L.length-1; } const c = L[uSC]; return c[6]+max(0,t-c[1]-c[5])/c[4]; };
+export const env = (q,t) => { const e = tempo.env[q]; if (!e) return 0; const x = max(0,real(t)*60), i = floor(x); return .25*(e[i-1]||0)+.5*(e[i]||0)+.25*(e[i+1]||0); };
 export const fala = (q,t,sor = .5,k = 1) => { const a = env(q,t); return q === 'k' ? [.44*a*k,-.10,.30+.24*a*k,0] : [.05+.46*a*k,sor*(1-.35*a),.42+.16*a*k,0]; };
 export const nuvem = (p,s,a = .3,cor = '255,246,232') => { if (s > .01 && a > .01) E.NEV.push([V(...p),s,a,cor]); };
 export function pintaNev(g) { for (const [p,s,a,c] of E.NEV) { pv.copy(p).project(CAM); if (pv.z > 1) continue; const x = (pv.x*.5+.5)*W, y = (.5-pv.y*.5)*H, R = s*H/(2*Math.tan(CAM.fov*PI/360)*CAM.position.distanceTo(p)); const q = g.createRadialGradient(x,y,0,x,y,R); q.addColorStop(0,`rgba(${c},${a})`); q.addColorStop(.45,`rgba(${c},${a*.55})`); q.addColorStop(1,`rgba(${c},0)`); g.fillStyle = q; g.beginPath(); g.arc(x,y,R,0,7); g.fill(); } }
@@ -22,7 +24,11 @@ export const tela2 = p => { pv.set(...p).project(CAM); return [(pv.x*.5+.5)*W,(.
 const CUR = n => X[n].k.cur, FAS = {}, fase = n => FAS[n] ??= [...n].reduce((a,c) => a*31+c.charCodeAt(0),7)%17*.7;
 export function pz(n, t, L = {}, p = {}, v = 1) { const g = quem(n), f = n === 'k' ? 0 : fase(n), a = sin(t*1.25+f), b = sin(t*1.25+f-.55), r = sin(t*2.0+f), h = (q,k) => q && soma(q,[.018*sin(t*1.9+f+k)*v,(.014*sin(t*2.3+f*2+k)+.010*r)*v,.016*sin(t*1.6+k)*v]), cab = p.cab||[0,0,0]; g.visible = true;
   const D = { ...CARA, hip: [.045*a*v,1.70-.012*abs(a),0], peito: [.02*b*v,2.68+.012*r,.02], incl: .10*a*v, omb: -.05*b*v, giro: .05*sin(t*.8+f)*v, quad: .03*a*v, sobe: [.15*r,.15*r], cw: (.28*sin(t*3.1+f)+.12*sin(t*5.7))*v, ch: .06*sin(t*4.3)*v, ...(g.jeito||{}) }, P1 = { ...L, ...p }, R = {}; for (const n of [...LISTA,...NUM]) R[n] = resolve(P1[n],D[n]);
-  g.pose(g.ult = { ...D, ...P1, ...R, me: h(p.me||[-.55,1.62,.16],1), md: h(p.md||[.55,1.62,.16],2.4), cab: [cab[0]+.022*r*v,cab[1]+.045*sin(t*.9+f)*v,cab[2]+.028*b*v] }); g.updateMatrixWorld(true); return g; }
+  const u = { ...D, ...P1, ...R, me: h(p.me||[-.55,1.62,.16],1), md: h(p.md||[.55,1.62,.16],2.4), cab: [cab[0]+.022*r*v,cab[1]+.045*sin(t*.9+f)*v,cab[2]+.028*b*v] }, so = +(p.solto||0), an = +(p.anda||0);
+  // a boca acompanha a voz mesmo quando a cena nao pediu; o resto da atuacao esta em atua.js
+  if (v > 0) { const a = max(env(n,t),n === 'l' ? env('v',t) : 0); if (a > .02) { const m = fala(n === 'l' && env('v',t) > env('l',t) ? 'v' : n,t,u.boca[1]); u.boca = [max(u.boca[0],m[0]),u.boca[1],max(u.boca[2],min(m[2],.56)),u.boca[3]||0]; } }
+  const perto = (q,l) => q ? 1-sv((hypot(q[0]-l*.55,q[1]-1.62,q[2]-.16)-.10)/.22) : 1, w = atua(n,real(t),u,so,so > 0 ? [1,1] : [perto(p.me,-1)*(1-an),perto(p.md,1)*(1-an)],v*(p.calmo ?? 1)*mix(1,.3,sv((max(p.me?.[1]||0,p.md?.[1]||0)-3.0)/.4))); if (p.hip) w.hip = u.hip;
+  g.pose(g.ult = w); g.updateMatrixWorld(true); return g; }
 export const mw = (n,l,d = [0,0,0]) => { const g = X[n], m = l > 0 ? g.md : g.me; return g.localToWorld(V(m[0]+d[0],m[1]+d[1],m[2]+d[2])).toArray(); };
 export const loc = (n,L,w) => { const g = quem(n); g.position.set(L.x||0,L.y||0,L.z||0); g.rotation.set(L.rx||0,L.yaw||0,L.rola||0,'YXZ'); g.updateMatrixWorld(true); const v = g.worldToLocal(V(...w)); return [v.x,v.y+CUR(n),v.z]; };
 export const cabW = (n,p) => X[n].o.cab.localToWorld(V(...p)).toArray();
@@ -80,8 +86,8 @@ const qs = new T.Quaternion(), qe = new T.Euler();
 export const segura = (o,n,lado,off = [0,0,0],rot = [0,0,0]) => { const g = X[n], h = g.o.maos[lado]; o.position.copy(g.localToWorld(g.worldToLocal(h.localToWorld(V(0,-.02,.12))).add(V(...off)))); o.quaternion.copy(g.getWorldQuaternion(qs)).multiply(new T.Quaternion().setFromEuler(qe.set(...rot))); return o; };
 // passo de quem anda de verdade: x/z andam v por segundo e a perna acompanha
 // corrida com passada menor: com perna curta, a perna de apoio alcanca o chao o passo todo
-export const correndo = (d,L) => { const p = P.corrida(d,L); for (const n of ['pe','pd']) { p[n][1] *= .9; p[n][2] *= .6; } return p; };
-export const andando = (d,k = 1,L = 1.9) => { const p = P.passo(d,L,k); p.me[0] -= .10; p.md[0] += .10; p.me[2] += .05; p.md[2] += .05; return p; };
+export const correndo = (d,L) => { const p = P.corrida(d,L); for (const n of ['pe','pd']) { p[n][1] *= .9; p[n][2] *= .6; } p.anda = 1; return p; };
+export const andando = (d,k = 1,L = 1.9) => { const p = P.passo(d,L,k); p.me[0] -= .10; p.md[0] += .10; p.me[2] += .05; p.md[2] += .05; p.anda = 1; return p; };
 export const PALMA = P.pal;
 // fotos: textura que vai da foto inteira (k = 0) ate o buraco (k = 1)
 const IMG = {}, TX = {}; export const FOTOS = ['p1','p2','p3','p4','p5','p6','p7','p8','pm','pi','pt','pc'];

@@ -8,7 +8,7 @@ def rui(d,a,b):
     n=int(d*SR); X=np.fft.rfft(rg.normal(size=n)); f=np.fft.rfftfreq(n,1/SR); X*=np.exp(-(np.log((f+1)/np.sqrt(a*b))/np.log(b/a)*1.8)**2); x=np.fft.irfft(X,n); return x/np.abs(x).max()
 fq=lambda f: np.sin(2*np.pi*np.cumsum(f)/SR)
 def le(f): return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f'audio/{f}.mp3','-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout,'f4').astype(float)
-I={n:a for n,a,b,q in D['SC']}; J={n:b for n,a,b,q in D['SC']}; S=lambda n,o=0: I[n]+o
+I={x[0]:x[1] for x in D['SC']}; J={x[0]:x[2] for x in D['SC']}; VC={x[0]:x[4:6] for x in D['SC']}; S=lambda n,o=0: I[n]+max(0,o-VC[n][1])/VC[n][0]  # o = tempo da cena, igual ao dos c01.js a c10.js
 # tempo parado: (comeca, volta)
 GEL=[(S('a3',1.6),S('a9',1.0)),(S('d4',1.15),S('d8',1.7)),(S('h3',1.7),S('i1',.8)),(S('j5',2.55),S('j13',4.35))]
 # ---- vozes
@@ -21,14 +21,17 @@ for i,a,b,q in D['F']:
     f,x0,x1=C[i]; y=A[f][int(x0*SR):int(x1*SR)].copy(); y/=max(.05,np.percentile(np.abs(y),99.5))/.60; k=min(len(y)//2,480); y[:k]*=np.linspace(0,1,k); y[-k:]*=np.linspace(1,0,k); at=int(a*SR); VO[at:at+len(y)]+=np.abs(y)
     if q=='v': y=np.tanh(filtra(y,420,3600)*2.2)*.5
     elif q!='kp':
-        c=next(c for n,s,e,c in D['SC'] if s<=a<e); g=AMB.get(c)
+        c=next(c for n,s,e,c,*_ in D['SC'] if s<=a<e); g=AMB.get(c)
         if g: y=sala(y,*g)
     add(y,a,.95)
-VZ=L.copy(); c_=np.concatenate([np.zeros(7200),VO,np.zeros(7201)]).cumsum(); du=(c_[14400:]-c_[:-14400])[:len(L)]/14400; du=1-.64*np.minimum(1,du*7)
+VZ=L.copy(); c_=np.concatenate([np.zeros(7200),VO,np.zeros(7201)]).cumsum(); du=(c_[14400:]-c_[:-14400])[:len(L)]/14400; du=1-.73*np.minimum(1,du*7)
 M={n:le(n) for n in ('misterio','escola','casa','torre')}
 for n in M: M[n]/=np.percentile(np.abs(M[n]),99.5)/.62
+def nivel(x):  # trecho fraco da musica sobe e trecho forte desce, para nunca parecer que o som sumiu
+    h=SR//4; k=len(x)//h+1; e=np.array([np.sqrt((x[max(0,(j-3)*h):(j+4)*h]**2).mean()+1e-9) for j in range(k)]); g=np.clip(.20/e,.75,2.6); g=np.convolve(np.pad(g,2,'edge'),np.ones(5)/5,'valid'); x*=np.interp(np.arange(len(x)),np.arange(k)*h+h/2,g)
 def mus(m,de,at,ate,v,ent,sai):
-    n=int((ate-at)*SR); x=M[m][int(de*SR):int(de*SR)+n].copy(); n=len(x); a,b=int(ent*SR),int(sai*SR); x[:a]*=np.linspace(0,1,a)**.7; x[-b:]*=np.linspace(1,0,b); i=int(at*SR); add(x*du[i:i+n],at,v)
+    at=max(0,at-.4) if ent>=.3 else at; ate=min(DUR,ate+.35) if sai>=.5 else ate  # uma musica entra por cima da outra
+    n=int((ate-at)*SR); x=M[m][int(de*SR):int(de*SR)+n].copy(); n=len(x); a,b=int(ent*SR),int(sai*SR); x[:a]*=np.linspace(0,1,a)**.7; x[-b:]*=np.linspace(1,0,b); i=int(at*SR); nivel(x); add(x*du[i:i+n],at,v)
 # ---- efeitos
 grave=lambda s,v=.8: (add(fq(38+70*np.exp(-t(1.3)*14))*np.exp(-t(1.3)*3.2),s,v),add(rui(.5,80,900)*np.exp(-t(.5)*11),s,v*.35))
 def cora(s,v=.4):
@@ -97,7 +100,7 @@ def tique(a,b,v=.05):  # relogio dentro do tempo parado
     while a+k*.5<b-.05: s=a+k*.5; f=2100 if k%2 else 2600; q=t(.05); add(np.sin(2*np.pi*f*q)*np.exp(-q*130),s,v); add(rui(.03,1200,6000)*np.exp(-t(.03)*160),s,v*.8); k+=1
 def botao(s,v=.22): tac(s,v); q=t(.4); add(np.sin(2*np.pi*1568*q)*np.exp(-q*13),s,v*.35)
 def anda(n,a,b,v=.12,ritmo=.40,p=0,chao=(90,700)):
-    s=S(n,a)
+    s=S(n,a); ritmo/=VC[n][0]
     while s<S(n,b)-.05: add(rui(.09,*chao)*np.exp(-t(.09)*50),s,v*rg.uniform(.8,1.1),p); s+=ritmo
 def obtur(s,v=.3): tac(s,v); add(rui(.05,1500,8000)*np.exp(-t(.05)*60),s+.06,v*.8)   # camera
 def some(s,v=.10): q=t(.5); add(fq(1400*np.exp(-q*3)+200)*np.exp(-q*5)*.5,s,v); add(rui(.5,800,6000)*np.sin(np.pi*q/.5)**2,s,v*.5)   # alguem some da foto
@@ -132,15 +135,15 @@ def quica(s,n=4,v=.3,d0=.55):
 mus('misterio',0,0,S('a16',5.0),.34,.6,1.2)
 mus('escola',0,S('b1'),J['b12'],.36,.3,.9); 
 mus('escola',50,S('c1'),S('c6',.3),.34,.3,.7); mus('misterio',20,S('c6',.3),J['c16'],.30,1.2,1.0)
-mus('escola',8,S('d1'),S('d4',1.15),.34,.2,.05); mus('misterio',56,S('d4',1.3),S('d8',1.65),.30,.8,.2); mus('escola',55,S('d9'),J['d14'],.28,.4,.9)
-mus('escola',20,S('e1'),S('e7',.1),.32,.5,.6); mus('casa',2,S('e9',.2),J['e18'],.23,1.5,1.2)
+mus('escola',8,S('d1'),S('d4',1.15),.34,.2,.05); mus('misterio',56,S('d4',1.3),S('d8',1.65),.30,.8,.2); mus('escola',55,S('d8',3.0),J['d14'],.28,.4,.9)
+mus('escola',20,S('e1'),S('e7',.1),.32,.5,.6); mus('casa',2,S('e8',1.9),J['e18'],.23,.5,.8)
 mus('casa',38,S('f1'),J['f15'],.21,1.0,1.2)
 mus('casa',0,S('g1'),S('g14',.3),.24,1.0,.5); mus('misterio',62,S('g14',.2),J['g15'],.34,.3,.5)
-mus('escola',26,S('h1'),S('h2',.8),.34,.2,.15); mus('torre',0,S('h17')-45,S('i1',.75),.36,1.5,.5)
+mus('escola',26,S('h1'),S('h2',.8),.34,.2,.15); mus('torre',0,S('h17')-45,S('i1',.75),.36,1.5,.5); mus('escola',26,S('i2',.45),S('i3',1.9),.32,.1,1.2)
 mus('casa',66,S('i3',.6),J['i12'],.26,1.8,1.6)
-mus('casa',8,S('j1'),S('j4',.1),.22,.8,.5); mus('misterio',4,S('j4',.1),S('j13',4.4),.40,.4,.05)
+mus('casa',8,S('j1'),S('j4',.1),.22,.8,.5); mus('misterio',4,S('j4',.1),S('j13',4.4),.40,.4,.05); mus('misterio',40,S('j13',4.45),DUR,.34,.3,1.2)
 # ---- 1: a rua na chuva
-chuva(0,S('a3',1.6),.42,.3,.03); chuva(S('a9',1.0),J['a16'],.36,.05,1.2)
+chuva(0,S('a3',1.6),.34,.3,.03); chuva(S('a9',1.0),J['a16'],.36,.05,1.2)
 for x in (2.2,2.75): passo(x-1.8,.10)
 anda('a1',.2,2.6,.07,.62,0,(300,2500)); motor(S('a1',1.6),S('a3',1.6),.30,.02,1.4); liso(S('a2',.1),S('a3',1.6),700,3800,.10,.02,.3); q=t(1.15); add(fq(880+60*np.sin(q*50))*np.minimum(1,q/.1),S('a2',.25),.07); add(fq(1130+50*np.sin(q*43))*np.minimum(1,q/.1),S('a2',.25),.05)
 q=t(1.1); add((np.sin(2*np.pi*311*q)+np.sin(2*np.pi*392*q))*np.minimum(1,q*60)*np.minimum(1,(1.1-q)*20),S('a3',.35),.10)   # buzina
@@ -165,7 +168,7 @@ for k in range(8): obtur(S('c6',.35+k*.42),.16); some(S('c6',.42+k*.42),.05)
 for k in range(8): some(S('c15',2.2+k*.42),.06); tac(S('c15',2.2+k*.42),.05)
 anda('c16',0,4.0); ave(S('c16'),J['c16'],.02)
 # ---- 4: a quadra
-[quica(S('d1',.21+k*.419),1,.32) for k in range(8)]; [passo(S('d1',k*.24),.10) for k in range(13)]; [add(fq(1700+300*np.sin(t(.09)*60))*np.sin(np.pi*t(.09)/.09),S('d1',o),.03) for o in (.7,1.9,2.6)]
+[quica(S('d1',.21+k*.419),1,.20) for k in range(8)]; [passo(S('d1',k*.24),.10) for k in range(13)]; [add(fq(1700+300*np.sin(t(.09)*60))*np.sin(np.pi*t(.09)/.09),S('d1',o),.03) for o in (.7,1.9,2.6)]
 pano(S('d2',.15),.10,.7); grave(S('d2',1.05),.5); lata(S('d2',1.05),.45); range_(S('d2',1.1),S('d2',2.3),.05,170); quica(S('d2',1.95),4,.26,.5); grito(S('d2',1.0),S('d2',2.2),.03)
 range_(S('d3',.2),S('d3',3.2),.018,165); lata(S('d3',2.85),.35); range_(S('d4'),S('d4',1.15),.16,120); grave(S('d4',.05),.35); lata(S('d4',.3),.3)
 anda('d5',2.4,4.9); pano(S('d7',.0),.05,.5); anda('d7',0,3.9,.15,.46); botao(S('d8',1.6)); toc(S('d8',.05),.18)
@@ -187,17 +190,17 @@ grave(S('g14',.1),.6); faisca(S('g15',.45),.07); tac(S('g15',.55),.2); desliga(S
 # ---- 8: a torre
 gente(S('h1'),S('h3',.6),.07); palmas(S('h1'),S('h2'),.05); morde(S('h1',2.8)); ave(S('h1'),S('h2'),.02)
 range_(S('h2',.6),S('h3',1.7),.17,85); grave(S('h2',.75),.6); toc(S('h2',.75),.5); lata(S('h2',1.3),.3); grito(S('h3',.4),S('h3',1.7),.09); lata(S('h3',.9),.35); motor(S('h3',.2),S('h3',1.7),.28,.03,.8)
-anda('h4',0,4.2,.16,.42); anda('h6',0,3.2,.14,.42,.25); [caixa(S('h6',.15+k*1.208),.35) for k in range(3)]; [caixa(S('h5',2.0+k*1.2),.14) for k in range(1)]
+anda('h4',0,4.2,.16,.42); anda('h6',0,3.2,.14,.42,.25); [caixa(S('h6',.15+k*1.208),.35) for k in range(3)]; [caixa(S('h5',o),.16) for o in (.12,2.0)]
 grave(S('h7',.1),.35); pano(S('h13',.7),.06); pano(S('h13',2.9),.06); pano(S('h13',5.1),.06); grave(S('h14',.05),.35); grave(S('h15',.05),.35); crec(S('h17',2.0),.05); anda('h18',0,2.8,.12,.42,.4)
 for n in ('h19','h20','h21'): liso(S(n),J[n],60,420,.12,.1,.1); anda(n,0,2.8,.14,.26); [borracha(S(n,.3+k*.7),.05) for k in range(4)]; [lata(S(n,.2+k*.9),.05) for k in range(3)]
 crec(S('h22',.4),.10); pano(S('h22',.7),.04); anda('h23',0,4.4,.14,.46); toc(S('h24',.85),.12); botao(S('h25',2.4),.26)
 # ---- 9: a queda
-motor(S('i1',.8),S('i1',1.4),.4,.02,.02); grito(S('i1',.8),S('i1',2.4),.05); grave(S('i1',1.35),1.2); trovao(S('i1',1.35),1.0,3.0); splash(S('i1',1.42),1.0); lata(S('i1',1.37),.9); lata(S('i1',1.5),.6); estouro(S('i1',1.36),.6); chuva(S('i1',1.5),J['i1'],.35,.3,1.4); [prato2(S('i1',1.6+rg.uniform(0,1.6)),.08,k,rg.uniform(-.6,.6)) for k in range(12)]
+motor(S('i1',.8),S('i1',1.4),.4,.02,.02); grito(S('i1',.8),S('i1',2.4),.05); grave(S('i1',1.35),1.2); trovao(S('i1',1.35),1.0,3.0); splash(S('i1',1.42),1.0); lata(S('i1',1.37),.9); lata(S('i1',1.5),.6); estouro(S('i1',1.36),.6); chuva(S('i1',1.5),J['i1']+.5,.75,.1,.6); [prato2(S('i1',1.6+rg.uniform(0,1.6)),.08,k,rg.uniform(-.6,.6)) for k in range(12)]
 grito(S('i2',.55),J['i2'],.20); palmas(S('i2',.6),S('i3',.5),.32); gente(S('i2',.6),S('i8'),.04); some(S('i3',2.0),.20); anda('i4',0,4.5,.10,.42); caixa(S('i6',1.6),.25); toc(S('i6',.8),.2); anda('i9',0,3.6,.07,.44,-.4); ave(S('i8'),J['i12'],.012); vento(S('i8'),J['i12'],.02,400); plim(S('i11',1.0),1568,.05,1.0); pingo(S('i11',3.4),.10); anda('i12',0,4.0,.06,.44,.1)
 # ---- 10: a visita
 grilo(S('j1'),S('j4'),.014); vento(S('j1'),S('j4'),.018,400); pano(S('j1',.3),.05,.9); campainha(S('j1',2.7)); porta(S('j2',.2),.3); range_(S('j2',.2),S('j2',.7),.03,210); grave(S('j4',.05),.7)
 for o in (.95,2.55): q=t(.25); add(np.sin(2*np.pi*3100*q)*np.exp(-q*22),S('j4',o),.04)
-anda('j4',0,2.2,.12,.42,.3); anda('j5',.1,2.1,.07,.42,.2); botao(S('j5',2.45),.2); pano(S('j7',.3),.09,.7); grave(S('j7',1.0),.6); grave(S('j9',.25),.45); pano(S('j12',.05),.08,.45); toc(S('j12',.48),.14); pano(S('j12',.6),.08,.45); toc(S('j12',1.03),.14); liso(S('j12',1.9),S('j12',2.8),300,1500,.04,.1,.3); plim(S('j12',2.85),1047,.10,2.0); plim(S('j12',2.92),1568,.08,2.2); grave(S('j12',2.85),.5); grave(S('j13',.8),.6)
+anda('j4',0,2.2,.12,.42,.3); anda('j5',.1,2.1,.07,.42,.2); botao(S('j5',2.45),.2); pano(S('j7',.3),.09,.7); grave(S('j7',1.0),.3); grave(S('j9',.25),.45); pano(S('j12',.05),.08,.45); toc(S('j12',.48),.14); pano(S('j12',.6),.08,.45); toc(S('j12',1.03),.14); liso(S('j12',1.9),S('j12',2.8),300,1500,.04,.1,.3); plim(S('j12',2.85),1047,.10,2.0); plim(S('j12',2.92),1568,.08,2.2); grave(S('j12',2.85),.5); grave(S('j13',.8),.6)
 for a,b in GEL: para(a); (volta(b) if b<S('j13') else None); tique(a+.6,b-.1,.050); liso(a,b,45,150,.05,.1,.5)
 grave(S('j13',4.36),.5)
 # ---- saida

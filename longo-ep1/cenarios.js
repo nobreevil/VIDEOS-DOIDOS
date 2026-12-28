@@ -1,5 +1,5 @@
 // Cenarios do episodio 1. Chao em y = 0; gente mede 4,4
-import { T, V, M, mix, cl, sv, rnd, tuboM, tubo, movel } from './motor.js'; import * as P from './corpo.js'; import { cx, es, inst, copa, arvore, vizinha } from './pecas.js'; import * as Q from './telas.js'; import { cil, mad } from './casa.js'; import { texto } from './sala.js'; import { rua, posteDeLuz, bandeiras, alto, PAL } from './cidade.js';
+import { T, V, M, mix, cl, sv, rnd, tuboM, tubo, movel } from './motor.js'; import * as P from './corpo.js'; import { cx, es, inst, copa, arvore, vizinha } from './pecas.js'; import * as Q from './telas.js'; import { cil, mad } from './casa.js'; import { texto } from './sala.js'; import { rua, quarteirao, posteDeLuz, bandeiras, alto, PAL } from './cidade.js';
 const { sin, cos, PI, max, min, abs, floor } = Math, met = (c = '#dfe6f0') => M(c,{ m: [.16,1.6,0,0] }), B = P.B;
 const novo = (sc,mv) => { const g = new T.Group(); sc.add(g); if (mv) movel(g); return g; };
 const placa = (g,w,h,p,r,faz,o = {}) => { const t = Q.tela(o.px||1024,Math.round((o.px||1024)*h/w)); faz(t,t.g,t.w,t.h); t.t.needsUpdate = true; const m = new T.Mesh(new T.PlaneGeometry(w,h),M('#fff',{ t: 30, tex: t.t, m: o.m||[.5,.5,0,0], emi: o.emi||0 })); m.position.set(...p); m.rotation.set(...r); g.add(m); m.tela = t; return m; };
@@ -8,13 +8,36 @@ const banco = (g,x,z,ry = 0) => { const q = new T.Group(); q.position.set(x,0,z)
 
 // ---- rua da chuva + faixa de pedestre
 export const ruaDia = sc => rua(sc);
-export const ruaChuva = sc => { const g = rua(sc,true), b = M('#d9dbe6',{ t: 2, c2: '#c2c4d2', p: [.95,.95,0,0], molhado: 1 }); for (let i = 0; i < 9; i++) cx(g,b,[0,.004,-4.2+i*1.25],[4.6,.012,.62],[0,0,0],.004); cx(g,M('#c9b7a6',{ t: 2, c2: '#b7a290', p: [.7,.7,0,0] }),[0,.02,11.2],[110,.3,3.4]); return g; };
-// onibus: frente para +x. g.rodas gira, g.farol acende
-export const onibus = sc => { const g = novo(sc,true), ve = B('#d8352f',{ m: [.18,1.4,0,.15] }), br = B('#f6efe2',{ m: [.2,1.2,0,.1] }), pr = B('#1b1a26'), vi = B('#30486e',{ m: [.05,2.0,0,0] }), cr = B('#e4e9f2',{ m: [.14,1.7,0,0] }), L = 12.5;
-  cx(g,ve,[-L/2,2.0,0],[L,2.5,4.3],[0,0,0],.34); cx(g,br,[-L/2,4.55,0],[L-.1,2.9,4.16],[0,0,0],.45); cx(g,ve,[-L/2,5.75,0],[L-.5,.5,3.9],[0,0,0],.22); cx(g,cr,[-L/2,3.20,0],[L+.04,.12,4.36],[0,0,0],.03); cx(g,pr,[-L/2,.72,0],[L-.3,.36,4.0],[0,0,0],.1);
-  cx(g,vi,[-.08,4.45,0],[.30,1.9,3.6],[0,0,-.03],.12); [-1,1].forEach(z => { for (let i = 0; i < 6; i++) cx(g,vi,[-1.45-i*1.85,4.45,z*2.07],[1.62,1.55,.10],[0,0,0],.08); cx(g,M('#fff3c8',{ emi: 3.4, id: 0 }),[.02,1.75,z*1.5],[.10,.46,.74],[0,0,0],.05); cx(g,cr,[.0,1.75,z*1.5],[.10,.62,.92],[0,0,0],.08); cx(g,pr,[.25,4.2,z*2.36],[.16,.86,.40],[0,0,0],.06); });
-  cx(g,cr,[.10,1.0,0],[.30,.42,4.3],[0,0,0],.10); placa(g,2.6,.62,[.085,5.72,0],[0,PI/2,0],(t,c,w,h) => { c.fillStyle = '#17131f'; c.fillRect(0,0,w,h); texto(t,'ESCOLA',w/2,h*.55,h*.78,'#ffb52e'); },{ emi: 1.2 }); cx(g,pr,[-.02,5.72,0],[.16,.78,2.8],[0,0,0],.06); [-.75,.75].forEach(k => { const t = tuboM(pr,() => .035); tubo(t,[.14,3.55,k-.35],[.16,3.9,k+.1],[.13,4.6,k+.55]); g.add(t); });
-  g.rodas = []; [-2.2,-9.8].forEach(x => [-1,1].forEach(z => { const r = new T.Group(); r.position.set(x,.78,z*1.86); g.add(r); const p = new T.Mesh(new T.CylinderGeometry(.80,.80,.56,32),pr); p.rotation.x = PI/2; r.add(p); cil(r,cr,[0,0,z*.27],.40,.36,.10,20,[PI/2,0,0]); for (let i = 0; i < 5; i++) es(r,pr,[cos(i*1.257)*.24,sin(i*1.257)*.24,z*.33],.05); g.rodas.push(r); })); return g; };
+export const ruaChuva = sc => { const g = rua(sc,true), b = M('#d9dbe6',{ t: 2, c2: '#c2c4d2', p: [.95,.95,0,0], molhado: 1 }); for (let i = 0; i < 9; i++) cx(g,b,[0,.004,-4.2+i*1.25],[4.6,.012,.62],[0,0,0],.004); cx(g,M('#c9b7a6',{ t: 2, c2: '#b7a290', p: [.7,.7,0,0] }),[0,.02,11.2],[110,.3,3.4]); quarteirao(g); return g; };
+// onibus escolar de capo: frente em x = 0, anda para +x. g.rodas gira
+const perfil = (w,y0,y1,rt,rb) => { const s = new T.Shape(), a = w/2; s.moveTo(-a+rb,y0); s.lineTo(a-rb,y0); s.quadraticCurveTo(a,y0,a,y0+rb); s.lineTo(a,y1-rt); s.bezierCurveTo(a,y1-rt*.35,a-rt*.55,y1,a-rt*1.5,y1); s.lineTo(-a+rt*1.5,y1); s.bezierCurveTo(-a+rt*.55,y1,-a,y1-rt*.35,-a,y1-rt); s.lineTo(-a,y0+rb); s.quadraticCurveTo(-a,y0,-a+rb,y0); return s; };
+// casca: perfil (z,y) esticado de x0 a x1, com quina arredondada. muda(v) deforma cada ponto
+const casca = (g,m,p,x0,x1,q = .16,muda) => { const e = new T.ExtrudeGeometry(p,{ depth: x1-x0-2*q, bevelEnabled: true, bevelSize: q, bevelThickness: q, bevelOffset: -q, bevelSegments: 6, curveSegments: 14, steps: 10 }); e.rotateY(PI/2); e.translate(x0+q,0,0); if (muda) { const a = e.attributes.position, v = V(); for (let i = 0; i < a.count; i++) { v.fromBufferAttribute(a,i); muda(v); a.setXYZ(i,v.x,v.y,v.z); } e.computeVertexNormals(); } const o = new T.Mesh(e,m); g.add(o); return o; };
+export const onibus = sc => { const g = novo(sc,true), am = B('#ffb41c',{ m: [.16,1.5,0,.18] }), es2 = B('#f39a0c',{ m: [.2,1.3,0,.12] }), br = B('#fff4dc',{ m: [.2,1.2,0,.1] }), pr = B('#1d1c28',{ m: [.35,.9,0,0] }), vi = B('#34597f',{ m: [.04,2.3,0,0] }), cr = B('#e9eef6',{ m: [.12,1.9,0,0] }), la = M('#ff9a2a',{ emi: 1.5, id: 0 }), ve = M('#ff4436',{ emi: 1.3, id: 0 }), fa = M('#fff3c8',{ emi: 3.2, id: 0 }), L = 12.6, HX = 2.75, ZL = 2.16;
+  // corpo com teto curvo, capo que afina para a frente, saia preta
+  casca(g,am,perfil(4.3,1.02,6.1,.95,.12),-L,-HX,.20); casca(g,br,perfil(3.9,5.2,6.17,.80,.05),-L+.35,-HX-.35,.12);
+  casca(g,am,perfil(3.9,1.02,3.38,.62,.10),-HX-.25,-.10,.24,v => { const k = cl((v.x+HX)/HX); v.y -= .42*k*k*(v.y > 2 ? 1 : 0)*(v.y-1.02)/2.36; v.z *= 1-.14*k; });
+  cx(g,pr,[-L/2-.2,.98,0],[L-.7,.30,3.9],[0,0,0],.08); casca(g,es2,perfil(1.9,2.85,3.36,.22,.05),-HX,-.75,.10,v => { const k = cl((v.x+HX)/HX); v.y -= .37*k*k; });
+  // frente: grade, farois redondos, setas, para-choque
+  cx(g,cr,[-.07,2.02,0],[.16,1.24,2.02],[0,0,0],.08); cx(g,pr,[-.01,2.02,0],[.10,1.04,1.82],[0,0,0],.05); for (let i = 0; i < 6; i++) cx(g,cr,[.045,1.64+i*.152,0],[.05,.055,1.76],[0,0,0],.02);
+  [-1,1].forEach(z => { cil(g,cr,[-.05,2.12,z*1.34],.33,.30,.22,28,[0,0,PI/2]); cil(g,fa,[.045,2.12,z*1.34],.235,.235,.06,28,[0,0,PI/2]); cx(g,la,[-.03,1.60,z*1.34],[.12,.16,.42],[0,0,0],.05); });
+  cx(g,pr,[.10,1.05,0],[.34,.46,4.0],[0,0,0],.14); cx(g,cr,[.20,1.14,0],[.18,.10,3.7],[0,0,0],.04); placa(g,1.05,.32,[.285,1.02,0],[0,PI/2,0],(t,c,w,h) => { c.fillStyle = '#f4f1e8'; c.fillRect(0,0,w,h); c.fillStyle = '#3556b8'; c.fillRect(0,0,w,h*.2); texto(t,'KLB 1D23',w/2,h*.62,h*.62,'#1b1a26'); });
+  // para-brisa em duas partes, limpadores, letreiro e luzes do teto
+  cx(g,pr,[-HX+.03,4.32,0],[.16,1.72,3.78],[0,0,0],.12); [-1,1].forEach(z => { cx(g,vi,[-HX+.09,4.32,z*.92],[.12,1.50,1.70],[0,0,0],.10); const w = tuboM(pr,() => .032); tubo(w,[-HX+.18,3.55,z*.35],[-HX+.19,3.85,z*.60],[-HX+.18,4.45,z*1.10]); g.add(w); });
+  cx(g,pr,[-HX+.02,5.50,0],[.20,.56,2.7],[0,0,0],.08); placa(g,2.5,.46,[-HX+.127,5.50,0],[0,PI/2,0],(t,c,w,h) => { c.fillStyle = '#17131f'; c.fillRect(0,0,w,h); texto(t,'ESCOLAR',w/2,h*.55,h*.82,'#ffc33a'); },{ emi: 1.1 }); [-1.62,1.62].forEach((z,i) => { cx(g,pr,[-HX+.02,5.46,z],[.20,.40,.40],[0,0,0],.08); es(g,i ? la : ve,[-HX+.11,5.46,z],[.08,.14,.14]); });
+  // lados: faixas pretas, janelas com moldura, letreiro, porta dobravel do lado da calcada
+  [-1,1].forEach(z => { [3.30,2.62,1.62].forEach((y,i) => cx(g,pr,[-HX-(L-HX)/2,y,z*ZL],[L-HX-.3,i ? .10 : .16,.06],[0,0,0],.025)); const PO = z > 0;
+    for (let i = PO ? 1 : 0; i < 7; i++) { const X = -HX-.95-i*1.36; cx(g,pr,[X,4.28,z*ZL],[1.24,1.50,.07],[0,0,0],.12); cx(g,vi,[X,4.28,z*(ZL+.03)],[1.04,1.30,.07],[0,0,0],.10); cx(g,pr,[X,4.42,z*(ZL+.06)],[1.08,.06,.04],[0,0,0],.02); cx(g,br,[X-.24,4.02,z*(ZL+.066)],[.10,.52,.012],[0,0,-.5],.005); }
+    if (PO) { cx(g,pr,[-HX-.95,3.02,ZL],[1.42,3.90,.08],[0,0,0],.10); [-.32,.32].forEach(d => { cx(g,am,[-HX-.95+d,3.02,ZL+.04],[.60,3.70,.08],[0,0,0],.05); cx(g,vi,[-HX-.95+d,3.92,ZL+.075],[.42,1.62,.05],[0,0,0],.08); cx(g,vi,[-HX-.95+d,2.08,ZL+.075],[.42,1.34,.05],[0,0,0],.08); }); }
+    placa(g,3.9,.56,[-7.6,2.96,z*(ZL+.035)],[0,z > 0 ? 0 : PI,0],(t,c,w,h) => { c.fillStyle = '#17131f'; c.fillRect(0,0,w,h); texto(t,'E S C O L A R',w/2,h*.55,h*.80,'#ffc33a'); });
+    // retrovisor redondo num braco
+    const b = tuboM(pr,() => .045); tubo(b,[-HX+.05,4.9,z*1.95],[-HX+.55,5.0,z*2.35],[-HX+.55,4.55,z*2.50]); g.add(b); es(g,pr,[-HX+.55,4.12,z*2.50],[.14,.50,.30]); es(g,vi,[-HX+.47,4.12,z*2.50],[.10,.43,.25]);
+    [-3.2,-L+.5].forEach(x => cx(g,la,[x,5.42,z*(ZL-.10)],[.24,.12,.08],[0,0,0],.03)); });
+  // traseira
+  cx(g,pr,[-L-.05,1.05,0],[.28,.42,4.1],[0,0,0],.12); [-1,1].forEach(z => { cil(g,ve,[-L-.02,2.2,z*1.7],.22,.22,.08,20,[0,0,PI/2]); cx(g,vi,[-L-.0,4.3,z*1.0],[.08,1.3,1.6],[0,0,0],.08); });
+  // rodas: caixa escura, para-lama, pneu, calota
+  g.rodas = []; [-1.62,-9.7].forEach((x,n) => [-1,1].forEach(z => { const zz = z*(n ? 1.93 : 1.78), a = new T.Mesh(new T.TorusGeometry(1.06,.12,12,32,PI),n ? pr : es2); a.position.set(x,.88,z*(n ? 2.10 : 1.92)); a.scale.z = 1.8; g.add(a); const d = new T.Mesh(new T.CylinderGeometry(1.06,1.06,.12,32,1,false,-PI/2,PI),pr); d.rotation.set(PI/2,0,0); d.position.set(x,.88,z*(n ? 2.12 : 1.80)); g.add(d);
+    const r = new T.Group(); r.position.set(x,.88,zz+z*.14); g.add(r); const p = new T.Mesh(new T.TorusGeometry(.63,.25,18,40),pr); p.scale.z = 1.25; r.add(p); cil(r,pr,[0,0,0],.62,.62,.40,30,[PI/2,0,0]); cil(r,br,[0,0,z*.17],.47,.43,.12,30,[PI/2*z,0,0]); cil(r,am,[0,0,z*.25],.22,.16,.10,20,[PI/2*z,0,0]); for (let i = 0; i < 6; i++) { es(r,cr,[cos(i*PI/3)*.33,sin(i*PI/3)*.33,z*.235],.052); } g.rodas.push(r); })); return g; };
 
 // ---- escola por fora: predio, portao, patio, caixa-d'agua, mural
 export const TOR = [13.5,-8.5], MUR = [-9.5,-10.9];

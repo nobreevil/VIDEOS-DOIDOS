@@ -3,17 +3,21 @@ import json,os,re,subprocess,numpy as np
 os.chdir(os.path.dirname(os.path.abspath(__file__))); from linhas import FALAS
 C=json.load(open('cortes.json')); TX={i:re.sub(r'\[.*?\]\s*','',t) for L in FALAS.values() for i,t in L}
 TX['7mb']='A cabeça dela esqueceu. O CORAÇÃO, não.'
-# (plano, duracao, [(fala, quando entra no plano, quem)])
+# (plano, duracao, [(fala, quando entra no plano, quem)], velocidade, corte do comeco)
+# A duracao e a entrada das falas estao no tempo da cena (o relogio que os c01.js a c10.js usam). O video corre "velocidade"
+# vezes mais rapido que a cena, menos as falas, que tocam sempre na velocidade normal
 R={}
 exec(open('planos.py').read())
 import sys
 so=[a for a in sys.argv[1:] if a in R]
-SC=[];F=[];at=0
+SC=[];F=[];FS={};at=0;ce=0
 for arq in (so or list(R)):
-    for n,d,L in R[arq]:
-        SC.append([n,round(at,4),round(at+d,4),arq])
-        for i,o,q in L: a,b=C[i][1:3]; F.append([i,round(at+o,4),round(at+o+b-a,4),q])
-        at=round(at+d,4)
+    for n,d,L,*m in R[arq]:
+        v=m[0] if m else 1; c=m[1] if len(m)>1 else 0; dr=round((d-c)/v,4)
+        SC.append([n,round(at,4),round(at+dr,4),arq,v,c,round(ce,4),round(ce+d,4)])
+        for i,o,q in L:
+            a,b=C[i][1:3]; x=at+(o-c)/v; F.append([i,round(x,4),round(x+b-a,4),q]); FS[i]=[round(ce+o,4),round(ce+o+(b-a)*v,4)]
+        at=round(at+dr,4); ce=round(ce+d,4)
 SR=16000; AU={f:np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f'audio/{f}.mp3','-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout,'f4') for f in {C[i][0] for i,*_ in F}}
 env={};leg=[]
 def partes(tx):  # quebra em pedacos curtos, em pontuacao
@@ -43,6 +47,15 @@ for i,a,b,q in F:
 for q,e in env.items(): v=np.array([0]+e+[0]); env[q]=[round(float(x),3) for x in .27*v[:-2]+.46*v[1:-1]+.27*v[2:]]  # boca sem tremer
 for x,y in zip(leg,leg[1:]): x[2]=min(x[2],y[1])
 leg=[[p,float(a),float(b),q] for p,a,b,q in leg]
-json.dump({'SC':SC,'F':F,'DUR':at},open('falas.json','w'),ensure_ascii=False)
-open('tempo.js','w').write('export default '+json.dumps({'sc':SC,'env':env,'leg':leg,'f':{i:[a,b] for i,a,b,_ in F}},ensure_ascii=False)+';')
-print(len(SC),'planos',at,'s',{k:round(sum(d for _,d,_ in v),1) for k,v in R.items()})
+json.dump({'SC':[x[:6] for x in SC],'F':F,'DUR':at},open('falas.json','w'),ensure_ascii=False)
+open('tempo.js','w').write('export default '+json.dumps({'sc':[[n,sa,sb,q,v,c,a,b] for n,a,b,q,v,c,sa,sb in SC],'env':env,'leg':leg,'f':FS},ensure_ascii=False)+';')
+print(len(SC),'planos',at,'s',{k:round(sum(x[2]-x[1] for x in SC if x[3]==k),1) for k in R})
+
+for i,a,b,q in F:  # fala que passa do plano: de proposito so no pensamento do Kleber
+    e=next(x for x in SC if x[1]<=a<x[2])
+    if b>e[2]+.05: print('passa do plano',e[0],i,round(b-e[2],2))
+# silencios: trechos longos sem ninguem falar (o som.py cobre com musica e efeito, mas passar de 5 s cansa)
+u=0
+for i,a,b,_ in F+[['fim',at,at,'']]:
+    if a-u>3.2: print('silencio',round(a-u,1),'s antes de',i,'nos planos',[x[0] for x in SC if x[2]>u+.2 and x[1]<a-.2])
+    u=b
