@@ -9,14 +9,15 @@ export const fundo = t => { const c = (n,x,z,y,f) => alu(n,t,{ x, z, yaw: y },{ 
 const K0 = { x: -1.0, z: 3.4, yaw: .85 }, D0 = { x: 1.15, z: 3.4, yaw: -.85 }, Kp = { x: -1.05, z: 3.4, yaw: PI/2 }, Dp = { x: 1.05, z: 3.4, yaw: -PI/2 };
 // aperto de mao: maos no mundo, entre os dois. Kleber manda, o Dudu so segue
 const MEIO = [0,2.12,3.4], AP = [ [.7,'bate'],[1.7,'gira'],[2.7,'soco'],[3.7,'cotovelo'],[4.7,'peixinho'] ];
-export function aperto(t,s,q = {}) { const k = i => cl((s-AP[i][0])/.85), on = i => s >= AP[i][0] && s < AP[i][0]+1.0; const PK = { me: [-.52,1.70,.2], md: [.40,2.16,.62] }, PD = { me: [-.56,1.75,.2], md: [.36,2.10,.55] }; let pk = PK, pd = PD, yk = 0;
+export function aperto(t,s) { for (const b of [.7,1.7,2.7,3.7,4.7,5.7]) { const h = .16; if (abs(s-b) >= h) continue; const A = gesto(t,b-h), B = gesto(t,b+h), k = sv((s-b+h)/(2*h)), y = a => a > PI ? a-2*PI : a; return [N.passa(A[0],B[0],k),N.passa(A[1],B[1],k),mix(y(A[2]),y(B[2]),k)]; } return gesto(t,s); }
+function gesto(t,s,q = {}) { const k = i => cl((s-AP[i][0])/.85), on = i => s >= AP[i][0] && s < AP[i][0]+1.0; const PK = { me: [-.52,1.70,.2], md: [.40,2.16,.62] }, PD = { me: [-.56,1.75,.2], md: [.36,2.10,.55] }; let pk = PK, pd = PD, yk = 0;
   const em = (n,L,w) => N.loc(n,L,w), W1 = (dx,dy,dz) => [MEIO[0]+dx,MEIO[1]+dy,MEIO[2]+dz];
-  if (on(0)) { const u = k(0), a = sin(min(1,u*1.6)*PI); pk = { ...PK, md: em('k',Kp,W1(-.12-.35*(1-a),.55*(1-a)+.05,.10)), rd: N.PALMA([1,.2,0],[-.2,0,1]), fd: .05 }; pd = { ...PD, md: em('d',Dp,W1(.12+.12*(1-a),.02,-.10)), rd: N.PALMA([-1,.2,0],[0,0,-1]), fd: .05 }; }
+  if (on(0)) { const u = k(0), a = sin(min(1,u*1.6)*PI); pk = { ...PK, md: em('k',Kp,W1(-.12-.12*(1-a),.30*(1-a)+.05,.02)), rd: N.PALMA([1,.2,0],[-.2,0,1]), fd: .05 }; pd = { ...PD, md: em('d',Dp,W1(.12+.10*(1-a),.02,-.02)), rd: N.PALMA([-1,.2,0],[0,0,-1]), fd: .05 }; }
   else if (on(1)) { const u = sv(k(1)); yk = 2*PI*u; pk = { ...PK, md: [.66,2.25,.45], me: [-.66,2.25,.45], fd: .2 }; pd = { ...PD, boca: [.3,.4,.44,0] }; }
-  else if (on(2)) { const u = k(2), a = sin(min(1,u*1.5)*PI); pk = { ...PK, md: em('k',Kp,W1(-.24-.40*(1-a),.12,.04)), fd: 1 }; pd = { ...PD, md: em('d',Dp,W1(.24+.05*(1-a),.12,-.04)), fd: 1 }; }
-  else if (on(3)) { const u = k(3), a = sin(min(1,u*1.5)*PI); pk = { ...PK, md: [-.06,2.36,.80], pod: [1,.2,.4], incl: 0, peito: [.0,2.70,.02+.12*a], giro: -.55*a, fd: 1 }; pd = { ...PD, md: [-.02,2.36,.80], giro: -.35*a, fd: 1 }; }
-  else if (on(4)) { const u = cl((s-AP[4][0])/1.8), a = sv(u*3), z = .16*sin(u*26)*(1-u); pk = { ...PK, md: em('k',Kp,W1(-.02+.9*u-.45,.20+z,.42)), rd: N.PALMA([1,.1+z*3,0],[0,0,1]), fd: .05 }; pd = PD; }
-  else if (s > 5.7) { pk = { ...PK, md: em('k',Kp,W1(mix(.43,-.45,sv(s-5.7)),.20,.42)), rd: N.PALMA([1,.1,0],[0,0,1]), fd: .05 }; }
+  else if (on(2)) { const u = k(2), a = sin(min(1,u*1.5)*PI); pk = { ...PK, md: em('k',Kp,W1(-.24-.14*(1-a),.12,-.04)), fd: 1 }; pd = { ...PD, md: em('d',Dp,W1(.24+.05*(1-a),.12,.04)), fd: 1 }; }
+  else if (on(3)) { const u = k(3), a = sin(min(1,u*1.5)*PI); pk = { ...PK, md: [.40,2.80,.62+.22*a], incl: 0, peito: [.0,2.70,.02+.10*a], giro: -.40*a, fd: 1 }; pd = { ...PD, md: [.40,2.80,.62+.22*a], giro: -.30*a, fd: 1 }; }
+  else if (on(4)) { const u = cl((s-AP[4][0])/1.8), a = sv(u*3), z = .16*sin(u*26)*(1-u); pk = { ...PK, md: em('k',Kp,W1(-.25+.30*u,.10+z,-.12)), rd: N.PALMA([1,.1+z*3,0],[0,0,1]), fd: .05 }; pd = PD; }
+  else if (s > 5.7) { pk = { ...PK, md: em('k',Kp,W1(mix(.05,-.25,sv(s-5.7)),.10,-.12)), rd: N.PALMA([1,.1,0],[0,0,1]), fd: .05 }; }
   return [pk,pd,yk]; }
 export const G = {
  b1: [(s,t) => { patio(t,[0,2,8],9,'manha'); const [L,p] = vai(s,[.3,13.5],[.0,4.6],-1,5.8); pz('k',t,L,{ ...p, lid: .18+pis(t) }); alu('a2',t,{ x: 5.6, z: 9.5, yaw: PI-.3 },{ ...andando(t*1.2,.9), cab: [0,0,0] }); alu('a5',t,{ x: -5.2, z: 11.0, yaw: PI-.6 },{ me: [-.5,2.6,.5] }); },Kam([1.4,2.9,3.4],[.2,2.7,13],34,{ p1: [1.4,2.8,-1.8], a1: [.0,2.6,5.4], df: .35 })],

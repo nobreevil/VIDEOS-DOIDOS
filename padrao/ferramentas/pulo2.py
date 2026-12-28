@@ -5,7 +5,7 @@ for l in open(sys.argv[1]):
     p=l.split()
     if p and p[0]=='ESTICA': es.setdefault((p[1],p[3]),[]).append(float(p[4])); continue
     if len(p)==4 and p[0].isdigit(): D.setdefault((p[1],p[2]),{})[int(p[0])]=[float(x) for x in p[3].split(',')]
-for n,a,b in sc:
+for n,a,b,*_ in sc:
     A,B=int(np.ceil(a*60-1e-6)),int(np.ceil(b*60-1e-6)); out=[]
     for k,d in D.items():
         f=[i for i in range(A,B) if i in d]

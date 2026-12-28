@@ -85,7 +85,7 @@ export const noCorpo = (o,L,off,rot = [0,0,0]) => { o.position.set(...corpo(L,of
 export const vai = (s,A,B,a,b,yF) => { const u = cl((s-a)/(b-a)), D = hypot(B[0]-A[0],B[1]-A[1]), T0 = b-a, ac = min(.35,T0/4), x = s-a, d = x <= 0 ? 0 : x >= T0 ? 1 : (x < ac ? x*x/(2*ac) : x > T0-ac ? T0-ac-(T0-x)**2/(2*ac) : x-ac/2)/(T0-ac), k = sv(cl(x/ac))*sv(cl((T0-x)/ac)); const rumo = Math.atan2(B[0]-A[0],B[1]-A[1]); const yaw = yF === undefined ? rumo : rumo+(((yF-rumo+3*PI)%(2*PI))-PI)*passo01(s,b-.35,b+.25); return [{ x: mix(A[0],B[0],d), z: mix(A[1],B[1],d), yaw },passa(NEU,andando(d*D,1,2.0),k),k]; };
 export const POSE = { relogio: { me: [-.30,2.42,.62], md: [.10,2.52,.66], cab: [.30,.12,0], olhar: [-.1,-.55], brilho: .4 } };
 // mordida: 0 = mao na cintura, 1 = na boca
-export const morde = (s,ini) => pisca(s,ini,1.3)**.6;
+export const morde = (s,ini) => sv((s-ini)/.42)*(1-sv((s-ini-.86)/.44));
 export const texto2 = (g,tx,x,y,s,cor,o = {}) => { g.save(); g.font = `800 ${s}px Poppins`; g.textAlign = o.al||'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.globalAlpha = o.a ?? 1; if (o.som !== 0) { g.shadowColor = 'rgba(0,0,0,.65)'; g.shadowBlur = s*.25; g.shadowOffsetY = s*.06; } if (o.linha) { g.lineWidth = o.lw||s*.05; g.strokeStyle = o.linha; g.strokeText(tx,x,y); } g.shadowColor = 'transparent'; if (cor) { g.fillStyle = cor; g.fillText(tx,x,y); } g.restore(); };
 // sentado numa cadeira de assento em y = h (topo); o quadril sobe conforme o tamanho da pessoa
 export const sentado = (n,h,q = {}) => { quem(n); const y = h+.46+CUR(n); return { hip: [0,y,-.02], peito: [0,y+.95,.04], pe: [-.20,.30,.84,0,-.06], pd: [.20,.30,.84,0,.06], ...q }; };
