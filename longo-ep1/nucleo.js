@@ -21,14 +21,23 @@ export const tela2 = p => { pv.set(...p).project(CAM); return [(pv.x*.5+.5)*W,(.
 // ---- poses
 const CUR = n => X[n].k.cur, FAS = {}, fase = n => FAS[n] ??= [...n].reduce((a,c) => a*31+c.charCodeAt(0),7)%17*.7;
 export function pz(n, t, L = {}, p = {}, v = 1) { const g = quem(n), f = n === 'k' ? 0 : fase(n), a = sin(t*1.25+f), b = sin(t*1.25+f-.55), r = sin(t*2.0+f), h = (q,k) => q && soma(q,[.018*sin(t*1.9+f+k)*v,(.014*sin(t*2.3+f*2+k)+.010*r)*v,.016*sin(t*1.6+k)*v]), cab = p.cab||[0,0,0]; g.visible = true;
-  g.pose({ hip: [.045*a*v,1.70-.012*abs(a),0], peito: [.02*b*v,2.68+.012*r,.02], incl: .10*a*v, omb: -.05*b*v, giro: .05*sin(t*.8+f)*v, quad: .03*a*v, sobe: [.15*r,.15*r], cw: (.28*sin(t*3.1+f)+.12*sin(t*5.7))*v, ch: .06*sin(t*4.3)*v, ...L, ...p, me: h(p.me||[-.55,1.62,.16],1), md: h(p.md||[.55,1.62,.16],2.4), cab: [cab[0]+.022*r*v,cab[1]+.045*sin(t*.9+f)*v,cab[2]+.028*b*v] }); g.updateMatrixWorld(true); return g; }
+  const D = { ...CARA, hip: [.045*a*v,1.70-.012*abs(a),0], peito: [.02*b*v,2.68+.012*r,.02], incl: .10*a*v, omb: -.05*b*v, giro: .05*sin(t*.8+f)*v, quad: .03*a*v, sobe: [.15*r,.15*r], cw: (.28*sin(t*3.1+f)+.12*sin(t*5.7))*v, ch: .06*sin(t*4.3)*v, ...(g.jeito||{}) }, P1 = { ...L, ...p }, R = {}; for (const n of [...LISTA,...NUM]) R[n] = resolve(P1[n],D[n]);
+  g.pose(g.ult = { ...D, ...P1, ...R, me: h(p.me||[-.55,1.62,.16],1), md: h(p.md||[.55,1.62,.16],2.4), cab: [cab[0]+.022*r*v,cab[1]+.045*sin(t*.9+f)*v,cab[2]+.028*b*v] }); g.updateMatrixWorld(true); return g; }
 export const mw = (n,l,d = [0,0,0]) => { const g = X[n], m = l > 0 ? g.md : g.me; return g.localToWorld(V(m[0]+d[0],m[1]+d[1],m[2]+d[2])).toArray(); };
 export const loc = (n,L,w) => { const g = quem(n); g.position.set(L.x||0,L.y||0,L.z||0); g.rotation.set(L.rx||0,L.yaw||0,L.rola||0,'YXZ'); g.updateMatrixWorld(true); const v = g.worldToLocal(V(...w)); return [v.x,v.y+CUR(n),v.z]; };
 export const cabW = (n,p) => X[n].o.cab.localToWorld(V(...p)).toArray();
 const junta = (a,b,k) => { const o = { ...(k < .5 ? a : b) }, D0 = { hip: [0,1.70,0], peito: [0,2.68,.02], cab: [0,0,0] }; for (const n of new Set([...Object.keys(a),...Object.keys(b)])) { if (typeof (a[n] ?? b[n]) === 'number') o[n] = mix(a[n] ?? 0,b[n] ?? 0,k); else if (D0[n]) o[n] = mist(a[n]||D0[n],b[n]||D0[n],k); } for (const n of ['me','md','pe','pd','olhar','sobr','poe','pod']) if (a[n] && b[n]) o[n] = [...Array(max(a[n].length,b[n].length)).keys()].map(i => mix(a[n][i]||0,b[n][i]||0,k)); return o; };
+const SOLTA = { me: [-.55,1.62,.16], md: [.55,1.62,.16], pe: [-.17,0,.02,0,0], pd: [.17,0,-.02,0,0], fe: .35, fd: .35 };
 export const NEU = { hip: [0,1.72,0], peito: [0,2.70,.02], cab: [0,0,0], me: [-.55,1.62,.16], md: [.55,1.62,.16], pe: [-.17,0,.02,0,0], pd: [.17,0,-.02,0,0], fe: .35, fd: .35 };
 const gp = (a,b,k) => { const q = new T.Quaternion().setFromEuler(new T.Euler(...a)).slerp(new T.Quaternion().setFromEuler(new T.Euler(...b)),k), e = new T.Euler().setFromQuaternion(q); return [e.x,e.y,e.z]; };
-export const passa = (a,b,k) => { if (k <= 0) return a; if (k >= 1) return b; const o = junta({ ...NEU, ...a },{ ...NEU, ...b },k); for (const n of ['re','rd']) { if (a[n] && b[n]) o[n] = gp(a[n],b[n],k); else if (!(k < .5 ? a : b)[n]) delete o[n]; } if (a.boca && b.boca) o.boca = mist(a.boca,b.boca,k); return o; };
+// O que uma pose nao diz vale o padrao do personagem (respiracao, balanco, jeito do rosto), que so o pz conhece. Por isso
+// a mistura desses campos fica guardada (mx) e o pz resolve no fim: assim entrar e sair de uma troca nao da estalo.
+const LISTA = ['hip','peito','sobe','sobr','olhar','boca'], NUM = ['incl','omb','giro','quad','cw','ch','lid','pup','lidb','ang'], CARA = { sobr: [.3,0], olhar: [0,0], boca: [0,.25,.5,0], lid: .14, pup: .6, lidb: 0, ang: 0 };
+class Esc { constructor(a,b,k) { this.mx = [a,b,k]; } valueOf() { const [a,b,k] = this.mx; return mix(+(a ?? 0),+(b ?? 0),k); } }
+const mista = (a,b,u) => [...Array(max(a.length,b.length)).keys()].map(i => mix(a[i]||0,b[i]||0,u));
+const resolve = (v,d) => v === undefined ? d : v.mx ? (x => Array.isArray(d) ? mista(x[0],x[1],v.mx[2]) : mix(x[0],x[1],v.mx[2]))([resolve(v.mx[0],d),resolve(v.mx[1],d)]) : v;
+export const passa = (a,b,k) => { if (k <= 0) return a; if (k >= 1) return b; const sem = o => { const q = { ...NEU, ...o }; for (const n of [...LISTA,...NUM]) delete q[n]; return q; }, o = junta(sem(a),sem(b),k); for (const n of ['re','rd']) { if (a[n] && b[n]) o[n] = gp(a[n],b[n],k); else if (!(k < .5 ? a : b)[n]) delete o[n]; }
+  for (const n of LISTA) if (a[n] || b[n]) { const d = NEU[n]||CARA[n]||[0,0,0]; o[n] = mista(a[n]||d,b[n]||d,k); o[n].mx = [a[n],b[n],k]; } for (const n of NUM) if (a[n] !== undefined || b[n] !== undefined) o[n] = new Esc(a[n],b[n],k); return o; };
 // varias poses em fila: [[tempo, pose], ...]; dur = quanto dura cada troca
 export const fila = (s, L, dur = .35) => { let p = L[0][1]; for (let i = 1; i < L.length; i++) { const d = L[i][2]||dur; if (s <= L[i][0]) break; p = passa(p,L[i][1],sv((s-L[i][0])/d)); } return p; };
 export const senta = (h,q = {}) => ({ hip: [0,h,0], peito: [0,h+.96,.03], pe: [-.20,.0,.62,0,-.08], pd: [.20,.0,.62,0,.08], ...q });
@@ -70,6 +79,8 @@ export const Kam = (p0,a0,l,o = {}) => (s,t) => { let u = cl((s-(o.t0||0))/((o.t
 const qs = new T.Quaternion(), qe = new T.Euler();
 export const segura = (o,n,lado,off = [0,0,0],rot = [0,0,0]) => { const g = X[n], h = g.o.maos[lado]; o.position.copy(g.localToWorld(g.worldToLocal(h.localToWorld(V(0,-.02,.12))).add(V(...off)))); o.quaternion.copy(g.getWorldQuaternion(qs)).multiply(new T.Quaternion().setFromEuler(qe.set(...rot))); return o; };
 // passo de quem anda de verdade: x/z andam v por segundo e a perna acompanha
+// corrida com passada menor: com perna curta, a perna de apoio alcanca o chao o passo todo
+export const correndo = (d,L) => { const p = P.corrida(d,L); for (const n of ['pe','pd']) { p[n][1] *= .9; p[n][2] *= .6; } return p; };
 export const andando = (d,k = 1,L = 1.9) => { const p = P.passo(d,L,k); p.me[0] -= .10; p.md[0] += .10; p.me[2] += .05; p.md[2] += .05; return p; };
 export const PALMA = P.pal;
 // fotos: textura que vai da foto inteira (k = 0) ate o buraco (k = 1)
@@ -82,7 +93,7 @@ export const poeFoto = (o,t) => { (o.foto||o.tela).material.uniforms.tex.value =
 export const corpo = (L,o) => { const c = cos(L.yaw||0), s = sin(L.yaw||0); return [(L.x||0)+o[0]*c+o[2]*s,(L.y||0)+o[1],(L.z||0)-o[0]*s+o[2]*c]; };
 export const noCorpo = (o,L,off,rot = [0,0,0]) => { o.position.set(...corpo(L,off)); o.quaternion.setFromEuler(qe.set(0,L.yaw||0,0)).multiply(new T.Quaternion().setFromEuler(new T.Euler(...rot))); return o; };
 // anda em linha reta de A a B entre a e b segundos, virando para o rumo. devolve [L, pose, parou 0..1]
-export const vai = (s,A,B,a,b,yF) => { const u = cl((s-a)/(b-a)), D = hypot(B[0]-A[0],B[1]-A[1]), T0 = b-a, ac = min(.35,T0/4), x = s-a, d = x <= 0 ? 0 : x >= T0 ? 1 : (x < ac ? x*x/(2*ac) : x > T0-ac ? T0-ac-(T0-x)**2/(2*ac) : x-ac/2)/(T0-ac), k = sv(cl(x/ac))*sv(cl((T0-x)/ac)); const rumo = Math.atan2(B[0]-A[0],B[1]-A[1]); const yaw = yF === undefined ? rumo : rumo+(((yF-rumo+3*PI)%(2*PI))-PI)*passo01(s,b-.35,b+.25); return [{ x: mix(A[0],B[0],d), z: mix(A[1],B[1],d), yaw },passa(NEU,andando(d*D,1,2.0),k),k]; };
+export const vai = (s,A,B,a,b,yF) => { const u = cl((s-a)/(b-a)), D = hypot(B[0]-A[0],B[1]-A[1]), T0 = b-a, ac = min(.35,T0/4), x = s-a, d = x <= 0 ? 0 : x >= T0 ? 1 : (x < ac ? x*x/(2*ac) : x > T0-ac ? T0-ac-(T0-x)**2/(2*ac) : x-ac/2)/(T0-ac), k = sv(cl(x/ac))*sv(cl((T0-x)/ac)); const rumo = Math.atan2(B[0]-A[0],B[1]-A[1]); const yaw = yF === undefined ? rumo : rumo+(((yF-rumo+3*PI)%(2*PI))-PI)*passo01(s,b-.35,b+.25); return [{ x: mix(A[0],B[0],d), z: mix(A[1],B[1],d), yaw },passa(SOLTA,andando(d*D,1,2.0),k),k]; };
 export const POSE = { relogio: { me: [-.30,2.42,.62], md: [.10,2.52,.66], cab: [.30,.12,0], olhar: [-.1,-.55], brilho: .4 } };
 // mordida: 0 = mao na cintura, 1 = na boca
 export const morde = (s,ini) => sv((s-ini)/.42)*(1-sv((s-ini-.86)/.44));

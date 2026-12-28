@@ -40,6 +40,7 @@ for i,a,b,q in F:
             g=int((t1-a)*60); w=range(max(4,g-26),min(n-4,g+27)); m=min(w,key=lambda h:sum(R0[max(0,h-3):h+4])+abs(h-g)*.012) if len(w) else g; t1=a+m/60
         else: t1=b+.25
         leg.append([p,round(ini,3),round(t1,3),q]); ini=t1
+for q,e in env.items(): v=np.array([0]+e+[0]); env[q]=[round(float(x),3) for x in .27*v[:-2]+.46*v[1:-1]+.27*v[2:]]  # boca sem tremer
 for x,y in zip(leg,leg[1:]): x[2]=min(x[2],y[1])
 leg=[[p,float(a),float(b),q] for p,a,b,q in leg]
 json.dump({'SC':SC,'F':F,'DUR':at},open('falas.json','w'),ensure_ascii=False)
