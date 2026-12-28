@@ -1,8 +1,7 @@
-// Atuacao: gestos, cabeca e corpo guiados pela voz. O pz (nucleo.js) chama atua() para cada personagem em cada quadro.
-// Cada pedaco de legenda vira um gesto (escolhido pelas palavras), que chega um pouco antes da palavra, passa do ponto e volta,
-// bate junto com as silabas fortes e descansa quando a fala acaba. Quem escuta muda o peso do corpo, pisca e concorda.
+// Atuacao: gestos, cabeca e corpo de quem fala e de quem escuta. O pz (nucleo.js) chama atua() para cada personagem em cada quadro.
+// O movimento vem de gravacao de gente de verdade conversando (gestos.py escolhe os trechos que combinam com a voz e grava gestos.bin).
 // So mexe em mao livre: mao que segura algo, empurra ou anda fica como a cena mandou. Na pose: solto: 1 libera as maos a
-// partir de onde estao; solto: 2 libera e descansa os bracos ao lado do corpo; solto: -1 nao mexe em nada.
+// partir de onde estao; solto: 2 libera e descansa os bracos ao lado do corpo; solto: -1 nao mexe em nada; calmo: 0 a 1 diminui tudo.
 import { T, V, mix, cl, sv, rnd } from './motor.js'; import * as P from './corpo.js'; import tempo from './tempo.js';
 const { sin, cos, exp, abs, max, min, floor, hypot } = Math, VOZ = { l: ['l','v'], k: ['k'], d: ['d'], m: ['m'], i: ['i'] };
 // tamanho do gesto, forca das batidas, cabeca, frequencia de gesto (0 a 1)
@@ -10,7 +9,6 @@ const JEITO = { k: [.62,.35,.55,.62], l: [1,1,1,1], d: [1.16,1.5,1.35,1], m: [.9
 // mola: sai de 0, chega em 1 passando um pouco do ponto, sem comecar de repente
 const mola = (x,w = 13,z = .66) => { if (x <= 0) return 0; const d = w*Math.sqrt(1-z*z); return 1-exp(-z*w*x)*(cos(d*x)+z*w/d*sin(d*x)); }, sino = (x,l) => exp(-(x*x)/(l*l));
 const hash = s => [...s].reduce((a,c) => (a*31+c.charCodeAt(0))%99991,7), pal = P.pal, mis = (a,b,k) => a.map((x,i) => mix(x,b[i],k)), so = (a,b) => a.map((x,i) => x+b[i]);
-const DESC = { m: [.50,1.60,.13], q: null, f: .42 }, ABRE = { i: .14, m: .05, k: .03 }; // braco descansado; quem tem roupa larga descansa com o braco mais aberto
 const FR = {}; // frases de cada um, com as silabas fortes
 const lista = n => tempo.leg.filter(l => (VOZ[n]||[]).includes(l[3])).flatMap(([tx,a,b,q]) => { // frase comprida vira dois ou tres gestos, trocando no espaco entre palavras
   const m = min(3,Math.round((b-a)/1.25)); if (m < 2) return [[tx,a,b,q]]; const w = tx.split(' '), o = []; let u = 0, c = 0; for (let i = 0; i < m; i++) { const de = c; let s = ''; while (u < w.length && (i === m-1 || c+w[u].length/2 < tx.length*(i+1)/m)) { s += w[u]+' '; c += w[u].length+1; u++; } if (s) o.push([s,mix(a,b,de/(tx.length+1)),mix(a,b,c/(tx.length+1)),q]); } return o; });
@@ -24,8 +22,10 @@ const GJ = await (await fetch('gestos.json')).json(), GB = new Int16Array(await 
 const trilha = (n, r) => { const q = GJ.q[n]; let x = (q === undefined ? r+hash(n)%97*3.1 : r)*GJ.fps; if (q === undefined) x %= NF-4; x = cl(x,0,NF-2); const i = floor(x), t = x-i, b = (q ?? GJ.q.x)*NF, o = new Float64Array(NC), at = k => (b+cl(i+k,0,NF-1))*NC, p0 = at(-1), p1 = at(0), p2 = at(1), p3 = at(2); for (let c = 0; c < NC; c++) { const A = GB[p0+c], B = GB[p1+c], C = GB[p2+c], D = GB[p3+c]; o[c] = (B+.5*t*(C-A+t*(2*A-5*B+4*C-D+t*(3*(B-C)+D-A))))/8000; } return o; };
 const TAM = { k: .66, l: 1, d: 1.12, m: .96, i: .92 }, PEND = [.20,-.955,.10]; // tamanho do gesto; braco pendurado
 const un = a => { const l = hypot(...a)||1; return a.map(x => x/l); };
-// mao nao entra na barriga nem no rosto: empurra para fora de um tronco oval e da cabeca
-const foraTronco = (m, pe, hy, c) => { const dx = m[0]-pe[0], dz = m[2]-pe[2]-.02, y = m[1]; if (y < pe[1]+.28 && y > hy-.62) { const rx = .37*c.om+.17+c.fol*.10, rz = .27+c.ba*.22+c.fol*.10+.17, e = hypot(dx/rx,dz/rz); if (e < 1) { const k = 1/max(e,.05); if (dz > -.05 && abs(dx) < rx*.8) m[2] = pe[2]+.02+rz*Math.sqrt(max(0,1-(dx/rx)**2)); else { m[0] = pe[0]+dx*k; m[2] = pe[2]+.02+dz*k; } } } const cy = pe[1]+.95, d = [m[0]-pe[0],m[1]-cy,m[2]-pe[2]-.08], R = .82*c.kc/1.2, L = hypot(...d); if (L < R) { const k = R/max(L,.1); m[0] = pe[0]+d[0]*k; m[1] = cy+d[1]*k; m[2] = pe[2]+.08+d[2]*k; } return m; };
+// mao nao entra na barriga nem no rosto. O empurrao sai sempre de um ponto perto das costas e cresce aos poucos: assim a mao
+// desliza em volta do corpo, sem nunca pular de um lado para o outro
+const foraTronco = (m, pe, hy, c) => { const rx = .37*c.om+.17+c.fol*.10, rz = .27+c.ba*.22+c.fol*.10+.17, y = m[1], w = sv((pe[1]+.40-y)/.22)*sv((y-hy+.78)/.22), dx = m[0]-pe[0], dz = m[2]-pe[2]-.02, z0 = -rz*.72; if (w > 0 && hypot(dx/rx,dz/rz) < 1) { const a = dx/rx, b = (dz-z0)/rz, c0 = z0/rz, A = a*a+b*b+1e-6, B = b*c0, C = c0*c0-1, k = (-B+Math.sqrt(B*B-A*C))/A; m[0] += dx*(k-1)*w; m[2] += (dz-z0)*(k-1)*w; }
+  const cy = pe[1]+.95, d = [m[0]-pe[0],m[1]-cy,m[2]-pe[2]-.08], R = .82*c.kc/1.2, L = hypot(...d); if (L < R) { const k = R/max(L,.1); m[0] = pe[0]+d[0]*k; m[1] = cy+d[1]*k; m[2] = pe[2]+.08+d[2]*k; } return m; };
 // r = tempo do video; p = pose ja montada (numeros). Devolve a pose com a atuacao por cima
 export function atua(n, r, p, solto, livre, v = 1, corpo = { om: 1, ba: 0, fol: 0, kc: 1.2, brl: 1 }) {
   if (solto === -1 || v <= 0) return p; const J = JEITO[n]||[.9,.9,.9,.8], [,B,CB] = J, F = frases(n), g = trilha(n,r), A = TAM[n]||.95;
