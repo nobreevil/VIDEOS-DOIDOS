@@ -5,6 +5,8 @@ T.ColorManagement.enabled = false;
 export const W = 1920, H = 1080, FPS = 60;
 const V = (x,y,z) => new T.Vector3(x,y,z);
 let R, rt, rtA, rtB, rtQ1, rtQ2, sm, fsScene, fsCam, fsQuad, ids = 1;
+// o numero do material entra no desenho do cabelo e do contorno: cada personagem ou objeto comeca sempre no mesmo, seja qual for a ordem em que nasce
+export const numera = nome => { ids = { k: 0, l: 60, d: 120, m: 180, i: 180 }[nome] ?? [...nome].reduce((a,c) => (a*31+c.charCodeAt(0))%239,7); };
 export const cam = new T.PerspectiveCamera(30,W/H,.1,400);
 const lc = new T.OrthographicCamera(-14,14,14,-14,.1,90); lc.layers.enable(1);
 export const U = { noite:{value:0}, fase:{value:0}, tR:{value:null}, tLua:{value:null}, rM:{value:new T.Matrix4()}, luzB:{value:.9}, time:{value:0}, amb0:{value:V(.2,.26,.5)}, amb1:{value:V(.16,.13,.3)}, kDir:{value:V(0,1,0)}, kCor:{value:V(.5,.65,1)}, sMap:{value:null}, sMat:{value:new T.Matrix4()}, sTam:{value:28}, sMap2:{value:null}, sMat2:{value:new T.Matrix4()}, sTam2:{value:0}, kPos:{value:new T.Vector4(0,0,0,0)}, wR:{value:new T.Vector4()}, wZ:{value:-4}, wD:{value:V(0,.6,-.8)}, wC:{value:V(0,0,0)},

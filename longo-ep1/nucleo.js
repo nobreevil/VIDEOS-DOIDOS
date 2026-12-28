@@ -1,14 +1,14 @@
 // Base do episodio: relogios, poses, luzes prontas, camera, legenda. As cenas ficam em c01.js a c10.js
-import { cam as CAM, T, V, M, W, H, U, luz, olhar, cfg, movel, sombraFixa, K, mix, cl, sv, rnd } from './motor.js'; import * as P from './corpo.js'; import * as EL from './elenco.js'; import tempo from './tempo.js'; import { cx, es, inst } from './pecas.js';
+import { numera, cam as CAM, T, V, M, W, H, U, luz, olhar, cfg, movel, sombraFixa, K, mix, cl, sv, rnd } from './motor.js'; import * as P from './corpo.js'; import * as EL from './elenco.js'; import tempo from './tempo.js'; import { cx, es, inst } from './pecas.js';
 export { CAM, T, V, M, W, H, U, luz, olhar, cfg, movel, sombraFixa, K, mix, cl, sv, rnd, P, tempo, cx, es, inst };
 export const { sin, cos, PI, max, min, abs, floor, exp, sqrt, hypot, pow } = Math, FPS = 60, pal = P.pal, Yv = V(0,1,0), fr = x => x-floor(x);
 export const X = {}, S = {}, E = { sc: null, NEV: [], semS: [], pinta: [], fixo: '', f: 0, t: 0 }; const O3 = new T.Object3D(), pv = V();
 // ---- quem entra em cena; cada um nasce na primeira vez que aparece
 const NASCE = { k: EL.klebinho, l: EL.luna, d: EL.dudu, m: EL.mae, i: EL.irmao, p: EL.professor, kp: () => EL.pequeno('#1fb3ab'), ip: () => EL.pequeno('#f0a21e'), ...Object.fromEntries([0,1,2,3,4,5].map(i => ['a'+i,() => EL.aluno(i)])), ...Object.fromEntries([0,1,2,3,4,5].map(i => ['b'+i,() => EL.aluno(i)])) };
-export const quem = n => { if (!X[n]) { const g = X[n] = NASCE[n](); E.sc.add(g); movel(g); E.semS.push(...(g.o.semS||[]),...(g.o.sb||[])); g.visible = false; } return X[n]; };
-export const coisa = (n, faz, o = {}) => { if (!S[n]) { const g = S[n] = faz(E.sc); if (!g.parent) E.sc.add(g); if (o.movel !== false) movel(g); if (o.semS) E.semS.push(g); if (o.leve) g.userData.semColisao = 1; } S[n].visible = true; return S[n]; };
+export const quem = n => { if (!X[n]) { numera(n); const g = X[n] = NASCE[n](); E.sc.add(g); movel(g); E.semS.push(...(g.o.semS||[]),...(g.o.sb||[])); g.visible = false; } return X[n]; };
+export const coisa = (n, faz, o = {}) => { if (!S[n]) { numera(n); const g = S[n] = faz(E.sc); if (!g.parent) E.sc.add(g); if (o.movel !== false) movel(g); if (o.semS) E.semS.push(g); if (o.leve) g.userData.semColisao = 1; } S[n].visible = true; return S[n]; };
 // cenario parado: sombra fixa refeita so quando troca
-export const lugar = (n, faz, sombra) => { if (!S[n]) { const g = S[n] = faz(E.sc); E.semS.push(g); if (g.sp) E.semS.push(g.sp); } S[n].visible = true; if (S[n].sp) S[n].sp.visible = true; const ch = n+'|'+(sombra||[]).join(); E.pedeSombra = [ch,S[n],sombra]; return S[n]; };
+export const lugar = (n, faz, sombra) => { if (!S[n]) { numera(n); const g = S[n] = faz(E.sc); E.semS.push(g); if (g.sp) E.semS.push(g.sp); } S[n].visible = true; if (S[n].sp) S[n].sp.visible = true; const ch = n+'|'+(sombra||[]).join(); E.pedeSombra = [ch,S[n],sombra]; return S[n]; };
 export const fechaSombra = () => { if (E.pedeSombra && E.fixo !== E.pedeSombra[0]) { const [c,g,s] = E.pedeSombra; E.fixo = c; if (s) sombraFixa(g,[s[0],s[1],s[2]],s[3]); else sombraFixa(null); } };
 // ---- contas
 export const mist = (a,b,u) => a.map((x,i) => mix(x,b[i],u)), soma = (a,b) => a.map((x,i) => x+b[i]), boing = (u,f = 8,a = 5) => u <= 0 ? 0 : 1-exp(-a*u)*cos(f*u), treme = (s,a,k = 4) => s > 0 ? a*exp(-s*k) : 0;
