@@ -1,5 +1,5 @@
 # Render do video longo em varias maquinas ao mesmo tempo. Liga quando longo-ep1/render.txt muda neste branch de trabalho.
-# render.txt: "<quantas maquinas> <todos | plano1,plano2,...>". Os pedacos vao para um rascunho de release, apagado depois de baixar.
+# render.txt: "<quantas maquinas> <todos | checa | plano1,plano2,...>". Os pedacos vao para um rascunho de release, apagado depois de baixar.
 name: render
 on:
   push:
@@ -51,4 +51,4 @@ jobs:
           pip install -q numpy scipy pillow --break-system-packages
           which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
       - run: python3 longo-ep1/parte.py ${{ matrix.parte }} ${{ needs.prepara.outputs.n }} ${{ needs.prepara.outputs.quais }}
-      - run: gh release upload "render-${{ github.run_id }}" /tmp/pedaco*.mp4 --clobber --repo "$GITHUB_REPOSITORY"
+      - run: gh release upload "render-${{ github.run_id }}" /tmp/pedaco*.* --clobber --repo "$GITHUB_REPOSITORY"

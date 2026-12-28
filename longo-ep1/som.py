@@ -23,7 +23,7 @@ for i,a,b,q in D['F']:
     elif q!='kp':
         c=next(c for n,s,e,c,*_ in D['SC'] if s<=a<e); g=AMB.get(c)
         if g: y=sala(y,*g)
-    add(y,a,.95)
+    add(y,a,1.12 if q=='i' else .95)
 VZ=L.copy(); c_=np.concatenate([np.zeros(7200),VO,np.zeros(7201)]).cumsum(); du=(c_[14400:]-c_[:-14400])[:len(L)]/14400; du=1-.73*np.minimum(1,du*7)
 M={n:le(n) for n in ('misterio','escola','casa','torre')}
 for n in M: M[n]/=np.percentile(np.abs(M[n]),99.5)/.62
@@ -157,8 +157,8 @@ ave(S('b1'),J['b12'],.022); gente(S('b1'),J['b12'],.022); anda('b1',0,4.6); obtu
 for k in range(5): plim(S('b3',.25+k*.09),1175+80*k,.03,.2); some(S('b3',1.1+k*.45),.08)
 for k in range(9): passo(S('b4',k*.28),.14)
 guarda(S('b4',2.75),.3); [passo(S('b5',.5+k*.507),.12) for k in range(6)]; pano(S('b6',2.6),.05)
-for o,v in ((.95,.5),(2.95,.5),(3.95,.4)): caixa(S('b7',o),v*.8); toc(S('b7',o),.3)
-pano(S('b7',1.75),.08,.8); pano(S('b7',4.7),.05,1.2); [bolha(S('b7',4.8+k*.16),.06,300+40*k) for k in range(7)]; plim(S('b7',6.4),1568,.08,.6)
+for o,v in ((1.15,.5),(3.40,.6),(4.35,.3)): caixa(S('b7',o),v*.8); toc(S('b7',o),.3)
+pano(S('b7',1.95),.08,.8); pano(S('b7',5.0),.05,1.2); [bolha(S('b7',5.3+k*.16),.06,300+40*k) for k in range(7)]; plim(S('b7',6.4),1568,.08,.6)
 morde(S('b10',2.2)); [passo(S('b11',k*.57),.13) for k in range(5)]; crec(S('b12',.5),.05)
 # ---- 3: a sala
 gente(S('c1'),S('c2',1.0),.10); ave(S('c1'),S('c4'),.012); anda('c2',0,3.3); [plim(S('c3',.35+k*.22),988+130*k,.035,.35) for k in range(5)]; gente(S('c3'),J['c3'],.03)

@@ -10,10 +10,11 @@ const tipo = p => p.endsWith('js') ? 'text/javascript' : p.endsWith('html') ? 't
 const s = http.createServer((q,r) => { const u = q.url.split('?')[0], p = u.startsWith('/nm/') ? path.join(N,u.slice(3)) : path.join(D,u === '/' ? 'index.html' : u); fs.readFile(p,(e,d) => { r.writeHead(e ? 404 : 200,{ 'content-type': tipo(p) }); r.end(d); }); }).listen(0);
 
 async function abre() {
-  const b = await chromium.launch({ args: ['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'] }), p = await b.newPage();
+  const b = await chromium.launch(process.env.GPU ? { channel: 'chromium', args: ['--use-angle='+process.env.GPU,'--enable-gpu','--ignore-gpu-blocklist'] } : { args: ['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'] }), p = await b.newPage();
   p.on('console',m => { if (m.type() === 'error') console.log(m.text().slice(0,1500)); }); p.on('requestfailed',r => console.log('FALHOU',r.url())); p.on('response',r => { if (r.status() > 399) console.log(r.status(),r.url()); });
   p.on('pageerror',e => { console.log('ERRO',e.message); process.exit(1); });
   await p.goto(`http://localhost:${s.address().port}/?esc=${process.env.ESC||1}`); await p.waitForFunction('window.ok',null,{ timeout: 120000 });
+  if (process.env.GPU) console.log('placa',await p.evaluate(() => { const g = document.createElement('canvas').getContext('webgl2'), e = g.getExtension('WEBGL_debug_renderer_info'); return e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : '?'; }));
   if (BRACO) await p.evaluate('globalThis.SO_BRACO=1');
   return p;
 }

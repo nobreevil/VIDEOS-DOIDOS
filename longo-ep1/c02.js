@@ -6,19 +6,18 @@ export const patio = (t,c = [0,2,2],r = 10,modo = 'manha',dir) => { const g = lu
 const alu = (n,t,L,p = {}) => pz(n,t,L,{ boca: fala('zz',t), lid: pis(t,3.1,L.x), ...p });
 // turma ao fundo, conversando
 export const fundo = t => { const c = (n,x,z,y,f) => alu(n,t,{ x, z, yaw: y },{ me: [-.50,2.1+.25*sin(t*2.1+f),.50], md: [.52,1.75,.2], cab: [.05*sin(t*2+f),.1,0], boca: [.10+.12*max(0,sin(t*5+f)),.7,.5,0] }); c('a0',-6.6,-5.5,1.2,0); c('a1',-4.9,-5.2,-1.1,2); c('a3',6.0,-4.4,1.1,1); c('a4',7.7,-4.6,-1.2,4); };
-const K0 = { x: -1.0, z: 3.4, yaw: .85 }, D0 = { x: 1.15, z: 3.4, yaw: -.85 }, Kp = { x: -1.05, z: 3.4, yaw: PI/2 }, Dp = { x: 1.05, z: 3.4, yaw: -PI/2 };
+const K0 = { x: -1.0, z: 3.4, yaw: .85 }, D0 = { x: 1.15, z: 3.4, yaw: -.85 }, Kp = { x: -.93, z: 3.4, yaw: PI/2 }, Dp = { x: .93, z: 3.4, yaw: -PI/2 };
 // aperto de mao: maos no mundo, entre os dois. Kleber manda, o Dudu so segue
-const MEIO = [0,2.12,3.4], AP = [ [.7,'bate'],[1.7,'gira'],[2.7,'soco'],[3.7,'cotovelo'],[4.7,'peixinho'] ];
-export function aperto(t,s) { for (const b of [.7,1.7,2.7,3.7,4.7,5.7]) { const h = .16; if (abs(s-b) >= h) continue; const A = gesto(t,b-h), B = gesto(t,b+h), k = sv((s-b+h)/(2*h)), y = a => a > PI ? a-2*PI : a; return [N.passa(A[0],B[0],k),N.passa(A[1],B[1],k),mix(y(A[2]),y(B[2]),k)]; } return gesto(t,s); }
-function gesto(t,s,q = {}) { const k = i => cl((s-AP[i][0])/.85), on = i => s >= AP[i][0] && s < AP[i][0]+1.0; const PK = { me: [-.52,1.70,.2], md: [.40,2.16,.62] }, PD = { me: [-.56,1.75,.2], md: [.36,2.10,.55] }; let pk = PK, pd = PD, yk = 0;
-  const em = (n,L,w) => N.loc(n,L,w), W1 = (dx,dy,dz) => [MEIO[0]+dx,MEIO[1]+dy,MEIO[2]+dz];
-  if (on(0)) { const u = k(0), a = sin(min(1,u*1.6)*PI); pk = { ...PK, md: em('k',Kp,W1(-.12-.12*(1-a),.30*(1-a)+.05,.02)), rd: N.PALMA([1,.2,0],[-.2,0,1]), fd: .05 }; pd = { ...PD, md: em('d',Dp,W1(.12+.10*(1-a),.02,-.02)), rd: N.PALMA([-1,.2,0],[0,0,-1]), fd: .05 }; }
-  else if (on(1)) { const u = sv(k(1)); yk = 2*PI*u; pk = { ...PK, md: [.66,2.25,.45], me: [-.66,2.25,.45], fd: .2 }; pd = { ...PD }; }
-  else if (on(2)) { const u = k(2), a = sin(min(1,u*1.5)*PI); pk = { ...PK, md: em('k',Kp,W1(-.24-.14*(1-a),.12,-.04)), fd: 1 }; pd = { ...PD, md: em('d',Dp,W1(.24+.05*(1-a),.12,.04)), fd: 1 }; }
-  else if (on(3)) { const u = k(3), a = sin(min(1,u*1.5)*PI); pk = { ...PK, md: [.40,2.80,.62+.22*a], incl: 0, peito: [.0,2.70,.02+.10*a], giro: -.40*a, fd: 1 }; pd = { ...PD, md: [.40,2.80,.62+.22*a], giro: -.30*a, fd: 1 }; }
-  else if (on(4)) { const u = cl((s-AP[4][0])/1.8), a = sv(u*3), z = .16*sin(u*26)*(1-u); pk = { ...PK, md: em('k',Kp,W1(-.25+.30*u,.10+z,-.12)), rd: N.PALMA([1,.1+z*3,0],[0,0,1]), fd: .05 }; pd = PD; }
-  else if (s > 5.7) { pk = { ...PK, md: em('k',Kp,W1(mix(.05,-.25,sv(s-5.7)),.10,-.12)), rd: N.PALMA([1,.1,0],[0,0,1]), fd: .05 }; }
-  return [pk,pd,yk]; }
+// cada batida tem hora e lugar: as duas palmas chegam juntas no mesmo ponto, param um instante e so entao voltam
+const FRENTE = N.PALMA([0,1,.25],[0,.25,-1]), SOCO = N.PALMA([0,0,1],[0,1,0]), longe = (s,h,p = .07) => .27*sv(max(0,abs(s-h)-p)/.24);
+// maos dadas (palma com palma) no ponto C do mundo; a = inclinacao da linha das maos. Devolve { md, rd } de cada um
+export function dadas(Lk,Ld,C,a = 0,abre = 0) { const c = .15*cos(a), h = .15*sin(a), g = .048; return [{ md: N.loc('k',Lk,[C[0]-c-abre,C[1]-h,C[2]-g]), rd: N.PALMA([0,sin(a),cos(a)],[1,0,0]) },{ md: N.loc('d',Ld,[C[0]+c+abre,C[1]+h,C[2]+g]), rd: N.PALMA([0,-sin(a),cos(a)],[1,0,0]) }]; }
+export function aperto(t,s) { const PK = { me: [-.52,1.70,.2], md: [.40,2.20,.52], fe: .3, fd: .2 }, PD = { me: [-.56,1.75,.2], md: [.40,2.16,.50], fe: .3, fd: .2 };
+  const B = (h,y,dois) => { const d = longe(s,h), P = (n,L,l) => { const q = {}, e = l*(.06+d), z = dois ? .30 : 0; q.md = N.loc(n,L,[e,y+.10*d,3.4+l*z]); q.rd = FRENTE; q.fd = .04; if (dois) { q.me = N.loc(n,L,[e,y+.10*d,3.4-l*z]); q.re = FRENTE; q.fe = .04; } return q; }; return [{ ...PK, ...P('k',Kp,-1) },{ ...PD, ...P('d',Dp,1) }]; };
+  const soco = h => { const d = longe(s,h,.10), P = (n,L,l) => ({ md: N.loc(n,L,[l*(.235+d*.8),2.30,3.4]), rd: SOCO, fd: 1 }); return [{ ...PK, ...P('k',Kp,-1) },{ ...PD, ...P('d',Dp,1) }]; };
+  const peixe = () => { const u = s-5.05, k = sv(u/.4), a = .42*sin(u*11)*k*(1-.6*sv((u-1.2)/.5)), D = dadas(Kp,Dp,[0,2.12+.16*sv(u/1.6)+.03*sin(u*11+1.2),3.4],a,.30*(1-k)); return [{ ...PK, ...D[0], fd: .04 },{ ...PD, ...D[1], fd: .04 }]; };
+  // quadro a quadro: bate, gira, duas palmas, soco, peixinho; de uma para outra a mao viaja, sem pular
+  const T0 = [[-9,() => [PK,PD]],[.62,() => B(1.15,2.26)],[1.62,() => [{ ...PK, md: [.60,2.10,.45], me: [-.60,2.10,.45] },PD]],[2.90,() => B(3.40,2.26,1)],[3.85,() => soco(4.35)],[4.95,peixe]], y = 2*PI*sv((s-1.80)/1.0); let i = T0.findLastIndex(x => s >= x[0]); const A = T0[i][1](), k = i ? sv((s-T0[i][0]+.0)/.30) : 1; if (k >= 1) return [...A,y]; const Z = T0[i-1][1](); return [N.passa(Z[0],A[0],k),N.passa(Z[1],A[1],k),y]; }
 export const G = {
  b1: [(s,t) => { patio(t,[0,2,8],9,'manha'); const [L,p] = vai(s,[.3,13.5],[.0,4.6],-1,5.8); pz('k',t,L,{ ...p, lid: .18+pis(t) }); alu('a2',t,{ x: 5.6, z: 9.5, yaw: PI-.3 },{ ...andando(t*1.2,.9), cab: [0,0,0] }); alu('a5',t,{ x: -5.2, z: 11.0, yaw: PI-.6 },{ me: [-.5,2.6,.5] }); },Kam([1.4,2.9,3.4],[.2,2.7,13],34,{ p1: [1.4,2.8,-1.8], a1: [.0,2.6,5.4], df: .35 })],
  b2: [(s,t) => { patio(t); pz('k',t,K0); const k = sv((s-1.6)/1.5); E.pinta.push(g => { N.cheia(g,N.imagem('p5a'),s/3.9); if (k > 0) { g.globalAlpha = k; N.cheia(g,N.imagem('p5b'),s/3.9); g.globalAlpha = 1; } }); },Kam([0,3,12],[0,3,0],34)],

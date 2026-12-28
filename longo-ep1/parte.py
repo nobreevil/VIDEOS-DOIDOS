@@ -1,15 +1,18 @@
-# Uma maquina da fabrica (GitHub Actions) faz uma fatia do video: python3 parte.py <qual> <quantas> [todos | plano1,plano2,...]
+# Uma maquina da fabrica (GitHub Actions) faz uma fatia do video: python3 parte.py <qual> <quantas> [todos | checa | plano1,plano2,...]
 # Renderiza os quadros, troca os que sairam com triangulo perdido, limpa o capuz e grava pedacoNN.mp4
 import sys,os,json,subprocess,glob,shutil,numpy as np
 from PIL import Image
 i,n=int(sys.argv[1]),int(sys.argv[2]); QUAIS=sys.argv[3] if len(sys.argv)>3 else 'todos'; os.chdir(os.path.dirname(os.path.abspath(__file__))); Q='/tmp/qd'; os.makedirs(Q,exist_ok=True)
 S=json.load(open('falas.json'))['SC']; TOT=round(S[-1][2]*60); PL=[(x[0],max(0,round(x[1]*60)),min(TOT,round(x[2]*60))) for x in S]
-if QUAIS!='todos': so=QUAIS.split(','); F=[f for nm,a,b in PL if nm in so for f in range(a,b)]
+if QUAIS not in ('todos','checa'): so=QUAIS.split(','); F=[f for nm,a,b in PL if nm in so for f in range(a,b)]
 else: F=list(range(TOT))
 k=len(F); F=F[k*i//n:k*(i+1)//n]
 if not F: sys.exit(0)
 viz=sorted({g for f in F for g in (f-1,f,f+1) if 0<=g<TOT}); NP=str(os.cpu_count() or 4)
 def rende(L,out,np_=NP): subprocess.run(['node','render.js',out,','.join(map(str,L)),np_],check=True)
+if QUAIS=='checa': # so confere colisoes e anota o giro das maos, sem renderizar: pedacoNN.txt e maosNN.txt
+    f=','.join(map(str,F)); r=subprocess.run(['node','render.js','/tmp/cz',f,NP],env={**os.environ,'CHECA':'1'},capture_output=True,text=True); open(f'/tmp/pedaco{i:02d}.txt','w').write(r.stdout+r.stderr); print(r.stdout[-3000:])
+    subprocess.run(['node','render.js','/tmp/cz',f,NP],env={**os.environ,'MAOS':f'/tmp/pedaco{i:02d}.maos.txt'},check=True); sys.exit(0)
 rende(viz,Q); falta=[f for f in viz if not os.path.exists(f'{Q}/{f:05d}.jpg')]; assert not falta,falta[:9]
 # triangulo perdido: um bloco que pisca num quadro so. Refaz o quadro um tiquinho fora do tempo e fica com o melhor
 cortes={a for _,a,_ in PL}; le=lambda p,t:np.asarray(Image.open(p).convert('L').resize(t,Image.BOX),'int16'); M={f:le(f'{Q}/{f:05d}.jpg',(192,108)) for f in viz}; mal=[]

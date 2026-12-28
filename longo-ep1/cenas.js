@@ -1,9 +1,10 @@
 // O Garoto Que o Mundo Esqueceu, episodio 1. Este arquivo junta as cenas (c01.js a c10.js) e monta cada quadro
+import { carregaLetra } from './letreiro.js';
 import { iniciar, desenhar } from './motor.js'; import * as N from './nucleo.js';
 const { T, V, W, H, U, cfg, CAM, X, S, E, tempo, FPS, max, floor } = N, C = tempo.sc, DUR = C.at(-1)[7]; let C2, G2; const G = {};
 const ARQ = ['vit','vit2','fotos','c01','c02','c03','c04','c05','c06','c07','c08','c09','c10'];
-export const contatos = [['l.mao','celL',.14],['l.mao','foto',.14],['k.mao','foto',.14],['i.mao','foto',.14]].map(([quem,com,ate]) => ({ quem, com, ate }));
-export async function init() { iniciar(); E.sc = new T.Scene(); const f = new FontFace('Poppins','url(Poppins-ExtraBold.ttf)',{ weight: '800' }); await f.load(); document.fonts.add(f); C2 = document.createElement('canvas'); C2.width = W; C2.height = H; G2 = C2.getContext('2d');
+export const contatos = [['l.mao','celL',.14],['l.mao','foto',.14],['k.mao','foto',.14],['i.mao','foto',.14],['k.mao','pac',.10],['k.mao','bis',.10],['l.mao','bis',.10]].map(([quem,com,ate]) => ({ quem, com, ate }));
+export async function init() { iniciar(); E.sc = new T.Scene(); const f = new FontFace('Poppins','url(Poppins-ExtraBold.ttf)',{ weight: '800' }); await f.load(); document.fonts.add(f); await carregaLetra(); C2 = document.createElement('canvas'); C2.width = W; C2.height = H; G2 = C2.getContext('2d');
   for (const a of ARQ) { if (!C.some(c => c[3] === a)) continue; const m = await import('./'+a+'.js'); if (m.prepara) await m.prepara(); Object.assign(G,m.G); contatos.push(...(m.contatos||[])); } }
 export const total = () => Math.round(DUR*FPS); export const cena = n => { const L = C.filter(q => q[0] === n || q[3] === n); return L.flatMap(c => { const a = Math.ceil(c[6]*FPS-1e-6), b = Math.ceil(c[7]*FPS-1e-6); return [...Array(b-a).keys()].map(i => a+i); }); };
 export const ondeCena = () => C;

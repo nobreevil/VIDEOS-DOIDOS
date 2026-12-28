@@ -1,4 +1,5 @@
 // Base do episodio: relogios, poses, luzes prontas, camera, legenda. As cenas ficam em c01.js a c10.js
+import { pinca } from './mao.js';
 import { numera, cam as CAM, T, V, M, W, H, U, luz, olhar, cfg, movel, sombraFixa, K, mix, cl, sv, rnd } from './motor.js'; import * as P from './corpo.js'; import * as EL from './elenco.js'; import tempo from './tempo.js'; import { atua } from './atua.js'; import { cx, es, inst } from './pecas.js';
 export { CAM, T, V, M, W, H, U, luz, olhar, cfg, movel, sombraFixa, K, mix, cl, sv, rnd, P, tempo, cx, es, inst };
 export const { sin, cos, PI, max, min, abs, floor, exp, sqrt, hypot, pow } = Math, FPS = 60, pal = P.pal, Yv = V(0,1,0), fr = x => x-floor(x);
@@ -21,13 +22,13 @@ export const nuvem = (p,s,a = .3,cor = '255,246,232') => { if (s > .01 && a > .0
 export function pintaNev(g) { for (const [p,s,a,c] of E.NEV) { pv.copy(p).project(CAM); if (pv.z > 1) continue; const x = (pv.x*.5+.5)*W, y = (.5-pv.y*.5)*H, R = s*H/(2*Math.tan(CAM.fov*PI/360)*CAM.position.distanceTo(p)); const q = g.createRadialGradient(x,y,0,x,y,R); q.addColorStop(0,`rgba(${c},${a})`); q.addColorStop(.45,`rgba(${c},${a*.55})`); q.addColorStop(1,`rgba(${c},0)`); g.fillStyle = q; g.beginPath(); g.arc(x,y,R,0,7); g.fill(); } }
 export const tela2 = p => { pv.set(...p).project(CAM); return [(pv.x*.5+.5)*W,(.5-pv.y*.5)*H,pv.z]; };
 // ---- poses
-const CUR = n => X[n].k.cur, FAS = {}, fase = n => FAS[n] ??= [...n].reduce((a,c) => a*31+c.charCodeAt(0),7)%17*.7;
+const CORPO = {}, CUR = n => X[n].k.cur, FAS = {}, fase = n => FAS[n] ??= [...n].reduce((a,c) => a*31+c.charCodeAt(0),7)%17*.7;
 export function pz(n, t, L = {}, p = {}, v = 1) { const g = quem(n), f = n === 'k' ? 0 : fase(n), a = sin(t*1.25+f), b = sin(t*1.25+f-.55), r = sin(t*2.0+f), h = (q,k) => q && soma(q,[.018*sin(t*1.9+f+k)*v,(.014*sin(t*2.3+f*2+k)+.010*r)*v,.016*sin(t*1.6+k)*v]), cab = p.cab||[0,0,0]; g.visible = true;
   const D = { ...CARA, hip: [.045*a*v,1.70-.012*abs(a),0], peito: [.02*b*v,2.68+.012*r,.02], incl: .10*a*v, omb: -.05*b*v, giro: .05*sin(t*.8+f)*v, quad: .03*a*v, sobe: [.15*r,.15*r], cw: (.28*sin(t*3.1+f)+.12*sin(t*5.7))*v, ch: .06*sin(t*4.3)*v, ...(g.jeito||{}) }, P1 = { ...L, ...p }, R = {}; for (const n of [...LISTA,...NUM]) R[n] = resolve(P1[n],D[n]);
   const u = { ...D, ...P1, ...R, me: h(p.me||[-.55,1.62,.16],1), md: h(p.md||[.55,1.62,.16],2.4), cab: [cab[0]+.022*r*v,cab[1]+.045*sin(t*.9+f)*v,cab[2]+.028*b*v] }, so = +(p.solto||0), an = +(p.anda||0);
   // a boca acompanha a voz mesmo quando a cena nao pediu; o resto da atuacao esta em atua.js
   if (v > 0) { const a = max(env(n,t),n === 'l' ? env('v',t) : 0); if (a > .02) { const m = fala(n === 'l' && env('v',t) > env('l',t) ? 'v' : n,t,u.boca[1]); u.boca = [max(u.boca[0],m[0]),u.boca[1],max(u.boca[2],min(m[2],.56)),u.boca[3]||0]; } }
-  const perto = (q,l) => q ? 1-sv((hypot(q[0]-l*.55,q[1]-1.62,q[2]-.16)-.10)/.22) : 1, w = atua(n,real(t),u,so,so > 0 ? [1,1] : [perto(p.me,-1)*(1-an),perto(p.md,1)*(1-an)],v*(p.calmo ?? 1)*mix(1,.3,sv((max(p.me?.[1]||0,p.md?.[1]||0)-3.0)/.4))); if (p.hip) w.hip = u.hip;
+  const perto = (q,l) => q ? 1-sv((hypot(q[0]-l*.55,q[1]-1.62,q[2]-.16)-.10)/.22) : 1, w = atua(n,real(t),u,so,so > 0 ? [1,1] : [perto(p.me,-1)*(1-an),perto(p.md,1)*(1-an)],v*(p.calmo ?? 1)*mix(1,.3,sv((max(p.me?.[1]||0,p.md?.[1]||0)-3.0)/.4)),CORPO[n] ??= { om: g.k.om, ba: g.k.ba, fol: g.k.fol, kc: g.k.kc, brl: g.k.brl||1 }); if (p.hip) w.hip = u.hip;
   g.pose(g.ult = w); g.updateMatrixWorld(true); return g; }
 export const mw = (n,l,d = [0,0,0]) => { const g = X[n], m = l > 0 ? g.md : g.me; return g.localToWorld(V(m[0]+d[0],m[1]+d[1],m[2]+d[2])).toArray(); };
 export const loc = (n,L,w) => { const g = quem(n); g.position.set(L.x||0,L.y||0,L.z||0); g.rotation.set(L.rx||0,L.yaw||0,L.rola||0,'YXZ'); g.updateMatrixWorld(true); const v = g.worldToLocal(V(...w)); return [v.x,v.y+CUR(n),v.z]; };
@@ -84,6 +85,12 @@ export const Kam = (p0,a0,l,o = {}) => (s,t) => { let u = cl((s-(o.t0||0))/((o.t
 // objeto na mao: off e giro no espaco do corpo de quem segura (g.pose ja aplicada)
 const qs = new T.Quaternion(), qe = new T.Euler();
 export const segura = (o,n,lado,off = [0,0,0],rot = [0,0,0]) => { const g = X[n], h = g.o.maos[lado]; o.position.copy(g.localToWorld(g.worldToLocal(h.localToWorld(V(0,-.02,.12))).add(V(...off)))); o.quaternion.copy(g.getWorldQuaternion(qs)).multiply(new T.Quaternion().setFromEuler(qe.set(...rot))); return o; };
+// PEGADA de verdade: o objeto fica preso entre o polegar e o indicador e acompanha o giro da mao, entao nunca atravessa os dedos.
+// pegada(lado, sai, frente, z): giro da mao para o objeto sair no rumo "sai" com o indicador do lado "frente" (espaco do corpo)
+const LP = [1,-1], pin = {}, garra = (lado,z) => pin[lado+'|'+z] ??= (() => { const q = pinca(LP[lado],z), n = V(...q.n), s = V(...q.meio).sub(V(0,-.03,.09)); s.addScaledVector(n,-s.dot(n)).normalize(); return { m: V(...q.meio), n, s, t: V().crossVectors(s,n) }; })();
+export const pegada = (lado,sai,frente,z = .47) => { const g = garra(lado,z), n = V(...frente).normalize(), s = V(...sai); s.addScaledVector(n,-s.dot(n)).normalize(); const R = new T.Matrix4().makeBasis(n,s,V().crossVectors(n,s)).multiply(new T.Matrix4().makeBasis(g.n,g.s,V().crossVectors(g.n,g.s)).transpose()); return P.pal(V(0,0,1).transformDirection(R).toArray(),V(0,1,0).transformDirection(R).toArray()); };
+// pega(objeto, quem, lado, { z: dedos, raio: do centro a beira presa, eixo: 'y' (cabo ou disco) ou 'x' (lateral), vira }): encaixa o objeto na pinca
+export const pega = (o,quemE,lado,{ z = .47, raio = 0, eixo = 'y', vira = 1, sobe = 0, frente = 1 } = {}) => { const h = X[quemE].o.maos[lado], g = garra(lado,z), nz = g.n.clone().multiplyScalar(frente), s = g.s.clone(); const y = eixo === 'y' ? s.clone().multiplyScalar(vira) : V().crossVectors(nz,s.clone().multiplyScalar(vira)), x = eixo === 'y' ? V().crossVectors(y,nz) : s.clone().multiplyScalar(vira); const m = g.m.clone().addScaledVector(s,raio/h.scale.x).addScaledVector(y,sobe); h.updateWorldMatrix(true,false); o.position.copy(h.localToWorld(m)); o.quaternion.copy(h.getWorldQuaternion(qs)).multiply(new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(x,y,nz))); return o; };
 // passo de quem anda de verdade: x/z andam v por segundo e a perna acompanha
 // corrida com passada menor: com perna curta, a perna de apoio alcanca o chao o passo todo
 export const correndo = (d,L) => { const p = P.corrida(d,L); for (const n of ['pe','pd']) { p[n][1] *= .9; p[n][2] *= .6; } p.anda = 1; return p; };

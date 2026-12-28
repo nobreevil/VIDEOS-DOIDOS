@@ -1,0 +1,35 @@
+# Mede a velocidade do render em tipos diferentes de maquina. Temporario.
+name: medida
+on:
+  push:
+    branches: [claude/project-thread-h4wcnk]
+    paths: [.github/workflows/medida.yml]
+permissions:
+  contents: read
+jobs:
+  mede:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { so: ubuntu-24.04-arm, gpu: '', np: 4 }
+          - { so: ubuntu-latest, gpu: '', np: 2 }
+          - { so: macos-15, gpu: metal, np: 1 }
+          - { so: macos-15, gpu: metal, np: 3 }
+    runs-on: ${{ matrix.so }}
+    timeout-minutes: 15
+    env:
+      NM: ${{ github.workspace }}/vd/node_modules
+      NODE_PATH: ${{ github.workspace }}/vd/node_modules
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: longo-ep1, fetch-depth: 1 }
+      - run: |
+          mkdir -p vd && cd vd && npm init -y >/dev/null && npm i three@0.188.0 playwright >/dev/null
+          npx playwright install --with-deps chromium-headless-shell chromium >/dev/null
+      - run: |
+          uname -a; time node longo-ep1/render.js /tmp/m0 5000 ${{ matrix.np }}
+          time node longo-ep1/render.js /tmp/m 300,2860,4450,4451,4452,4453,9000,12000,15000,17000,20000,24600,24601,24602,24603,28000 ${{ matrix.np }}
+        env: { GPU: '${{ matrix.gpu }}' }
+      - uses: actions/upload-artifact@v4
+        with: { name: 'm-${{ matrix.so }}-${{ matrix.np }}', path: /tmp/m, retention-days: 1 }
