@@ -23,8 +23,8 @@ for i,a,b,q in D['F']:
     elif q!='kp':
         c=next(c for n,s,e,c,*_ in D['SC'] if s<=a<e); g=AMB.get(c)
         if g: y=sala(y,*g)
-    add(y,a,1.12 if q=='i' else .95)
-VZ=L.copy(); c_=np.concatenate([np.zeros(7200),VO,np.zeros(7201)]).cumsum(); du=(c_[14400:]-c_[:-14400])[:len(L)]/14400; du=1-.73*np.minimum(1,du*7)
+    add(y,a,1.18 if q=='i' else 1.05)
+VZ=L.copy(); c_=np.concatenate([np.zeros(7200),VO,np.zeros(7201)]).cumsum(); du=(c_[14400:]-c_[:-14400])[:len(L)]/14400; du=1-.82*np.minimum(1,du*8)
 M={n:le(n) for n in ('misterio','escola','casa','torre')}
 for n in M: M[n]/=np.percentile(np.abs(M[n]),99.5)/.62
 def nivel(x):  # trecho fraco da musica sobe e trecho forte desce, para nunca parecer que o som sumiu

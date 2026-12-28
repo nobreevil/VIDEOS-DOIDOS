@@ -31,8 +31,8 @@ jobs:
           gh release create "render-${{ github.run_id }}" --repo "$GITHUB_REPOSITORY" --draft --title "temporario render" --notes "Pedacos do render. Apagar depois de baixar."
   render:
     needs: prepara
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       max-parallel: 20
