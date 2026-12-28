@@ -99,6 +99,10 @@ a=mix(a,cor2,step(.5,fract(vL.x*par.x)));
 // vidro: reflexo do ceu, faixa diagonal e cortina
 {vec2 q=vec2(vL.x,vL.y);a=mix(cor,cor2,smoothstep(-.8,.8,q.y+q.x*.25));float d=q.x*.8+q.y+h3(floor(vW*.21))*0.;float s=smoothstep(.02,.03,abs(d-.12)-.10)*1.;a=mix(vec3(.80,.91,1.),a,mix(.55,1.,s));a=mix(vec3(.80,.91,1.),a,mix(.7,1.,smoothstep(.02,.03,abs(d+.22)-.035)));float cu=abs(q.x)-(.36+.10*sin(q.y*2.2+1.6));vec3 cc=mix(vec3(.96,.90,.80),vec3(.82,.74,.68),step(.5,fract(q.x*9.)));a=mix(a,cc,smoothstep(0.,.012,cu)*.85);float me=min(abs(q.x),abs(q.y-.12));float ac=noite*step(.42,h3(floor(vW*vec3(.42,.38,.1))+3.));vec3 lz=mix(vec3(1.,.62,.26),vec3(1.,.80,.48),smoothstep(-.7,.6,q.y))*(1.-.35*smoothstep(0.,.012,cu));a=mix(a*(1.-.75*noite),lz,ac);e=mix(e,1.35,ac);e*=1.-.9*noite*(1.-ac);a=mix(vec3(.95,.91,.83),a,smoothstep(.026,.032,me));e*=smoothstep(.026,.032,me);}
 #endif
+#if TIPO==64
+// meteoro: pedra escura com rachaduras de lava que pulsam. par: escala, brilho
+{vec3 w0=vL*par.x+vec3(ns(vL*3.+2.),ns(vL*3.+6.),ns(vL*3.+11.))*.35;float q=min(abs(ns(w0)-.5),abs(ns(w0*1.7+7.)-.5)*.75),g=ns(vL*4.1+9.);float k=smoothstep(.040+.02*g,.008,q),h=smoothstep(.17,.0,q);a=mix(cor,cor2,.2+.7*fb(vL*6.));a=mix(a,vec3(.72,.16,.05),h*.55);a=mix(a,mix(vec3(1.,.30,.04),vec3(1.,.78,.26),k*k),k);e=max(e,par.y*k);}
+#endif
 #if TIPO==44
 // folhagem: tufos de folha em tres tons
 {vec3 q=vL*par.x;float n1=ns(q*2.3),n2=ns(q*9.),n3=ns(q*vec3(19.,14.,19.));float g=N.y*.42+n1*.55+(n2-.5)*.55+(n3-.5)*.35;a=mix(cor2,cor,smoothstep(.20,.26,g));a=mix(a,min(vec3(1),cor*1.25+vec3(.05,.07,0.)),smoothstep(.62,.68,g));}
@@ -110,7 +114,7 @@ float bl=smoothstep(.105,.02,length(vec2(ax-.25,(p.y-.15)*1.4)));a=mix(a,cor2,bl
 if(fx[1].w>.75){float hc=smoothstep(.006,.003,abs(fract((ax+(p.y-.155)*.35)*26.)-.5)/26.)*step(abs(ax-.262),.055)*step(abs(p.y-.155),.022);a=mix(a,cor2*.7,hc*.8);}
 float pl0=fx[4].x;if(pl0>0.){a=mix(a,vec3(.66,.78,.93),pl0*.8*smoothstep(-.35,.75,p.y));float ris=smoothstep(.16,.10,abs(fract(p.x*17.)-.5))*smoothstep(.50+.07*sin(floor(p.x*17.)*2.4),.72,p.y);}
 if(fx[4].z>0.){float d=smoothstep(.006+aa,.006,abs(length(vec2(ax-.10,(p.y-.02)*.8))-.135))*step(ax,.24)*step(.12,ax)*step(-.05,p.y)*step(p.y,.13);d=max(d,smoothstep(.005+aa,.005,abs(length(vec2(ax-.18,p.y-.36))-.185))*step(p.y,.215)*step(abs(ax-.18),.08));a=mix(a,a*vec3(.72,.58,.56),d*fx[4].z);}
-if(fx[5].x>0.){float m=length((p-vec2(0.,.040))/vec2(.130,.070)),li=mix(.035,.40,smoothstep(.19,.40,ax))+.012*sin(ax*90.);float bb=smoothstep(-aa,aa,li-p.y)*smoothstep(1.-aa*9.,1.+aa*9.,m);a=mix(a,cb*(.92+.2*step(.5,ns(vec3(p.x*60.,p.y*9.,1.)))),bb);}
+if(fx[5].x>0.&&fx[5].x<.9){float my=p.y-par.y,bq=smoothstep(.17,-.05,my-smoothstep(.12,.42,ax)*.16)*smoothstep(.55,.40,ax);a=mix(a,cb,bq*fx[5].x*(.8+.4*ns(vec3(p.x*230.,p.y*170.,1.))));float sm=smoothstep(.022,.0,abs(ax-.105-.32*max(0.,.11-my)))*smoothstep(-.02,.03,my)*smoothstep(.17,.10,my);a=mix(a,a*vec3(.80,.66,.62),sm*.55);}else if(fx[5].x>0.){float m=length((p-vec2(0.,.040))/vec2(.130,.070)),li=mix(.035,.40,smoothstep(.19,.40,ax))+.012*sin(ax*90.);float bb=smoothstep(-aa,aa,li-p.y)*smoothstep(1.-aa*9.,1.+aa*9.,m);a=mix(a,cb*(.92+.2*step(.5,ns(vec3(p.x*60.,p.y*9.,1.)))),bb*min(1.,fx[5].x));}
 float es=fx[4].y,ar=fx[1].z;vec2 q=vec2(ax-.168,p.y-.352);q.y-=q.x*.06;if(par.x>1.5)q.y+=9.;float w=.092*es*mix(1.,ar,.35),h=.098*es*ar,x=clamp(q.x/w,-1.,1.),rr=abs(x);
 float U0=h*.9*pow(max(0.,1.-pow(rr,2.5)),.58)+.012*x*(1.+fx[2].w),Lo=-h*.8*pow(max(0.,1.-pow(rr,2.8)),.66)+.008*x;float an=fx[1].y;float tp=mix(U0,Lo+.004,fx[0].z);if(an>0.)tp=min(tp,mix(h*2.,h*(.30+.62*x),an));else tp=min(tp,mix(h*2.,h*(.36-.62*x),-an));tp=max(tp,Lo);float bt=min(tp,mix(Lo,U0,fx[0].w*.75));
 float dn=step(abs(q.x),w)*smoothstep(-aa,aa,tp-q.y)*smoothstep(-aa,aa,q.y-bt);
@@ -148,6 +152,10 @@ vec3 N2=relevoN(normalize(vN),hh,.42);float li=clamp(dot(N2,normalize(vec3(-.55,
 #if TIPO==20
 {vec3 d=normalize(vL);float h=clamp(d.y,-.3,1.);vec3 lo=pow(cor2,vec3(2.2)),hi=pow(cor,vec3(2.2));a=mix(lo*1.25,hi*1.15,smoothstep(-.10,.40,h));a=mix(a,lo*vec3(1.35,.85,.62)*1.3,smoothstep(.16,-.10,h)*.7);float su=max(dot(d,kDir),0.);a+=vec3(1.,.55,.22)*(.55*pow(su,6.)+1.2*pow(su,60.))+vec3(1.,.82,.55)*14.*smoothstep(.9988,.9994,su);
 vec3 q=vec3(atan(d.x,-d.z)*2.3+time*.004,d.y*7.5,1.);float w=fb(q*.8+7.);q.xy+=w*.55;float n=fb(q)*.62+fb(q*3.3+3.)*.27+ns(q*13.)*.11;vec3 o2=q+vec3(kDir.x*.20,.26,0.);float n2=fb(o2)*.62+fb(o2*3.3+3.)*.27+ns(o2*13.)*.11;float th=.46+.30*smoothstep(.10,.75,d.y);float m=smoothstep(th,th+.13,n);float li=smoothstep(-.10,.12,n-n2);vec3 cc=mix(vec3(.46,.36,.58),vec3(1.75,1.15,.78),li)+vec3(.9,.45,.18)*pow(su,5.)*(1.-m*.6);a=mix(a,cc,m*smoothstep(-.10,.06,d.y)*smoothstep(.85,.40,d.y)*.92);oC=vec4(a,1);oN=vec4(.5,.5,.5,0);return;}
+#endif
+#if TIPO==63
+// ceu de Marte: rosa-poeira embaixo, escuro com estrelas em cima, sol pequeno e azulado
+{vec3 d=normalize(vL);float h=clamp(d.y,-.2,1.);a=mix(vec3(.95,.46,.24),vec3(.48,.20,.17),smoothstep(-.02,.30,h));a=mix(a,vec3(.075,.035,.075),smoothstep(.22,.80,h));vec3 q=d*80.;vec3 c0=floor(q);float s=h3(c0);a+=vec3(1.,.9,.85)*step(.965,s)*smoothstep(.28,.0,length(fract(q)-.5))*smoothstep(.25,.6,h)*1.1;float su=max(dot(d,kDir),0.);a+=vec3(.55,.62,.75)*(.40*pow(su,24.)+.9*pow(su,300.))+vec3(6.)*smoothstep(.9994,.9997,su);float n=fb(vec3(d.xz*3./(d.y+.30)+time*.01,2.));a=mix(a,vec3(1.,.60,.38),smoothstep(.52,.80,n)*.22*smoothstep(.0,.15,h));oC=vec4(a,1);oN=vec4(.5,.5,.5,0);return;}
 #endif
 #if TIPO==30
 a=texture(tex,vU).rgb;
