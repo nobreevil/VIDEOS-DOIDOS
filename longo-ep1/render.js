@@ -13,7 +13,7 @@ async function abre() {
   const b = await chromium.launch({ args: ['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'] }), p = await b.newPage();
   p.on('console',m => { if (m.type() === 'error') console.log(m.text().slice(0,1500)); }); p.on('requestfailed',r => console.log('FALHOU',r.url())); p.on('response',r => { if (r.status() > 399) console.log(r.status(),r.url()); });
   p.on('pageerror',e => { console.log('ERRO',e.message); process.exit(1); });
-  await p.goto(`http://localhost:${s.address().port}/`); await p.waitForFunction('window.ok',null,{ timeout: 120000 });
+  await p.goto(`http://localhost:${s.address().port}/?esc=${process.env.ESC||1}`); await p.waitForFunction('window.ok',null,{ timeout: 120000 });
   if (BRACO) await p.evaluate('globalThis.SO_BRACO=1');
   return p;
 }
