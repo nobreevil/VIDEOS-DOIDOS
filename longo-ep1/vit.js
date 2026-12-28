@@ -1,0 +1,6 @@
+// vitrine: so para olhar os personagens de perto
+import { X, S, E, M, T, U, cfg, pz, cam1, LUZ, ceu, coisa, cx, sin, fala } from './nucleo.js';
+const chao = () => coisa('vchao',sc => { const g = new T.Group(); cx(g,M('#b99a86',{ t: 2, c2: '#a5857a', p: [.8,.8,0,0] }),[0,-.1,0],[60,.2,60]); return g; },{ movel: false, semS: true });
+const mostra = (L,L2) => [(s,t) => { chao(); ceu(); LUZ.dia([0,2.2,0],7); L.forEach((n,i) => { pz(n,t,{ x: (i-(L.length-1)/2)*2.1, z: 0, yaw: 0 },L2?.[n]||{}); }); },() => cam1(0,[0,3.1,11.5],[0,3.1,11.5],[0,2.35,0],[0,2.35,0],32,.1)];
+const perto = (n,yaw,p = {},z = 4.6,y = 3.3) => [(s,t) => { chao(); ceu(); LUZ.dia([0,2.2,0],7); if (n === 'i' && p.capuz) X.i ? X.i.capuz(...p.capuz) : 0; const g = pz(n,t,{ yaw },p); if (p.capuz) g.capuz(...p.capuz); },() => cam1(0,[0,y+.1,z],[0,y+.1,z],[0,y,0],[0,y,0],32,.1)];
+export const G = { v1: mostra(['k','l','d','m','i']), v2: mostra(['p','a0','a1','a2','a3','a4','a5'].slice(0,5)), v3: mostra(['a3','a4','a5','kp','ip']), v4: perto('l',.2), v5: perto('l',2.6,{},7,2.4), v6: perto('d',-.2), v7: perto('m',.15), v8: perto('i',.1,{ capuz: [true,true] },7,2.6), v9: perto('i',-.2,{ capuz: [false,false] }), v10: perto('k',2.7,{ me: [-.6,2.3,.6] },7,2.4) };
