@@ -18,14 +18,14 @@ const G = {
   duas: { a: { m: [.52,2.30,.76], q: [[-.10,.25,1],[1,-.1,.05]], f: .10 }, b: { m: [.52,2.26,.74], q: [[-.10,.25,1],[1,-.1,.05]], f: .10 }, bate: 1.3 },
   voce: { a: { m: [.40,2.42,.96], q: [[-.05,.10,1],[.25,-1,.1]], f: .10 } },
   aponta: { a: { m: [.40,2.52,.94], q: [[-.05,.12,1],[.15,1,.0]], f: 'aponta' } },
-  eu: { a: { m: [.17,2.30,.60], q: [[-1,.30,-.10],[.15,.25,1]], f: .16 } },
+  eu: { a: { m: [.26,2.30,.67], q: [[-1,.30,-.10],[.15,.25,1]], f: .16 } },
   abre: { a: { m: [.98,2.28,.52], q: [[.75,.22,.8],[.1,-1,.2]], f: .04 }, b: { m: [.98,2.24,.50], q: [[.75,.22,.8],[.1,-1,.2]], f: .04 } },
   duvida: { a: { m: [.86,2.36,.46], q: [[.85,.25,.55],[.0,-1,.25]], f: .10 }, b: { m: [.86,2.32,.46], q: [[.85,.25,.55],[.0,-1,.25]], f: .10 }, sobe: 1.6, sobr: .5 },
   duvida1: { a: { m: [.80,2.20,.50], q: [[.8,.2,.6],[.0,-1,.2]], f: .12 }, sobe: .9 },
   nega: { a: { m: [.52,2.44,.74], q: [[-.05,1,.35],[.05,-.3,-1]], f: .06 }, vai: .22 },
   dedo: { a: { m: [.50,2.60,.70], q: [[-.05,1,.25],[.10,-.25,-1]], f: 'aponta' }, bate: .8 },
   punho: { a: { m: [.52,2.42,.74], q: [[-.2,.75,.7],[.8,.2,-.4]], f: .95 }, bate: 1.4 },
-  coracao: { a: { m: [.10,2.34,.62], q: [[-1,.25,-.05],[.1,.2,1]], f: .18 }, b: { m: [.16,2.20,.64], q: [[-1,.25,-.05],[.1,.2,1]], f: .18 } } };
+  coracao: { a: { m: [.20,2.34,.68], q: [[-1,.25,-.05],[.1,.2,1]], f: .18 }, b: { m: [.24,2.18,.70], q: [[-1,.25,-.05],[.1,.2,1]], f: .18 } } };
 const REGRA = [[/coração|gosta|gostei|amo|mãe|filho/i,['coracao','eu']],[/ninguém|nunca|não existe|não foi|não lembro|não é resposta|não dá|azar/i,['nega']],[/tudo|todas|todo|todos|gente|prazer|caraca|vivo|entra/i,['abre']],[/oito|essa também|esse|alguém|secreto|ontem|uma vez|isso não/i,['dedo','corta']],[/[?]/,['duvida','duvida1']],[/você|seu|sua|te |olha/i,['voce','aponta']],[/\beu\b|\bme\b|\bmim\b|sou/i,['eu','explica']],[/!/,['punho','abre']]], RESTO = ['explica','corta','duas','explica'];
 const FR = {}; // frases de cada um, com as silabas fortes
 const lista = n => tempo.leg.filter(l => (VOZ[n]||[]).includes(l[3])).flatMap(([tx,a,b,q]) => { // frase comprida vira dois ou tres gestos, trocando no espaco entre palavras
@@ -53,7 +53,7 @@ export function atua(n, r, p, solto, livre, v = 1) {
     if (g) { sobe = mix(sobe,g.sobe||0,k)*(1-vai); sobr += (g.sobr||0)*k*(1-vai); } }
   // quem pensa inclina a cabeca; quem escuta concorda e reage no fim da frase do outro
   let ol = 0, pis = 0; if (n === 'k') for (const h of pensa()) if (r > h.a-.1 && r < h.b+.5) { const k = mola(r-h.a+.1,9,.8)*(1-sv((r-h.b)/.45)); cab = mis(cab,h.cab,k*.8); ol += h.ol*k*sv(cl((h.b-r)/.3+.2)); pis = max(pis,sin(Math.PI*cl((r-h.b+.12)/.22))); }
-  if (!fala) for (const l of outras()) { if ((VOZ[n]||[]).includes(l[3]) || r < l[1] || r > l[2]+1.2) continue; const q = rnd(hash(l[0]+n)), x = r-l[2]+.15; if (q() < (n === 'k' ? .35 : .65) && x > 0) cab[0] += .10*CB*(sino(x-.18,.10)-.4*sino(x-.02,.08)+.6*sino(x-.52,.10)); pis = max(pis,sin(Math.PI*cl((r-l[1]-.25)/.20))); sobr += .25*CB*sino(r-l[1]-.35,.25); }
+  const ouve = 1-cl(fala*3); if (ouve > 0) for (const l of outras()) { if ((VOZ[n]||[]).includes(l[3]) || r < l[1] || r > l[2]+1.2) continue; const q = rnd(hash(l[0]+n)), x = r-l[2]+.15; if (q() < (n === 'k' ? .35 : .65) && x > 0) cab[0] += ouve*.10*CB*(sino(x-.18,.10)-.4*sino(x-.02,.08)+.6*sino(x-.52,.10)); pis = max(pis,ouve*sin(Math.PI*cl((r-l[1]-.25)/.20))); sobr += ouve*.25*CB*sino(r-l[1]-.35,.25); }
   const o = { ...p }; o.cab = so(p.cab,cab.map(z => z*v)); o.hip = so(p.hip,[qx*v,0,0]); o.peito = so(p.peito,[(qx*.5+inc*.10)*v,-.012*ped*v,(fz+.018*ped)*v]); o.incl = (+p.incl)+qx*1.1*v; o.omb = (+p.omb)-inc*.35*v; o.giro = (+p.giro)+gir*v; o.sobr = so(p.sobr,[sobr*CB*v,0]); if (sobe) o.sobe = so(p.sobe,[sobe*v,sobe*v]); if (ol) o.olhar = so(p.olhar,[ol*v,0]); if (pis > 0) o.lid = mix(+p.lid,1,pis*.95);
   [['me','re','fe',0],['md','rd','fd',1]].forEach(([a,b,c,i]) => { const w = livre[i]; if (w <= 0) return; const m = M[i], l = i ? 1 : -1, base = solto === 1 ? mis([p[a][0]*l,p[a][1],p[a][2]],m.m,m.w) : m.m, al = [base[0]*l,base[1],base[2]]; if (m.w < 1) { al[0] += qx*.9*(1-m.w); al[2] += gir*l*-.22*(1-m.w); }
     o[a] = mis(p[a],al,w); if (m.q && m.w > .02 && w > .5) { if (m.w > .55) o[b] = m.q; else { o[b] = m.q; o['_'+b] = m.w; } } if (w > .5 && (solto !== 1 || m.w > .4)) o[c] = m.f; });
