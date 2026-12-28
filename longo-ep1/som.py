@@ -192,7 +192,7 @@ gente(S('h1'),S('h3',.6),.07); palmas(S('h1'),S('h2'),.05); morde(S('h1',2.8)); 
 range_(S('h2',.6),S('h3',1.7),.17,85); grave(S('h2',.75),.6); toc(S('h2',.75),.5); lata(S('h2',1.3),.3); grito(S('h3',.4),S('h3',1.7),.09); lata(S('h3',.9),.35); motor(S('h3',.2),S('h3',1.7),.28,.03,.8)
 anda('h4',0,4.2,.16,.42); anda('h6',0,3.2,.14,.42,.25); [caixa(S('h6',.15+k*1.208),.35) for k in range(3)]; [caixa(S('h5',o),.16) for o in (.12,2.0)]
 grave(S('h7',.1),.35); pano(S('h13',.7),.06); pano(S('h13',2.9),.06); pano(S('h13',5.1),.06); grave(S('h14',.05),.35); grave(S('h15',.05),.35); crec(S('h17',2.0),.05); anda('h18',0,2.8,.12,.42,.4)
-for n in ('h19','h20','h21'): liso(S(n),J[n],60,420,.12,.1,.1); anda(n,0,2.8,.14,.26); [borracha(S(n,.3+k*.7),.05) for k in range(4)]; [lata(S(n,.2+k*.9),.05) for k in range(3)]
+for n in ('d7','h19','h20','h21'): liso(S(n),J[n],60,420,.12,.1,.1); anda(n,0,2.8,.14,.26); [borracha(S(n,.3+k*.7),.05) for k in range(4)]; [lata(S(n,.2+k*.9),.05) for k in range(3)]
 crec(S('h22',.4),.10); pano(S('h22',.7),.04); anda('h23',0,4.4,.14,.46); toc(S('h24',.85),.12); botao(S('h25',2.4),.26)
 # ---- 9: a queda
 motor(S('i1',.8),S('i1',1.4),.4,.02,.02); grito(S('i1',.8),S('i1',2.4),.05); grave(S('i1',1.35),1.2); trovao(S('i1',1.35),1.0,3.0); splash(S('i1',1.42),1.0); lata(S('i1',1.37),.9); lata(S('i1',1.5),.6); estouro(S('i1',1.36),.6); chuva(S('i1',1.5),J['i1']+.5,.75,.1,.6); [prato2(S('i1',1.6+rg.uniform(0,1.6)),.08,k,rg.uniform(-.6,.6)) for k in range(12)]

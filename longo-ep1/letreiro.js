@@ -25,3 +25,4 @@ export function abertura(g,s) { const some = 1-sv((s-4.35)/.4); if (some <= 0) r
   li(C,x+3,640,.62); li(D,x-2,884,.80);
   const e = sv((s-1.25)/.35)*some; if (e > 0) { g.save(); g.globalAlpha = e; g.font = F(54); g.letterSpacing = '6px'; const w = g.measureText('EPISÓDIO 1').width; g.fillStyle = '#19c3b8'; g.beginPath(); g.roundRect(x,136,w+58,82,41); g.fill(); g.fillStyle = '#ffffff'; g.textBaseline = 'middle'; g.fillText('EPISÓDIO 1',x+32,180); g.restore(); } g.restore(); }
 export function fim(g,s,a) { const A = placa('CONTINUA…',230,['#ffe680','#ffab1f']), B = placa('FIM DO EPISÓDIO 1',84); poe(g,A,W/2-A.w/2,H/2+40,a); poe(g,B,W/2-B.w/2,H/2+190,a*sv((s-.9)/.4)); }
+export const escreve = (g,tx,x,y,s,cor) => poe(g,placa(tx,s,cor),x,y);
