@@ -1,6 +1,7 @@
 // uso: node render.js <pasta_saida> [f1,f2,... | cena1,cena2 | todos] [processos]
 // O detector de colisoes (colisao.js) roda sempre antes. Em cena inteira ou 'todos', colisao na tela barra o render.
 //   CHECA=1        so confere, sem renderizar (tambem roda a checa() do cenas.js, se existir)
+//   MAOS=arquivo   so grava o giro das maos de cada quadro, para o alisa_maos.py
 //   MESMO_ASSIM=1  renderiza mesmo com colisao
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
 const D = __dirname, N = process.env.NM || path.join(D,'node_modules'), [,,OUT,FR = 'todos',NP = '3'] = process.argv, { CHECA, MESMO_ASSIM, BRACO, PLANOS } = process.env;
@@ -36,6 +37,7 @@ async function confere(paginas,quadros) {
   const t0 = Date.now(), fim = c => { console.log('segundos',(Date.now()-t0)/1000); process.exit(c); }, paginas = await Promise.all([...Array(+NP)].map(abre)), p = paginas[0];
   if (PLANOS) { for (const n of ['vila','escola','casa','praca','rua','velha']) for (const l of await p.evaluate(n => X.coplana(n),n)) console.log(l); process.exit(0); }
   const total = await p.evaluate('X.total()'), avulsos = /^\d/.test(FR), quadros = FR === 'todos' ? [...Array(total).keys()] : avulsos ? FR.split(',').map(Number) : (await Promise.all(FR.split(',').map(c => p.evaluate(c => X.cena(c),c)))).flat();
+  if (process.env.MAOS) { const l = []; await cada(paginas,quadros,async (p,f) => { l.push(...await p.evaluate(f => X.maos(f),f)); }); fs.writeFileSync(process.env.MAOS,l.map(x => JSON.stringify(x)).join('\n')); fim(0); }
   if (CHECA && await p.evaluate('!!X.checa')) { await Promise.all(paginas.map(p => p.evaluate('globalThis.SEM_IMG=1'))); await cada(paginas,quadros,async (p,f) => { for (const l of await p.evaluate(f => X.checa(f),f)) console.log(l); }); await Promise.all(paginas.map(p => p.evaluate('globalThis.SEM_IMG=0'))); }
   const n = await confere(paginas,quadros); if (CHECA) fim(n ? 2 : 0);
   if (n && !avulsos && !MESMO_ASSIM) { console.log('RENDER BARRADO: corrigir as colisoes, ou declarar em "contatos" no cenas.js as que sao de proposito'); fim(2); }
