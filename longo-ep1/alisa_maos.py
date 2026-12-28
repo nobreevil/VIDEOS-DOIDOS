@@ -19,7 +19,8 @@ S = set(CORTES); SAI = {}; antes = depois = 0; piores = []
 for k, T in D.items():
     for a, b in trechos(sorted(T)):
         if b-a < 3: continue
-        M = np.array([T[f] for f in range(a, b+1)]); Q = normal(M[:, :4]); F = M[:, 4:]; n = len(Q)
+        semd = any(x is None for f in range(a, b+1) for x in T[f][4:])   # dedos sem medida: alisa so o giro
+        M = np.array([T[f][:4]+[0, 0] if semd else T[f] for f in range(a, b+1)], float); Q = normal(M[:, :4]); F = M[:, 4:]; n = len(Q)
         for i in range(1, n):
             if (Q[i]*Q[i-1]).sum() < 0: Q[i] = -Q[i]
         va = ang(Q[1:], Q[:-1]); vf = np.abs(F[1:]-F[:-1]).max(1); antes += int((va > 25).sum())
@@ -37,7 +38,7 @@ for k, T in D.items():
             q = normal(q*(1-g)+q0*np.sign((q*q0).sum(1, keepdims=True))*g); f = f*(1-g)+f0*g
         vq = ang(q[1:], q[:-1]); depois += int((vq > 25).sum()); piores.append((round(float(vq.max()), 1), k, a+int(vq.argmax())+1))
         dif = (ang(q, Q) > .8) | (np.abs(f-F).max(1) > .01)
-        for i in np.where(dif)[0]: SAI.setdefault(k, {})[a+int(i)] = [round(float(x), 4) for x in (*q[i], *f[i])]
+        for i in np.where(dif)[0]: SAI.setdefault(k, {})[a+int(i)] = [round(float(x), 4) for x in q[i]]+([None, None] if semd else [round(float(x), 4) for x in f[i]])
 json.dump(SAI, open('maos.json', 'w'), separators=(',', ':'))
 fs = sorted({f for t in SAI.values() for f in t})
 json.dump(fs, open('/tmp/muda.json', 'w'))
