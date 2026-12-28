@@ -4,7 +4,8 @@ import sys,os,json,subprocess,glob,shutil,numpy as np
 from PIL import Image
 i,n=int(sys.argv[1]),int(sys.argv[2]); QUAIS=sys.argv[3] if len(sys.argv)>3 else 'todos'; os.chdir(os.path.dirname(os.path.abspath(__file__))); Q='/tmp/qd'; os.makedirs(Q,exist_ok=True)
 S=json.load(open('falas.json'))['SC']; TOT=round(S[-1][2]*60); PL=[(x[0],max(0,round(x[1]*60)),min(TOT,round(x[2]*60))) for x in S]
-if QUAIS not in ('todos','checa'): so=QUAIS.split(','); F=[f for nm,a,b in PL if nm in so for f in range(a,b)]
+if '-' in QUAIS: a,b=map(int,QUAIS.split('-')); F=list(range(a,b+1))   # quadros a-b
+elif QUAIS not in ('todos','checa'): so=QUAIS.split(','); F=[f for nm,a,b in PL if nm in so for f in range(a,b)]
 else: F=list(range(TOT))
 k=len(F); F=F[k*i//n:k*(i+1)//n]
 if not F: sys.exit(0)
