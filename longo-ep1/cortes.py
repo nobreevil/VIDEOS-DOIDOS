@@ -23,3 +23,4 @@ for b,ls in W.items():
         if (ini and lo>0) or (fim and hi<n/100-.02): print('olhar',b,k,'inicio colado' if ini else '','fim colado' if fim else '',round(lo,2),round(hi,2),e[j[0]].round(4),e[j[-1]].round(4),lim.round(4))
 out['4m'][2]=14.25; out['4n'][1]=14.97
 json.dump(out,open('cortes.json','w')); print(len(out),{k:round(v[2]-v[1],2) for k,v in out.items()}, sum(v[2]-v[1] for v in out.values()))
+C=json.load(open('cortes.json')); C['7mb']=['l3',5.50,8.72]; json.dump(C,open('cortes.json','w'))  # lembranca da cena 9

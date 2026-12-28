@@ -76,7 +76,7 @@ function finoNaMao(s, m, i) { if (m.userData.rad) return true; const e = new T.M
 const casa = (nome, filtro) => !filtro || nome === filtro || nome.startsWith(filtro+'.') || semLado(nome) === filtro;
 const permitido = (c, f, lista) => lista.some(r => f >= (r.de ?? 0) && f <= (r.a ?? Infinity) && c.f <= (r.ate ?? Infinity) && (casa(c.quem,r.quem) && casa(c.com,r.com) || casa(c.com,r.quem) && casa(c.quem,r.com)));
 // Monta o quadro f pelo caminho normal do episodio (quadro -> desenhar), sem pintar, e devolve as colisoes
-export function colisoes(E, f) { const vistas = [], pinta = HTMLCanvasElement.prototype.toDataURL, sem = globalThis.SEM_IMG; { for (const [k,o] of Object.entries(E.S||{})) batiza(o,k); for (const [k,o] of Object.entries(E.X||{})) batiza(o,k); }
-  globalThis.SEM_IMG = 1; globalThis.VIGIA = c => vistas.push(examina(c)); HTMLCanvasElement.prototype.toDataURL = () => ','; try { E.quadro(f); } finally { globalThis.SEM_IMG = sem; globalThis.VIGIA = null; HTMLCanvasElement.prototype.toDataURL = pinta; }
+export function colisoes(E, f) { const vistas = [], pinta = HTMLCanvasElement.prototype.toDataURL, sem = globalThis.SEM_IMG; 
+  globalThis.SEM_IMG = 1; globalThis.VIGIA = c => { for (const [k,o] of Object.entries(E.S||{})) batiza(o,k); for (const [k,o] of Object.entries(E.X||{})) batiza(o,k); vistas.push(examina(c)); }; HTMLCanvasElement.prototype.toDataURL = () => ','; try { E.quadro(f); } finally { globalThis.SEM_IMG = sem; globalThis.VIGIA = null; HTMLCanvasElement.prototype.toDataURL = pinta; }
   if (!vistas.length) throw Error('o detector de colisoes nao viu a cena do quadro '+f+': quadro() tem que chamar desenhar() do motor.js');
   return { gente: max(...vistas.map(v => v.gente)), L: vistas.flatMap(v => v.L).filter(c => !permitido(c,f,E.contatos||[])) }; }

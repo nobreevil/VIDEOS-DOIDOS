@@ -7,6 +7,7 @@ const vaos = (w,h,L,mat,z = .3) => { const s = new T.Shape(); s.moveTo(-w/2,0); 
 const banco = (g,x,z,ry = 0) => { const q = new T.Group(); q.position.set(x,0,z); q.rotation.y = ry; g.add(q); const m = mad('#a8693f','#8a5232',2), f = M('#2f3a52',{ m: [.4,1,0,0] }); [-.30,0,.30].forEach(k => cx(q,m,[0,1.18,k+.1],[3.6,.12,.26],[0,0,0],.04)); [0,.36].forEach(k => cx(q,m,[0,1.75+k,-.42-k*.12],[3.6,.26,.10],[-.12,0,0],.04)); [-1.4,1.4].forEach(k => { cx(q,f,[k,.56,.1],[.14,1.12,.14]); cx(q,f,[k,1.10,.06],[.14,.10,1.0]); cx(q,f,[k,1.40,-.46],[.12,1.5,.12],[-.10,0,0]); }); return q; };
 
 // ---- rua da chuva + faixa de pedestre
+export const ruaDia = sc => rua(sc);
 export const ruaChuva = sc => { const g = rua(sc,true), b = M('#d9dbe6',{ t: 2, c2: '#c2c4d2', p: [.95,.95,0,0], molhado: 1 }); for (let i = 0; i < 9; i++) cx(g,b,[0,.004,-4.2+i*1.25],[4.6,.012,.62],[0,0,0],.004); cx(g,M('#c9b7a6',{ t: 2, c2: '#b7a290', p: [.7,.7,0,0] }),[0,.02,11.2],[110,.3,3.4]); return g; };
 // onibus: frente para +x. g.rodas gira, g.farol acende
 export const onibus = sc => { const g = novo(sc,true), ve = B('#d8352f',{ m: [.18,1.4,0,.15] }), br = B('#f6efe2',{ m: [.2,1.2,0,.1] }), pr = B('#1b1a26'), vi = B('#30486e',{ m: [.05,2.0,0,0] }), cr = B('#e4e9f2',{ m: [.14,1.7,0,0] }), L = 12.5;

@@ -41,17 +41,17 @@ export const cam1 = (u,p0,p1,a0,a1,l,df = .35,ro = 0,fo) => { const p = mist(p0,
 // ---- instancias soltas (gotas, papeis): f(i, O3) posiciona; escala 0 esconde
 export const solta = (n, ge, m, q, f) => { const o = coisa(n,sc => { const o = new T.InstancedMesh(ge(),m(),q); o.frustumCulled = false; o.userData.semColisao = 1; sc.add(o); return o; },{ semS: true }); for (let i = 0; i < q; i++) { O3.position.set(0,-50,0); O3.rotation.set(0,0,0); O3.scale.set(1,1,1); f(i,O3); O3.updateMatrix(); o.setMatrixAt(i,O3.matrix); } o.instanceMatrix.needsUpdate = true; return o; };
 // chuva de verdade: gotas no espaco. tw = relogio do mundo (parado = gota parada no ar). k 0..1 = quao parado (gota vira bolinha)
-export const chuva = (tw, k, c, r, h = 9, n = 900, v = 13) => { const q = rnd(91); solta('gotas',() => new T.SphereGeometry(1,10,8),() => M('#cfe2ff',{ boneco: 1, m: [.04,2.8,0,0], rim: 2.2, emi: .10 }),1400,(i,o) => { const a = q(), b = q(), d = q(), e = q(); if (i >= n) return; const x = c[0]+(a-.5)*2*r, z = c[2]+(b-.5)*2*r, vv = v*(.85+.3*e), y = c[1]+h-((d*h+tw*vv)%h), g = .014+.012*e; if (hypot(x-CAM.position.x,y-CAM.position.y,z-CAM.position.z) < 1.1) { o.scale.setScalar(1e-4); return; } o.position.set(x+.02*y,y,z); o.scale.set(mix(g*.45,g*1.35,k),mix(g*15,g*1.9,k),mix(g*.45,g*1.35,k)); }); };
+export const chuva = (tw, k, c, r, h = 9, n = 900, v = 13) => { const q = rnd(91); solta('gotas',() => new T.SphereGeometry(1,10,8),() => M('#cfe2ff',{ boneco: 1, m: [.04,2.8,0,0], rim: 2.2, emi: .10 }),1400,(i,o) => { const a = q(), b = q(), d = q(), e = q(); if (i >= n) return; const x = c[0]+(a-.5)*2*r, z = c[2]+(b-.5)*2*r, vv = v*(.85+.3*e), y = c[1]+h-((d*h+tw*vv)%h), g = .014+.012*e; if (hypot(x-CAM.position.x,y-CAM.position.y,z-CAM.position.z) < mix(1.1,2.6,k)) { o.scale.setScalar(1e-4); return; } o.position.set(x+.02*y,y,z); o.scale.set(mix(g*.45,g*1.05,k),mix(g*15,g*1.5,k),mix(g*.45,g*1.05,k)); }); };
 // respingos no chao
 export const pingos = (t, k, c, r, n = 150, y0 = .03) => { if (k <= 0) return; const q = rnd(33); solta('pingos',() => new T.TorusGeometry(1,.10,5,20),() => M('#e6f0ff',{ boneco: 1, m: [.05,2.4,0,0], rim: 1.6, emi: .12 }),200,(i,o) => { const a = q(), b = q(), d = q(); if (i >= n) return; const u = fr(t*2.6+d), m = floor(t*2.6+d), h = fr(sin(m*12.9+i*78.2)*43758.5), l = fr(sin(m*39.3+i*11.1)*24634.6); o.position.set(c[0]+(h-.5)*2*r,y0,c[2]+(l-.5)*2*r); o.rotation.x = PI/2; o.scale.setScalar(max(1e-4,(.03+.13*u)*k*(1-u*u))); }); };
 // ---- luzes prontas
 export const LUZ = {
   chuva: (c,r,k = {}) => luz({ amb: ['#8296b8','#4d5268',.80], key: ['#cfdcf4',.62,[.42,.80,.42]], fog: ['#7f8ea8',14,95,.80], centro: c, raio: r, pts: k.pts||[] }),
-  dia: (c,r,k = {}) => luz({ amb: ['#86a6f2','#a88470',.56], key: ['#ffe0b8',.86,k.dir||[.55,.72,.50]], fog: ['#bcd8f0',30,150,.55], centro: c, raio: r, pts: k.pts||[] }),
-  tarde: (c,r,k = {}) => luz({ amb: ['#8a8ccc','#c4806a',.52], key: ['#ffb47a',1.02,k.dir||[-.72,.36,.40]], fog: ['#f0b48c',26,140,.62], centro: c, raio: r, pts: k.pts||[] }),
-  aula: (c,r,k = {}) => luz({ amb: ['#8fa8d8','#a5806a',.62], key: ['#ffe0b0',.72,[.35,.80,.50]], fog: ['#bcd8f0',30,160,.25], centro: c, raio: r, janela: k.janela, pts: k.pts||[] }),
+  dia: (c,r,k = {}) => luz({ amb: ['#86a6f2','#a08078',.54], key: ['#ffe8cc',.70,k.dir||[.55,.72,.50]], fog: ['#bcd8f0',30,150,.55], centro: c, raio: r, pts: k.pts||[] }),
+  tarde: (c,r,k = {}) => luz({ amb: ['#8a8ccc','#c4806a',.52], key: ['#ffb988',.72,k.dir||[-.72,.36,.40]], fog: ['#f0b48c',26,140,.62], centro: c, raio: r, pts: k.pts||[] }),
+  aula: (c,r,k = {}) => luz({ amb: ['#8fa8d8','#a5806a',.62], key: ['#ffe6c4',.62,[.35,.80,.50]], fog: ['#bcd8f0',30,160,.25], centro: c, raio: r, janela: k.janela, pts: k.pts||[] }),
   noite: (c,r,k = {}) => luz({ amb: ['#4a62a8','#322c50',.62], key: ['#9db8f4',.55,k.dir||[.35,.78,.52]], fog: ['#1c2850',16,95,.70], centro: c, raio: r, pts: k.pts||[] }),
-  casa: (c,r,k = {}) => luz({ amb: ['#54508a','#4a3038',.72], key: ['#ffc587',1.0,[.45,.62,.64]], cai: k.cai, fog: ['#1c2240',26,120,.2], centro: c, raio: r, pts: k.pts||[] })
+  casa: (c,r,k = {}) => luz({ amb: ['#54508a','#4a3038',.72], key: ['#ffc587',.78,[.45,.62,.64]], cai: k.cai, fog: ['#1c2240',26,120,.2], centro: c, raio: r, pts: k.pts||[] })
 };
 const CEU = { dia: ['#2f86dc','#bfe2f4'], manha: ['#4a9ae0','#ffe2b8'], tarde: ['#4668b8','#ffb27a'], chuva: ['#5b6b88','#9aa8bc'] };
 export const ceu = (modo = 'dia') => { const nt = modo === 'noite'; U.noite.value = nt ? 1 : 0; const o = coisa(nt ? 'ceuN' : 'ceu',sc => { const m = new T.Mesh(new T.SphereGeometry(180,48,32),nt ? M('#000',{ t: 61, id: 0 }) : M('#fff',{ t: 20, c2: '#fff', id: 0 })); m.material.side = T.BackSide; return m; },{ movel: false, semS: true, leve: true }); if (!nt) { const c = CEU[modo], q = o.material.uniforms, p = (u,x) => { const k = new T.Color(x); q[u].value.set(k.r,k.g,k.b); }; p('cor',c[0]); p('cor2',c[1]); } return o; };
@@ -62,3 +62,33 @@ export function legenda(g, txt, k, q) { const pensa = q === 'kp'; let s = 60; co
 export const gelo = (s, a, b, p) => { const q = tela2(p), c = [cl(q[0]/W,-.2,1.2),cl(1-q[1]/H,-.2,1.2)]; const ab = cl((s-a)/.55), fe = b === undefined ? 0 : cl((s-b)/.45); if (s < a || fe >= 1) { cfg.gelo = null; return; } cfg.gelo = fe > 0 ? [c[0],c[1],2.2*(1-sv(fe)),1] : [c[0],c[1],2.2*ab*(2-ab),1]; };
 export const GELO = () => { cfg.gelo = [.5,.5,9,1]; };
 export const brilho = (g, p, r, a, cor = '160,240,255') => { const q = tela2(p); if (q[2] > 1) return; const R = r*H/(2*Math.tan(CAM.fov*PI/360)*hypot(...CAM.position.toArray().map((x,i) => x-p[i]))), z = g.createRadialGradient(q[0],q[1],0,q[0],q[1],R); z.addColorStop(0,`rgba(${cor},${a})`); z.addColorStop(1,`rgba(${cor},0)`); g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = z; g.fillRect(q[0]-R,q[1]-R,2*R,2*R); g.restore(); };
+// ---- atalhos das cenas
+export const LN = (id,t) => t-(tempo.f[id]?.[0] ?? 1e9), falando = (id,t) => { const f = tempo.f[id]; return f && t >= f[0]-.1 && t <= f[1]+.15; };
+// camera: K(de, alvo, lente, { p1, a1, l1, df, ro, fo, e }) anda de "de" ate "p1" durante o plano, com respiro de mao
+export const Kam = (p0,a0,l,o = {}) => (s,t) => { let u = cl((s-(o.t0||0))/((o.t1||E.d)-(o.t0||0))); u = o.lin ? u : mix(u,sv(u),.6); const h = o.mao ?? 1, w = [.016*sin(t*.83)*h,.013*sin(t*1.07+1)*h,0], tr = o.treme ? o.treme(s) : 0; const p = soma(mist(p0,o.p1||p0,u),w), a = soma(mist(a0,o.a1||a0,u),[.010*sin(t*.71+2)*h+tr*sin(t*83),.010*sin(t*.93)*h+tr*cos(t*71),0]); const fo = o.fo ? (typeof o.fo === 'function' ? o.fo(s,t) : o.fo) : a; olhar(p,a,mix(l,o.l1||l,u),o.ro||0); cfg.foco = hypot(...p.map((x,i) => x-fo[i])); cfg.dof = o.df ?? .32; };
+// objeto na mao: off e giro no espaco do corpo de quem segura (g.pose ja aplicada)
+const qs = new T.Quaternion(), qe = new T.Euler();
+export const segura = (o,n,lado,off = [0,0,0],rot = [0,0,0]) => { const g = X[n], h = g.o.maos[lado]; o.position.copy(g.localToWorld(g.worldToLocal(h.localToWorld(V(0,-.02,.12))).add(V(...off)))); o.quaternion.copy(g.getWorldQuaternion(qs)).multiply(new T.Quaternion().setFromEuler(qe.set(...rot))); return o; };
+// passo de quem anda de verdade: x/z andam v por segundo e a perna acompanha
+export const andando = (d,k = 1,L = 1.9) => { const p = P.passo(d,L,k); p.me[0] -= .10; p.md[0] += .10; p.me[2] += .05; p.md[2] += .05; return p; };
+export const PALMA = P.pal;
+// fotos: textura que vai da foto inteira (k = 0) ate o buraco (k = 1)
+const IMG = {}, TX = {}; export const FOTOS = ['p1','p2','p3','p4','p5','p6','p7','p8','pm','pi','pt','pc'];
+export async function carregaFotos(L) { await Promise.all(L.flatMap(n => (n === 'pi' ? ['a','b','c'] : ['a','b']).map(async k => { if (IMG[n+k]) return; const i = new Image(); i.src = 'fotos/'+n+k+'.jpg'; await i.decode(); IMG[n+k] = i; }))); }
+export const imagem = n => IMG[n];
+export function foto(chave, n, k = 0, alvo = 'b', faz) { let c = TX[chave]; if (!c) { const q = document.createElement('canvas'); q.width = 1280; q.height = 720; const t = new T.CanvasTexture(q); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; c = TX[chave] = { q, g: q.getContext('2d'), t, w: 1280, h: 720 }; } const e = n+'|'+(faz ? k.toFixed(3) : k.toFixed(2))+alvo; if (c.e !== e) { c.e = e; const g = c.g; g.globalAlpha = 1; if (faz) faz(g,1280,720,k); else { g.drawImage(IMG[n+'a'],0,0,1280,720); if (k > 0) { g.globalAlpha = k; g.drawImage(IMG[n+alvo],0,0,1280,720); g.globalAlpha = 1; } } c.t.needsUpdate = true; } return c.t; }
+export const poeFoto = (o,t) => { (o.foto||o.tela).material.uniforms.tex.value = t; };
+// ponto no corpo de alguem que esta em L (sem precisar do boneco montado)
+export const corpo = (L,o) => { const c = cos(L.yaw||0), s = sin(L.yaw||0); return [(L.x||0)+o[0]*c+o[2]*s,(L.y||0)+o[1],(L.z||0)-o[0]*s+o[2]*c]; };
+export const noCorpo = (o,L,off,rot = [0,0,0]) => { o.position.set(...corpo(L,off)); o.quaternion.setFromEuler(qe.set(0,L.yaw||0,0)).multiply(new T.Quaternion().setFromEuler(new T.Euler(...rot))); return o; };
+// anda em linha reta de A a B entre a e b segundos, virando para o rumo. devolve [L, pose, parou 0..1]
+export const vai = (s,A,B,a,b,yF) => { const u = cl((s-a)/(b-a)), D = hypot(B[0]-A[0],B[1]-A[1]), T0 = b-a, ac = min(.35,T0/4), x = s-a, d = x <= 0 ? 0 : x >= T0 ? 1 : (x < ac ? x*x/(2*ac) : x > T0-ac ? T0-ac-(T0-x)**2/(2*ac) : x-ac/2)/(T0-ac), k = sv(cl(x/ac))*sv(cl((T0-x)/ac)); const rumo = Math.atan2(B[0]-A[0],B[1]-A[1]); const yaw = yF === undefined ? rumo : rumo+(((yF-rumo+3*PI)%(2*PI))-PI)*passo01(s,b-.35,b+.25); return [{ x: mix(A[0],B[0],d), z: mix(A[1],B[1],d), yaw },passa(NEU,andando(d*D,1,2.0),k),k]; };
+export const POSE = { relogio: { me: [-.30,2.42,.62], md: [.10,2.52,.66], cab: [.30,.12,0], olhar: [-.1,-.55], brilho: .4 } };
+// mordida: 0 = mao na cintura, 1 = na boca
+export const morde = (s,ini) => pisca(s,ini,1.3)**.6;
+export const texto2 = (g,tx,x,y,s,cor,o = {}) => { g.save(); g.font = `800 ${s}px Poppins`; g.textAlign = o.al||'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.globalAlpha = o.a ?? 1; if (o.som !== 0) { g.shadowColor = 'rgba(0,0,0,.65)'; g.shadowBlur = s*.25; g.shadowOffsetY = s*.06; } if (o.linha) { g.lineWidth = o.lw||s*.05; g.strokeStyle = o.linha; g.strokeText(tx,x,y); } g.shadowColor = 'transparent'; if (cor) { g.fillStyle = cor; g.fillText(tx,x,y); } g.restore(); };
+// sentado numa cadeira de assento em y = h (topo); o quadril sobe conforme o tamanho da pessoa
+export const sentado = (n,h,q = {}) => { quem(n); const y = h+.46+CUR(n); return { hip: [0,y,-.02], peito: [0,y+.95,.04], pe: [-.20,.30,.84,0,-.06], pd: [.20,.30,.84,0,.06], ...q }; };
+export const cur = n => (quem(n),CUR(n));
+// tela cheia de foto, com leve aproximacao
+export const cheia = (g,im,u,z0 = 1.02,z1 = 1.10,cx0 = .5,cy0 = .5) => { const z = mix(z0,z1,u), w = W*z, h = H*z; g.drawImage(im,cl(W*.5-w*cx0,W-w,0),cl(H*.5-h*cy0,H-h,0),w,h); };
