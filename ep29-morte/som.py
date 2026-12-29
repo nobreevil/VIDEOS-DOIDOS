@@ -24,11 +24,11 @@ for f,a,b,at,q,vol in F:
 leg=[[w,round(at+x-a,3),round(at+y-a,3),q] for (f,a,b,at,q,_),l in zip(F,D['F']) for w,x,y in l[7]]
 for a,c in zip(leg,leg[1:]): a[2]=min(a[2],c[1]) # corta legenda antes da proxima
 open('tempo.js','w').write('export default '+json.dumps({'sc':[[n,I[n],round(I[n]+d,3)] for n,d,_ in D['SC']],'vel':VE,'env':env,'leg':leg},ensure_ascii=False)+';')
-VZ=L.copy(); VOZR=R.copy(); m=le('musica'); du=np.convolve(VO,np.ones(9600)/9600,'same'); du=1-.45*np.minimum(1,du*7)
-def mus(de,at,ate,v,ent,sai):
+VZ=L.copy(); VOZR=R.copy(); m=le('furtiva'); nina=le('ninar'); du=np.convolve(VO,np.ones(9600)/9600,'same'); du=1-.45*np.minimum(1,du*7)
+def mus(de,at,ate,v,ent,sai,m=m):
     n=int((ate-at)*SR); x=m[int(de*SR):int(de*SR)+n].copy(); n=len(x); a,b=int(ent*SR),int(sai*SR); x[:a]*=np.linspace(0,1,a); x[-b:]*=np.linspace(1,0,b); i=int(at*SR); add(x*du[i:i+n],at,v)
 #MUS
-grave=lambda s,v=.8: (add(fq(38+70*np.exp(-t(1.3)*14))*np.exp(-t(1.3)*3.2),s,v),add(rui(.5,80,900)*np.exp(-t(.5)*11),s,v*.35))
+grave=lambda s,v=.8: (lambda v: (add(fq(38+70*np.exp(-t(1.3)*14))*np.exp(-t(1.3)*3.2),s,v),add(rui(.5,80,900)*np.exp(-t(.5)*11),s,v*.35)))(v*.7)
 def cora(s,v=.4):
     for d,k in ((0,1),(.2,.7)): add(fq(42+38*np.exp(-t(.25)*30))*np.exp(-t(.25)*15),s+d,v*k)
 def pano(s,v=.06,d=.3): add(rui(d,500,3500)*np.sin(np.pi*t(d)/d),s,v)
@@ -80,8 +80,8 @@ def vento(a,b,v,f=700): d=b-a; q=t(d); add(rui(d,120,f)*(.75+.25*np.sin(q*2.1))*
 def splash(s,v=.8): add(rui(1.3,150,6500)*np.exp(-t(1.3)*4)*np.minimum(1,t(1.3)*60),s,v); add(fq(120*np.exp(-t(.5)*6)+38)*np.exp(-t(.5)*8),s,v*.8)
 def bolha(s,v=.07,f=380): q=t(.09); add(np.sin(2*np.pi*np.cumsum(f*(1+q*9))/SR)*np.sin(np.pi*q/.09),s,v)
 # ---- som do EP29
-def zum(s,v=.12,d=.22,p=0): q=t(d); add(rui(d,300,5200)*np.sin(np.pi*q/d)**2,s,v,p)          # algo passando rapido
-def explo(s,v=1.0): grave(s,v); add(rui(1.1,60,5200)*np.exp(-t(1.1)*4.6),s,v*.55); add(rui(.06,900,9000)*np.exp(-t(.06)*50),s,v*.7)
+def zum(s,v=.12,d=.22,p=0): v*=.45; q=t(d); add(rui(d,300,5200)*np.sin(np.pi*q/d)**2,s,v,p)          # algo passando rapido
+def explo(s,v=1.0): v*=.75; grave(s,v); add(rui(1.1,60,5200)*np.exp(-t(1.1)*4.6),s,v*.55); add(rui(.06,900,9000)*np.exp(-t(.06)*50),s,v*.7)
 def madeira(s,v=.4,n=6):
     for k in range(n): toc(s+rg.uniform(0,.45),v*rg.uniform(.25,.8))
 def tijolos(s,v=.5,n=14):
@@ -89,13 +89,14 @@ def tijolos(s,v=.5,n=14):
 def lamina(s,v=.14):
     q=t(.9)
     for f0,k in ((2350,1),(3710,.6),(5230,.35)): add(np.sin(2*np.pi*f0*q)*np.exp(-q*6),s,v*k)
-def mola(s,v=.22): q=t(.55); add(np.sin(2*np.pi*np.cumsum(170+120*np.sin(q*46)*np.exp(-q*4)+260*q)/SR)*np.exp(-q*5),s,v)
+def mola(s,v=.22): v*=.5; q=t(.55); add(np.sin(2*np.pi*np.cumsum(170+120*np.sin(q*46)*np.exp(-q*4)+260*q)/SR)*np.exp(-q*5),s,v)
 def risca(a,b,v=.12): liso(a,b,1800,7000,v,.05,.03)
-def boia(s,v=.10): q=t(.35); add(np.sin(2*np.pi*np.cumsum(300+900*q)/SR)*np.sin(np.pi*q/.35),s,v)
+def boia(s,v=.10): v*=.6; q=t(.35); add(np.sin(2*np.pi*np.cumsum(300+900*q)/SR)*np.sin(np.pi*q/.35),s,v)
 def carimbo(s,v=.7): toc(s,v); grave(s,v*.45)
 def rodinha(a,b,v=.07): liso(a,b,160,1400,v,.08,.05); [tac(x,v*.8) for x in np.arange(a,b,.055)]
-# musica: baixa no gancho, para no susto, volta cheia; some no fim para emendar no comeco
-mus(5.6,0,S('g3',.07),.34,.02,.03); mus(7.1,S('g3',.07),S('r1',.05),.42,.02,.08); mus(1.0,S('r1',.1),S('r3',.95),.50,.05,.06); mus(12.0,S('r4',.2),S('q2',1.06),.30,.03,.03); mus(19.6,S('q3',.15),S('s2',.02),.30,.04,.04); mus(2.0,S('s2',.3),S('s3'),.45,.05,.05); mus(22.6,S('s3',.05),S('c1',.05),.30,.03,.04); mus(34.6,S('c2',.1),S('c4'),.28,.03,.08); mus(25.0,S('c4'),S('v2',.05),.32,.05,.1); mus(0.4,S('v2',.05),FIM-.12,.50,.08,.10)
+# musica: so em alguns trechos e baixinha; gancho, sustos, queda e parede ficam so com voz e efeito
+mus(0,S('r0',.05),S('r6',.1),.20,.5,.6); mus(12.5,S('r6',.7),S('q1',.3),.20,.4,.9); mus(18.5,S('s1'),S('s2',.05),.18,.3,.08); mus(0,S('c4'),S('c5',1.3),.26,.25,.5,nina); mus(22.0,S('v1',.2),S('v2',2.3),.20,.4,.5)
+add(rui(FIM,70,420),0,.012)  # som de ambiente bem leve, para o silencio nao ficar morto
 # gancho
 tac(.0,.05); explo(.02,1.15); madeira(.12,.4); zum(.30,.30,.35,.5); zum(S('g1',.95),.16,.25); [zum(S('g1',1.10+k*.105),.20,.12,-.2*k) for k in range(5)]; toc(S('g2',.44),1.0); lamina(S('g2',.44),.16); mola(S('g2',.46),.20); splash(S('g2',.50),.16); [tac(S('g2',.75+k*.045+rg.uniform(0,.02)),.06) for k in range(10)]
 explo(S('g3',.07),1.25); tijolos(S('g3',.07),.5); pano(S('g3',.46),.30,.2); grave(S('g3',.46),.6); zum(S('g3',.7),.12,.4); carimbo(S('g3',1.12),.6)
@@ -108,7 +109,7 @@ explo(S('q2',1.08),1.3); tijolos(S('q2',1.1),.4,18); [lata(S('q3',.02+k*.31),.32
 [zum(S('s1',.1+k*.42),.13,.2,.4) for k in range(3)]; [passo(S('s1',.17+k*.349),.2) for k in range(4)]; [passo(S('s2',.04+k*.09),.3) for k in range(3)]; grave(S('s2',.30),.8); [tac(S('s2',.34+k*.0924),.10) for k in range(10)]; zum(S('s3',.03),.15,.2); toc(S('s3',.15),.5); lamina(S('s3',.16),.16)
 # vizinho
 [(grave(S('c1',x),.8+.2*k),tijolos(S('c1',x)-.15,.12,4)) for k,x in enumerate((.06,.42,.78))]; explo(S('c2',.10),1.35); tijolos(S('c2',.10),.6,22); grave(S('c2',.50),.7); lata(S('c2',.95),.3); [grave(S('c2',1.46+k*.15),.30) for k in range(4)]; liso(S('c2',2.02),S('c2',2.38),500,3000,.12); liso(S('c3',0),S('c3',.55),300,1800,.14)
-[pingo(S('c3',.2+k*.19),.05) for k in range(11)]; add(rui(2.6,150,1500)*(.6+.4*np.sin(t(2.6)*31)),S('c4'),.06); [bumbo(S('c4',.17+k*.349),.5) for k in range(7)]; [toc(S('c4',.345+k*.349),.22) for k in range(6)]; [tac(S('c4')+rg.uniform(0,2.5),.07) for k in range(18)]
+[pingo(S('c3',.2+k*.19),.05) for k in range(11)]; add(rui(2.6,150,1500)*(.6+.4*np.sin(t(2.6)*31)),S('c4'),.06); [passo(S('c4',.17+k*.349),.22) for k in range(7)]; [tac(S('c4')+rg.uniform(0,2.5),.07) for k in range(18)]
 pano(S('c5',.16),.30,.22); grave(S('c5',.16),.45); [zum(S('c5',.3+k*.30),.10,.3,(-1)**k*.4) for k in range(4)]; [grave(S('v1',.05+k*.21),.25) for k in range(9)]; liso(S('v1',0),S('v1',2.1),250,1900,.08); [tac(S('v1',.3+k*.33),.10) for k in range(5)]
 # muda a data e emenda
 rodinha(S('v2',0),S('v2',.42),.10); toc(S('v2',.42),.25); risca(S('v2',.62),S('v2',.92),.18); [risca(S('v2',1.18+k*.16),S('v2',1.18+k*.16)+.11,.10) for k in range(5)]; plim(S('v2',2.12),988,.08,.5); rodinha(S('v3',.02),S('v3',.72),.10); toc(S('v3',.74),.25); q=t(.42); add(rui(.42,40,700)*(q/.42)**2,FIM-.43,.35)
