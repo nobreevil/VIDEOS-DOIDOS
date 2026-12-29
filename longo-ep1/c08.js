@@ -8,7 +8,7 @@ export const prepara = () => N.carregaFotos(['pt']);
 export const muralP = (k = 0) => { const m = coisa('mural',C.mural); m.position.set(C.MUR[0],0,C.MUR[1]); N.poeFoto(m,N.foto('mural','pt',k)); return m; };
 const cen = (t,a = 0,c = [0,2,0],r = 12,dir) => { patio(t,c,r,'dia',dir); festa(); muralP(); S.torre.rotation.z = a; };
 // a festa: onde cada um esta e como danca
-const PES = { d: [-4.2,-1.2,.5], l: [3.6,-1.8,-.4], p: [0,-5.4,.1], a0: [-2.3,-4.4,.5], a1: [2.2,-4.8,-.6], a2: [6.0,-4.2,-.7], a3: [-6.2,-4.6,.8], a4: [6.8,-.4,-.9], a5: [-.9,-1.6,.2] };
+const PES = { d: [-4.2,-1.2,.5], l: [3.72,-1.62,-.4], p: [0,-5.4,.1], a0: [-2.3,-4.4,.5], a1: [2.2,-4.8,-.6], a2: [6.0,-4.2,-.7], a3: [-6.2,-4.6,.8], a4: [6.8,-.4,-.9], a5: [-.9,-1.6,.2] };
 const danca = (n,t) => { const f = [...n].reduce((a,c) => a+c.charCodeAt(0),0)*.7, a = sin(t*6+f), b = sin(t*3+f); return { me: [-.66,2.06+.10*a,.46], md: [.66,2.06-.10*a,.46], incl: .12*b, hip: [.10*b,1.68+.04*abs(a),0], cab: [0,.1*b,.12*b], boca: [.18+.14*abs(b),1,.6,0], sobr: [.9,-.1], fe: .7, fd: .7, lid: pis(t,3.1,f) }; };
 const FIX = { d: { me: [-.64,2.12,.48], md: [.66,1.98,.46], fe: .7, fd: .7, boca: [.30,1,.62,0], sobr: [1.2,-.2], lid: .30, cab: [-.10,.05,.20], incl: .2, pup: .5 }, l: { me: [-.62,2.0,.46], md: [.62,2.14,.48], boca: [.10,1,.60,0], sobr: [.8,-.1], lid: .10, cab: [-.03,0,.10], cw: 1.2 } };
 export const gente = (t,q,fora = [],p = {}) => { for (const n in PES) { if (fora.includes(n)) continue; const [x,z,y] = PES[n]; if (q) pz(n,TP,{ x, z, yaw: y },{ ...danca(n,TP), ...(FIX[n]||{}) },0); else pz(n,t,{ x, z, yaw: y },passa({ ...danca(n,t), ...(p[n]||{}) },{ ...danca(n,TP), ...(FIX[n]||{}) },sv((t-TP+.45)/.45))); } };
