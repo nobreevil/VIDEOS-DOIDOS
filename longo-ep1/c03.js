@@ -9,7 +9,7 @@ const sen = (n,t,L,q = {}) => { const g = pz(n,t,L,sentado(n,1.23,{ ...mesa(n), 
 // turma: [quem, coluna, fila]
 const TU = [['a0',0,0],['a1',1,0],['a2',0,1],['a3',1,1],['a4',2,1],['a5',3,1],['b0',1,2],['b1',2,2],['b3',4,2]];
 const turma = (t,p = () => ({}),so) => TU.forEach(([n,i,j]) => { if (!so || so.includes(n)) sen(n,t,{ x: xs[i], z: zs[j]-.12 },{ lid: pis(t,3.3,i*.7+j), ...p(n,i,j) }); });
-const papo = (t) => (n,i,j) => ({ cab: [.03*sin(t*2+i),(j%2 ? .7 : -.7)*(i%2 ? 1 : -1)+.05*sin(t*3+j),0], boca: [.10+.14*max(0,sin(t*6+i*2+j)),.8,.52,0], md: [.40,2.33+cur(n)+.25*max(0,sin(t*2.3+i*3+j)),.88] });
+const papo = (t) => (n,i,j) => ({ cab: [.03*sin(t*2+i),(j%2 ? .7 : -.7)*(i%2 ? 1 : -1)+.05*sin(t*3+j),0], boca: [.10+.14*max(0,sin(t*6+i*2+j)),.8,.52,0], md: [.40,2.33+cur(n),.88] });
 const olhaL = (lx,lz,o = {}) => (n,i,j) => { const a = Math.atan2(lx-xs[i],lz-zs[j]); return { cab: [0,cl(a,-1.05,1.05),0], olhar: [cl(a,-.5,.5)*.6,0], boca: [.03,.4,.36,0], sobr: [.9,.1], ...o }; };
 const pacoteK = (L,off,r = [-.35,.25,0]) => noCorpo(coisa('pac',O.pacote),L,off,r);
 const KS = (n,q = {}) => ({ lid: .26, cab: [.02,0,0], ...q });
@@ -19,7 +19,7 @@ const cel = (n,k = 1,L = LC,off = [.66,2.46,1.10],rot = [-.1,-.35,0]) => { const
 const passaFotos = s => cl(Math.floor((s-.35)/.42),0,7);
 const FK = [8,9,13,14];
 export const G = {
- c1: [(s,t) => { sala(t); turma(t,papo(t)); sen('d',t,DC,{ ...papo(t)('d',1,1), cab: [0,-.7,0], md: [.7,3.0+.2*sin(s*6),.5] }); sen('k',t,KC,KS('k',{ olhar: [.3,.1], cab: [.05,.30,0] })); pacoteK(KC,[.62,2.40,1.0]); },Kam([-5.8,4.6,12.2],[-.6,2.5,-1],40,{ p1: [-3.4,4.1,11.0], a1: [.6,2.6,-1.4], df: .2 })],
+ c1: [(s,t) => { sala(t); turma(t,papo(t)); sen('d',t,DC,{ ...papo(t)('d',1,1), cab: [0,-.7,0] }); sen('k',t,KC,KS('k',{ olhar: [.3,.1], cab: [.05,.30,0] })); pacoteK(KC,[.62,2.40,1.0]); },Kam([-5.8,4.6,12.2],[-.6,2.5,-1],40,{ p1: [-3.4,4.1,11.0], a1: [.6,2.6,-1.4], df: .2 })],
  c2: [(s,t) => { sala(t,[4,2,2],10,[13]); const [L,p] = vai(s,[9.3,6.8],[7.9,2.2],-.3,3.6); const k = sv((s-.7)/.4); turma(t,(n,i,j) => { const a = papo(t)(n,i,j), b = olhaL(L.x,L.z)(n,i,j); return passa(sentado(n,1.23,{ ...mesa(n), ...a }),sentado(n,1.23,{ ...mesa(n), ...b }),k); }); sen('d',t,DC,{ cab: [0,.9*k,0], boca: [.3*k,.2,.42,0], sobr: [1.1*k,.1] }); sen('k',t,KC,KS('k')); pacoteK(KC,[.62,2.40,1.0]); pz('l',t,L,{ ...p, cab: [0,-.15,0], boca: [.05,.8,.5,0], cw: .6*sin(s*5) }); },Kam([.4,3.5,11.6],[4.6,2.9,0],42,{ p1: [1.6,3.4,10.8], a1: [5.2,2.9,0], df: .25 })],
  c3: [(s,t) => { sala(t,[-1,2,2],10); const T0 = ['a3','a4','a5','b0','b1']; turma(t,(n,i,j) => { const q = T0.indexOf(n), b = olhaL(8,0)(n,i,j); if (q < 0) return b; const k = sv((s-.25-q*.22)/.3), g = sin(s*7+q); return { ...b, sobr: [1.1,-.1], boca: [.14*k,1,.6,0], me: [mix(-.34,-1.0,k),mix(2.31,2.45,k)+cur(n)*.6+.08*g*k,mix(.86,.66,k)], md: [mix(.34,1.12,k),mix(2.31,2.40,k)+cur(n)*.6+.08*g*k,mix(.86,.60,k)], fe: .05, fd: .05, peito: [.05*k,1.23+.46+cur(n)+.98,.10*k] }; }); },Kam([6.4,3.7,9.4],[-1.0,2.6,1.2],34,{ p1: [4.6,3.5,9.8], a1: [-.4,2.7,1.2], df: .15 })],
  c4b: [(s,t) => G.c4[0](s+1.7,t),Kam([5.6,3.5,4.6],[1.6,2.6,-2.3],40,{ p1: [5.2,3.4,4.0], df: .3 })],
