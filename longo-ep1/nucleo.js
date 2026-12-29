@@ -19,7 +19,7 @@ export const passo01 = (s,a,b) => sv(cl((s-a)/(b-a))), pisca = (s,a,d = .24) => 
 let uSC = 0; export const real = t => { const L = tempo.sc; if (!(t >= L[uSC][1] && t < L[uSC][2])) { uSC = L.findIndex(c => t < c[2]); if (uSC < 0) uSC = L.length-1; } const c = L[uSC]; return c[6]+max(0,t-c[1]-c[5])/c[4]; };
 export const env = (q,t) => { const e = tempo.env[q]; if (!e) return 0; const x = max(0,real(t)*60), i = floor(x); return .25*(e[i-1]||0)+.5*(e[i]||0)+.25*(e[i+1]||0); };
 // formato da boca em cada quadro (visemas.py): abertura, largura e quanto a fala manda na boca
-const VB = { k: [.66,.84], i: [.80,.92], d: [1.10,1.08], l: [.96,.98], v: [.96,.98], m: [.96,1] };
+const VB = { k: [.66,.84], i: [.80,.92], d: [1.32,1.10], l: [1.12,1], v: [1.12,1], m: [1.12,1.02] };
 export const boq = (q,t) => { const e = tempo.vis?.[q]; if (!e) return [0,.40,0]; const x = max(0,real(t)*60), i = floor(x), u = x-i, z = c => (e[c][i]||0)*(1-u)+(e[c][i+1]||0)*u, m = z(2); return [z(0),m > .01 ? z(1) || .40 : .40,m]; };
 export const fala = (q,t,sor = .5,k = 1) => { const [a,l] = boq(q,t), [A,B] = VB[q]||[1,1], o = a*A*min(k,1.12); return [o,q === 'k' ? -.10 : sor*(1-.5*o),max(.17,l*B+(q === 'k' ? 0 : .05*sor)),0]; };
 export const nuvem = (p,s,a = .3,cor = '255,246,232') => { if (s > .01 && a > .01) E.NEV.push([V(...p),s,a,cor]); };
