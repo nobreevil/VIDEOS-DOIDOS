@@ -13,8 +13,10 @@ const hash = s => [...s].reduce((a,c) => (a*31+c.charCodeAt(0))%99991,7), pal = 
 const FR = {}; // frases de cada um, com as silabas fortes
 const lista = n => tempo.leg.filter(l => (VOZ[n]||[]).includes(l[3])).flatMap(([tx,a,b,q]) => { // frase comprida vira dois ou tres gestos, trocando no espaco entre palavras
   const m = min(3,Math.round((b-a)/1.25)); if (m < 2) return [[tx,a,b,q]]; const w = tx.split(' '), o = []; let u = 0, c = 0; for (let i = 0; i < m; i++) { const de = c; let s = ''; while (u < w.length && (i === m-1 || c+w[u].length/2 < tx.length*(i+1)/m)) { s += w[u]+' '; c += w[u].length+1; u++; } if (s) o.push([s,mix(a,b,de/(tx.length+1)),mix(a,b,c/(tx.length+1)),q]); } return o; });
+const FD = {}; const falasDe = n => FD[n] ??= tempo.leg.filter(l => (VOZ[n]||[]).includes(l[3])).map(([tx,a,b],i) => { const r = rnd(hash(tx)+i*13), z = (m) => (r() < .5 ? -1 : 1)*(.45+.55*r())*m; return { a, b, cab: [z(.030),z(.075),z(.055)] }; });
 const frases = n => { if (FR[n]) return FR[n]; return FR[n] = lista(n).map(([tx,a,b,q],ix) => { const e = tempo.env[q], ac = [], r = rnd(hash(tx)+ix*13); let pk = 0; for (let f = floor(a*60); f < b*60; f++) pk = max(pk,e[f]||0); for (let f = floor(a*60)+3; f < b*60-3; f++) { const x = e[f]||0; if (x > .52*pk && x >= max(e[f-1]||0,e[f-2]||0,e[f-3]||0) && x > max(e[f+1]||0,e[f+2]||0) && (!ac.length || f/60-ac.at(-1)[0] > .30)) ac.push([f/60,.55+.45*x/pk]); }
-  return { a, b, ac, cab: [(r()-.5)*.14,(r()-.5)*.24,(r()-.5)*.24], inc: (r()-.5)*.30, gir: (r()-.5)*.30, qx: (r()-.5)*.11, fz: .03+.05*r() }; }); };
+  const fo = []; for (const x of [...ac].sort((p,q) => q[1]-p[1])) if (fo.every(y => abs(y[0]-x[0]) > .95) && x[0]-a > .08) fo.push(x);   // so as silabas mais fortes ganham aceno
+  return { a, b, ac, fo, inc: (r()-.5)*.30, gir: (r()-.5)*.30, qx: (r()-.5)*.11, fz: .03+.05*r() }; }); };
 let OUT; const outras = () => OUT ??= tempo.leg.filter(l => l[3] !== 'kp');
 const PENSA = {}; const pensa = () => PENSA.k ??= tempo.leg.filter(l => l[3] === 'kp').map(l => { const r = rnd(hash(l[0])); return { a: l[1], b: l[2], cab: [(r()-.4)*.12,(r()-.5)*.22,(r()-.5)*.18], ol: (r()-.5)*.5 }; });
 
@@ -59,7 +61,9 @@ export function atua(n, r, p, solto, livre, v = 1, corpo = { om: 1, ba: 0, fol: 
   if (solto === -1 || v <= 0) return p; const J = JEITO[n]||[.9,.9,.7,.8], [,B,CB] = J, F = frases(n);
   let cab = [passo(n,r,3.4,.035,1)*CB,passo(n,r,4.1,.075,2)*CB,passo(n,r,3.4,.045,3)*CB], qx = passo(n,r,5.3,.050,4), gir = passo(n,r,5.3,.05,5), pei = 0, sobr = 0, fala = 0;
   // a cabeca marca de leve as silabas fortes; a sobrancelha sobe junto
-  for (const h of F) { if (r < h.a-.3) break; if (r > h.b+.9) continue; const k = suave((r-h.a+.3)/.45)*(1-suave((r-h.b-.1)/.8)); fala = max(fala,k); cab = so(cab,h.cab.map(z => z*CB*k*.8)); for (const [t,z] of h.ac) { const d = sino(r-t-.03,.11), s = sino(r-t+.14,.11); cab[0] += .050*z*(d-.35*s)*CB*B**.5; pei += .010*z*d; sobr += .34*z*sino(r-t,.16); } }
+  for (const h of F) { if (r < h.a-.3) break; if (r > h.b+.9) continue; const k = suave((r-h.a+.3)/.45)*(1-suave((r-h.b-.1)/.8)); fala = max(fala,k); for (const [t,z] of h.fo) { const d = sino(r-t-.05,.20), s = sino(r-t+.30,.22); cab[0] += .055*z*(d-.30*s)*CB; pei += .008*z*d; sobr += .34*z*sino(r-t,.22); } }
+  // uma posicao de cabeca por fala, trocando devagar: a cabeca nao fica dancando enquanto a pessoa fala
+  for (const l of falasDe(n)) { if (r < l.a-.5) break; if (r > l.b+.8) continue; const k = suave((r-l.a+.35)/.75)*(1-suave((r-l.b+.25)/.85)); cab = so(cab,l.cab.map(z => z*CB*k)); }
   let ol = 0, pis = 0; if (n === 'k') for (const h of pensa()) if (r > h.a-.1 && r < h.b+.5) { const k = suave((r-h.a+.1)/.5)*(1-suave((r-h.b)/.5)); cab = so(cab,h.cab.map(z => z*k*.8)); ol += h.ol*k*sv(cl((h.b-r)/.3+.2)); pis = max(pis,sin(Math.PI*cl((r-h.b+.12)/.22))); }
   const ouve = 1-cl(fala*3); if (ouve > 0) for (const l of outras()) { if ((VOZ[n]||[]).includes(l[3]) || r < l[1] || r > l[2]+1.2) continue; const q = rnd(hash(l[0]+n)), x = r-l[2]+.15; if (q() < (n === 'k' ? .3 : .55) && x > 0) cab[0] += ouve*.08*CB*(sino(x-.18,.12)-.4*sino(x-.02,.09)+.6*sino(x-.56,.12)); pis = max(pis,ouve*sin(Math.PI*cl((r-l[1]-.25)/.20))); sobr += ouve*.25*CB*sino(r-l[1]-.35,.25); }
   // maos: descanso + gestos da tabela

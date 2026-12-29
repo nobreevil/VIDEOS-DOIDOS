@@ -19,7 +19,7 @@ for arq in (so or list(R)):
             a,b=C[i][1:3]; x=at+(o-c)/v; F.append([i,round(x,4),round(x+b-a,4),q]); FS[i]=[round(ce+o,4),round(ce+o+(b-a)*v,4)]
         at=round(at+dr,4); ce=round(ce+d,4)
 SR=16000; AU={f:np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f'audio/{f}.mp3','-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout,'f4') for f in {C[i][0] for i,*_ in F}}
-env={};leg=[]
+env={};leg=[];VI=json.load(open('visemas.json')) if os.path.exists('visemas.json') else {};vis={}
 def partes(tx):  # quebra em pedacos curtos, em pontuacao
     p=[x.strip() for x in re.findall(r'[^.?!…]+[.?!…]+["”]?',tx)] or [tx]; o=[]
     for x in p:
@@ -37,6 +37,12 @@ for i,a,b,q in F:
     fim=b
     f,x0,x1=C[i]; y=AU[f][int(x0*SR):int(x1*SR)]; n=int((b-a)*60)+2; e=env.setdefault(q,[0]*(int(at*60)+70)); pk=max(.05,np.percentile(np.abs(y),99.5)); R0=[]
     for g in range(n): z=y[max(0,int((g/60-.012)*SR)):int((g/60+.03)*SR)]; v=min(1.,float(np.sqrt((z**2).mean()))/float(pk)*2.6) if len(z) else 0; e[int(a*60)+g]=round(float(v),3); R0.append(float(v))
+    if i in VI:   # formato da boca: abertura, largura e quanto a fala manda na boca
+        w=vis.setdefault(q,[[],[],[]]); f0=int(np.ceil(a*60-1e-6)); d=f0-a*60; z=VI[i]; m=len(z)
+        for c in range(3): w[c]+=[0]*(f0+m+12-len(w[c]))
+        for g in range(-6,m+8):
+            x=min(max(g+d,0),m-1); j=min(int(x),m-2); u=x-j; k=min(1,(g+7)/6,(m+8-g)/8)
+            if k>=w[2][f0+g]: w[0][f0+g],w[1][f0+g]=(round(z[j][c]*(1-u)+z[j+1][c]*u,3) for c in(0,1)); w[2][f0+g]=round(k,2)
     P=partes(TX[i]); T=sum(len(p) for p in P); k=0; ini=a-.05
     for j,p in enumerate(P):
         k+=len(p); t1=a+(b-a)*k/T
@@ -48,7 +54,7 @@ for q,e in env.items(): v=np.array([0]+e+[0]); env[q]=[round(float(x),3) for x i
 for x,y in zip(leg,leg[1:]): x[2]=min(x[2],y[1])
 leg=[[p,float(a),float(b),q] for p,a,b,q in leg]
 json.dump({'SC':[x[:6] for x in SC],'F':F,'DUR':at},open('falas.json','w'),ensure_ascii=False)
-open('tempo.js','w').write('export default '+json.dumps({'sc':[[n,sa,sb,q,v,c,a,b] for n,a,b,q,v,c,sa,sb in SC],'env':env,'leg':leg,'f':FS},ensure_ascii=False)+';')
+open('tempo.js','w').write('export default '+json.dumps({'sc':[[n,sa,sb,q,v,c,a,b] for n,a,b,q,v,c,sa,sb in SC],'env':env,'vis':vis,'leg':leg,'f':FS},ensure_ascii=False)+';')
 print(len(SC),'planos',at,'s',{k:round(sum(x[2]-x[1] for x in SC if x[3]==k),1) for k in R})
 
 for i,a,b,q in F:  # fala que passa do plano: de proposito so no pensamento do Kleber

@@ -18,7 +18,10 @@ export const passo01 = (s,a,b) => sv(cl((s-a)/(b-a))), pisca = (s,a,d = .24) => 
 // t das cenas corre mais rapido que o video (velocidade de cada plano em planos.py); real(t) devolve o tempo do video
 let uSC = 0; export const real = t => { const L = tempo.sc; if (!(t >= L[uSC][1] && t < L[uSC][2])) { uSC = L.findIndex(c => t < c[2]); if (uSC < 0) uSC = L.length-1; } const c = L[uSC]; return c[6]+max(0,t-c[1]-c[5])/c[4]; };
 export const env = (q,t) => { const e = tempo.env[q]; if (!e) return 0; const x = max(0,real(t)*60), i = floor(x); return .25*(e[i-1]||0)+.5*(e[i]||0)+.25*(e[i+1]||0); };
-export const fala = (q,t,sor = .5,k = 1) => { const a = env(q,t); return q === 'k' ? [.44*a*k,-.10,.30+.24*a*k,0] : [.05+.46*a*k,sor*(1-.35*a),.42+.16*a*k,0]; };
+// formato da boca em cada quadro (visemas.py): abertura, largura e quanto a fala manda na boca
+const VB = { k: [.66,.84], i: [.80,.92], d: [1.10,1.08], l: [.96,.98], v: [.96,.98], m: [.96,1] };
+export const boq = (q,t) => { const e = tempo.vis?.[q]; if (!e) return [0,.40,0]; const x = max(0,real(t)*60), i = floor(x), u = x-i, z = c => (e[c][i]||0)*(1-u)+(e[c][i+1]||0)*u, m = z(2); return [z(0),m > .01 ? z(1) || .40 : .40,m]; };
+export const fala = (q,t,sor = .5,k = 1) => { const [a,l] = boq(q,t), [A,B] = VB[q]||[1,1], o = a*A*min(k,1.12); return [o,q === 'k' ? -.10 : sor*(1-.5*o),max(.17,l*B+(q === 'k' ? 0 : .05*sor)),0]; };
 export const nuvem = (p,s,a = .3,cor = '255,246,232') => { if (s > .01 && a > .01) E.NEV.push([V(...p),s,a,cor]); };
 export function pintaNev(g) { for (const [p,s,a,c] of E.NEV) { pv.copy(p).project(CAM); if (pv.z > 1) continue; const x = (pv.x*.5+.5)*W, y = (.5-pv.y*.5)*H, R = s*H/(2*Math.tan(CAM.fov*PI/360)*CAM.position.distanceTo(p)); const q = g.createRadialGradient(x,y,0,x,y,R); q.addColorStop(0,`rgba(${c},${a})`); q.addColorStop(.45,`rgba(${c},${a*.55})`); q.addColorStop(1,`rgba(${c},0)`); g.fillStyle = q; g.beginPath(); g.arc(x,y,R,0,7); g.fill(); } }
 export const tela2 = p => { pv.set(...p).project(CAM); return [(pv.x*.5+.5)*W,(.5-pv.y*.5)*H,pv.z]; };
@@ -28,7 +31,7 @@ export function pz(n, t, L = {}, p = {}, v = 1) { const g = quem(n), f = n === '
   const D = { ...CARA, hip: [.045*a*v,1.70-.012*abs(a),0], peito: [.02*b*v,2.68+.012*r,.02], incl: .10*a*v, omb: -.05*b*v, giro: .05*sin(t*.8+f)*v, quad: .03*a*v, sobe: [.15*r,.15*r], cw: (.28*sin(t*3.1+f)+.12*sin(t*5.7))*v, ch: .06*sin(t*4.3)*v, ...(g.jeito||{}) }, P1 = { ...L, ...p }, R = {}; for (const n of [...LISTA,...NUM]) R[n] = resolve(P1[n],D[n]);
   const u = { ...D, ...P1, ...R, me: h(p.me||[-.55,1.62,.16],1), md: h(p.md||[.55,1.62,.16],2.4), cab: [cab[0]+.022*r*v,cab[1]+.045*sin(t*.9+f)*v,cab[2]+.028*b*v] }, so = +(p.solto||0), an = +(p.anda||0);
   // a boca acompanha a voz mesmo quando a cena nao pediu; o resto da atuacao esta em atua.js
-  if (v > 0) { const a = max(env(n,t),n === 'l' ? env('v',t) : 0); if (a > .02) { const m = fala(n === 'l' && env('v',t) > env('l',t) ? 'v' : n,t,u.boca[1]); u.boca = [max(u.boca[0],m[0]),u.boca[1],max(u.boca[2],min(m[2],.56)),u.boca[3]||0]; } }
+  if (v > 0) { const qv = n === 'l' && boq('v',t)[2] > boq('l',t)[2] ? 'v' : n, k = boq(qv,t)[2]; if (k > 0) { const m = fala(qv,t,u.boca[1]); u.boca = [mix(u.boca[0],m[0],k),mix(u.boca[1],m[1],k*.6),mix(u.boca[2],m[2],k),u.boca[3]||0]; } }
   const perto = (q,l) => q ? 1-sv((hypot(q[0]-l*.55,q[1]-1.62,q[2]-.16)-.05)/.45) : 1, w = atua(n,real(t),u,so,so > 0 ? [1,1] : [perto(p.me,-1)*(1-an),perto(p.md,1)*(1-an)],v*(p.calmo ?? 1)*mix(1,.3,sv((max(p.me?.[1]||0,p.md?.[1]||0)-3.0)/.4)),CORPO[n] ??= { om: g.k.om, ba: g.k.ba, fol: g.k.fol, kc: g.k.kc, brl: g.k.brl||1 }); if (p.hip) w.hip = u.hip;
   g.pose(g.ult = w); g.updateMatrixWorld(true); return g; }
 export const mw = (n,l,d = [0,0,0]) => { const g = X[n], m = l > 0 ? g.md : g.me; return g.localToWorld(V(m[0]+d[0],m[1]+d[1],m[2]+d[2])).toArray(); };
