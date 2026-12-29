@@ -1,6 +1,6 @@
 # Som do EP29: vozes e trilha da ElevenLabs, efeitos sintetizados
 import numpy as np, wave, json, subprocess, os
-os.chdir(os.path.dirname(os.path.abspath(__file__))); SR=48000; DUR=52; OFF=0; N=SR*DUR; L=np.zeros(N+SR*4); R=np.zeros(N+SR*4); rg=np.random.default_rng(5)
+os.chdir(os.path.dirname(os.path.abspath(__file__))); SR=48000; DUR=72; OFF=0; N=SR*DUR; L=np.zeros(N+SR*4); R=np.zeros(N+SR*4); rg=np.random.default_rng(5)
 t=lambda d: np.arange(int(d*SR))/SR
 def add(x,s,v=1,p=0):
     i=int((s+OFF)*SR); n=min(len(x),len(L)-i); L[i:i+n]+=x[:n]*v*min(1,1-p); R[i:i+n]+=x[:n]*v*min(1,1+p)
@@ -8,8 +8,9 @@ def rui(d,a,b):
     n=int(d*SR); X=np.fft.rfft(rg.normal(size=n)); f=np.fft.rfftfreq(n,1/SR); X*=np.exp(-(np.log((f+1)/np.sqrt(a*b))/np.log(b/a)*1.8)**2); x=np.fft.irfft(X,n); return x/np.abs(x).max()
 fq=lambda f: np.sin(2*np.pi*np.cumsum(f)/SR)
 def le(f): return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f'audio/{f}.mp3','-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout,'f4').astype(float)
-D=json.load(open('falas.json')); A={n:le(n) for n in ('narrador','morte','kleber','caverna','paraq')}; env={}; VO=np.zeros(len(L)); I={}; at=0
-for n,d in D['SC']: I[n]=round(at,3); at+=d
+D=json.load(open('falas.json')); A={n:le(n) for n in ('narrador','morte','kleber','caverna','paraq','narrador2','morte2')}; env={}; VO=np.zeros(len(L)); I={}; at=0
+VE={n:v for n,_,v in D['SC']}
+for n,d,_ in D['SC']: I[n]=round(at,3); at+=d
 FIM=round(at,3); F=[[f,a,b,round(I[c]+o,3),q,v] for f,a,b,c,o,q,v,_ in D['F']]
 def corta(x,s):  # acha o ponto mais quieto perto do corte
     a=max(0,int((s-.07)*SR)); b=min(len(x),int((s+.07)*SR)); w=480
@@ -22,7 +23,7 @@ for f,a,b,at,q,vol in F:
         s=int((g/60-at0)*SR); z=y[max(0,s-600):max(0,s)+1400]; e[g]=round(float(min(1,np.sqrt((z**2).mean())*4.2)),3) if len(z) else 0
 leg=[[w,round(at+x-a,3),round(at+y-a,3),q] for (f,a,b,at,q,_),l in zip(F,D['F']) for w,x,y in l[7]]
 for a,c in zip(leg,leg[1:]): a[2]=min(a[2],c[1]) # corta legenda antes da proxima
-open('tempo.js','w').write('export default '+json.dumps({'sc':[[n,I[n],round(I[n]+d,3)] for n,d in D['SC']],'env':env,'leg':leg},ensure_ascii=False)+';')
+open('tempo.js','w').write('export default '+json.dumps({'sc':[[n,I[n],round(I[n]+d,3)] for n,d,_ in D['SC']],'vel':VE,'env':env,'leg':leg},ensure_ascii=False)+';')
 VZ=L.copy(); VOZR=R.copy(); m=le('musica'); du=np.convolve(VO,np.ones(9600)/9600,'same'); du=1-.45*np.minimum(1,du*7)
 def mus(de,at,ate,v,ent,sai):
     n=int((ate-at)*SR); x=m[int(de*SR):int(de*SR)+n].copy(); n=len(x); a,b=int(ent*SR),int(sai*SR); x[:a]*=np.linspace(0,1,a); x[-b:]*=np.linspace(1,0,b); i=int(at*SR); add(x*du[i:i+n],at,v)
@@ -59,7 +60,7 @@ def pingo(s,v=.4):
 def guarda(s,v=.3): add(rui(.16,120,1500)*np.sin(np.pi*np.minimum(1,t(.16)/.05)/2)*np.exp(-t(.16)*22),s,v); tac(s+.05,v*.5)
 def palmas(a,b,v=.1):
     for k in range(int((b-a)*55)): s=rg.uniform(a,b); add(rui(.05,700,4000)*np.exp(-t(.05)*90),s,v*rg.uniform(.3,1),rg.uniform(-.7,.7))
-S=lambda n,o=0: I[n]+o
+S=lambda n,o=0: I[n]+o/VE[n]
 #MUSICA: pedacos da trilha casados com as cenas
 def liso(a,b,f0,f1,v,sa=.2,en=.1):
     d=b-a; x=rui(d,f0,f1); e,z=int(en*SR),int(sa*SR); x[:e]*=np.linspace(0,1,e); x[-z:]*=np.linspace(1,0,z); add(x,a,v)
@@ -96,21 +97,21 @@ def rodinha(a,b,v=.07): liso(a,b,160,1400,v,.08,.05); [tac(x,v*.8) for x in np.a
 # musica: baixa no gancho, para no susto, volta cheia; some no fim para emendar no comeco
 mus(5.6,0,S('g3',.07),.34,.02,.03); mus(7.1,S('g3',.07),S('r1',.05),.42,.02,.08); mus(1.0,S('r1',.1),S('r3',.95),.50,.05,.06); mus(12.0,S('r4',.2),S('q2',1.06),.30,.03,.03); mus(19.6,S('q3',.15),S('s2',.02),.30,.04,.04); mus(2.0,S('s2',.3),S('s3'),.45,.05,.05); mus(22.6,S('s3',.05),S('c1',.05),.30,.03,.04); mus(34.6,S('c2',.1),S('c4'),.28,.03,.08); mus(25.0,S('c4'),S('v2',.05),.32,.05,.1); mus(0.4,S('v2',.05),FIM-.12,.50,.08,.10)
 # gancho
-tac(.0,.05); explo(.02,1.15); madeira(.12,.4); zum(.30,.30,.35,.5); zum(S('g1',.95),.16,.25); [zum(S('g1',1.10)+k*.105,.20,.12,-.2*k) for k in range(5)]; toc(S('g2',.44),1.0); lamina(S('g2',.44),.16); mola(S('g2',.46),.20); splash(S('g2',.50),.16); [tac(S('g2',.75)+k*.045+rg.uniform(0,.02),.06) for k in range(10)]
+tac(.0,.05); explo(.02,1.15); madeira(.12,.4); zum(.30,.30,.35,.5); zum(S('g1',.95),.16,.25); [zum(S('g1',1.10+k*.105),.20,.12,-.2*k) for k in range(5)]; toc(S('g2',.44),1.0); lamina(S('g2',.44),.16); mola(S('g2',.46),.20); splash(S('g2',.50),.16); [tac(S('g2',.75+k*.045+rg.uniform(0,.02)),.06) for k in range(10)]
 explo(S('g3',.07),1.25); tijolos(S('g3',.07),.5); pano(S('g3',.46),.30,.2); grave(S('g3',.46),.6); zum(S('g3',.7),.12,.4); carimbo(S('g3',1.12),.6)
 # regra
-zum(S('r1',0),.18,.2); pano(S('r1',.12),.20,.2); mola(S('r1',.16),.10); grave(S('r1',.86),.9); [pano(S('r2',.05)+k*.15,.10,.13) for k in range(9)]; cocha(S('r2',.16),S('r2',.40),.06); passo(S('r3',.26),.45); [passo(S('r3',.06)+k*.10,.28) for k in range(4)]; zum(S('r3',.50),.16,.4); toc(S('r3',.96),.6); mola(S('r3',.97),.22)
+zum(S('r1',0),.18,.2); pano(S('r1',.12),.20,.2); mola(S('r1',.16),.10); grave(S('r1',.86),.9); [pano(S('r2',.05+k*.15),.10,.13) for k in range(9)]; cocha(S('r2',.16),S('r2',.40),.06); passo(S('r3',.26),.45); [passo(S('r3',.06+k*.10),.28) for k in range(4)]; zum(S('r3',.50),.16,.4); toc(S('r3',.96),.6); mola(S('r3',.97),.22)
 toc(S('r4',.20),.6); mola(S('r4',.21),.28); boia(S('r4',.24)); zum(S('r4',.55),.10,.5); toc(S('r4',1.32),.55); mola(S('r4',1.33),.18); cocha(S('r5',.04),S('r5',.42),.08); toc(S('r5',.42),.35); rodinha(S('r5',.45),S('r5',.95),.03); carimbo(S('r5',1.12),.8); rodinha(S('r6',0),S('r6',.5),.07); pano(S('r6',.20),.12,.15); plim(S('r6',.26),1319,.12,.7); plim(S('r6',.33),1760,.10,.7)
 # folga
-[zum(S('p1')+x,.16,.16,(-1)**k*.4) for k,x in enumerate((.08,.30,.52,.70,.86))]; lamina(S('p1',.42),.17); splash(S('p1',.42),.18); rodinha(S('p2',0),S('p2',1.1),.12); [mola(S('p2',.1)+k*.39,.10) for k in range(3)]; vento(S('q1'),S('q2'),.24,1500); vento(S('q2'),S('q2',1.09),.42,2600); q=t(1.05); add(np.sin(2*np.pi*np.cumsum(1500-950*q/1.05)/SR)*np.minimum(1,q*8),S('q2',.02),.07)
-explo(S('q2',1.08),1.3); tijolos(S('q2',1.1),.4,18); [lata(S('q3',.02)+k*.31,.32-.06*k) for k in range(4)]; boia(S('q3',.24),.14); toc(S('q3',.78),.4); [passo(S('q3',1.14)+k*.13,.26) for k in range(6)]
-[zum(S('s1',.1)+k*.42,.13,.2,.4) for k in range(3)]; [passo(S('s1',.17)+k*.349,.2) for k in range(4)]; [passo(S('s2',.04)+k*.09,.3) for k in range(3)]; grave(S('s2',.30),.8); [tac(S('s2',.34)+k*.0924,.10) for k in range(10)]; zum(S('s3',.03),.15,.2); toc(S('s3',.15),.5); lamina(S('s3',.16),.16)
+[zum(S('p1',x),.16,.16,(-1)**k*.4) for k,x in enumerate((.08,.30,.52,.70,.86))]; lamina(S('p1',.42),.17); splash(S('p1',.42),.18); rodinha(S('p2',0),S('p2',1.1),.12); [mola(S('p2',.1+k*.39),.10) for k in range(3)]; vento(S('q1'),S('q2'),.24,1500); vento(S('q2'),S('q2',1.09),.42,2600); q=t(1.22); add(np.sin(2*np.pi*np.cumsum(1500-950*q/1.22)/SR)*np.minimum(1,q*8),S('q2',.02),.07)
+explo(S('q2',1.08),1.3); tijolos(S('q2',1.1),.4,18); [lata(S('q3',.02+k*.31),.32-.06*k) for k in range(4)]; boia(S('q3',.24),.14); toc(S('q3',.78),.4); [passo(S('q3',1.14+k*.13),.26) for k in range(6)]
+[zum(S('s1',.1+k*.42),.13,.2,.4) for k in range(3)]; [passo(S('s1',.17+k*.349),.2) for k in range(4)]; [passo(S('s2',.04+k*.09),.3) for k in range(3)]; grave(S('s2',.30),.8); [tac(S('s2',.34+k*.0924),.10) for k in range(10)]; zum(S('s3',.03),.15,.2); toc(S('s3',.15),.5); lamina(S('s3',.16),.16)
 # vizinho
-[(grave(S('c1',x),.8+.2*k),tijolos(S('c1',x)-.15,.12,4)) for k,x in enumerate((.06,.42,.78))]; explo(S('c2',.10),1.35); tijolos(S('c2',.10),.6,22); grave(S('c2',.50),.7); lata(S('c2',.95),.3); [grave(S('c2',1.46)+k*.15,.30) for k in range(4)]; liso(S('c2',2.02),S('c2',2.38),500,3000,.12); liso(S('c3',0),S('c3',.55),300,1800,.14)
-[pingo(S('c3',.2)+k*.19,.05) for k in range(11)]; add(rui(2.6,150,1500)*(.6+.4*np.sin(t(2.6)*31)),S('c4'),.06); [bumbo(S('c4',.17)+k*.349,.5) for k in range(7)]; [toc(S('c4',.345)+k*.349,.22) for k in range(6)]; [tac(S('c4')+rg.uniform(0,2.5),.07) for k in range(18)]
-pano(S('c5',.16),.30,.22); grave(S('c5',.16),.45); [zum(S('c5',.3)+k*.30,.10,.3,(-1)**k*.4) for k in range(4)]; [grave(S('v1',.05)+k*.21,.25) for k in range(9)]; liso(S('v1',0),S('v1',2.1),250,1900,.08); [tac(S('v1',.3)+k*.33,.10) for k in range(5)]
+[(grave(S('c1',x),.8+.2*k),tijolos(S('c1',x)-.15,.12,4)) for k,x in enumerate((.06,.42,.78))]; explo(S('c2',.10),1.35); tijolos(S('c2',.10),.6,22); grave(S('c2',.50),.7); lata(S('c2',.95),.3); [grave(S('c2',1.46+k*.15),.30) for k in range(4)]; liso(S('c2',2.02),S('c2',2.38),500,3000,.12); liso(S('c3',0),S('c3',.55),300,1800,.14)
+[pingo(S('c3',.2+k*.19),.05) for k in range(11)]; add(rui(2.6,150,1500)*(.6+.4*np.sin(t(2.6)*31)),S('c4'),.06); [bumbo(S('c4',.17+k*.349),.5) for k in range(7)]; [toc(S('c4',.345+k*.349),.22) for k in range(6)]; [tac(S('c4')+rg.uniform(0,2.5),.07) for k in range(18)]
+pano(S('c5',.16),.30,.22); grave(S('c5',.16),.45); [zum(S('c5',.3+k*.30),.10,.3,(-1)**k*.4) for k in range(4)]; [grave(S('v1',.05+k*.21),.25) for k in range(9)]; liso(S('v1',0),S('v1',2.1),250,1900,.08); [tac(S('v1',.3+k*.33),.10) for k in range(5)]
 # muda a data e emenda
-rodinha(S('v2',0),S('v2',.42),.10); toc(S('v2',.42),.25); risca(S('v2',.62),S('v2',.92),.18); [risca(S('v2',1.18)+k*.16,S('v2',1.18)+k*.16+.11,.10) for k in range(5)]; plim(S('v2',2.12),988,.08,.5); rodinha(S('v3',.02),S('v3',.72),.10); toc(S('v3',.74),.25); q=t(.42); add(rui(.42,40,700)*(q/.42)**2,FIM-.43,.35)
+rodinha(S('v2',0),S('v2',.42),.10); toc(S('v2',.42),.25); risca(S('v2',.62),S('v2',.92),.18); [risca(S('v2',1.18+k*.16),S('v2',1.18+k*.16)+.11,.10) for k in range(5)]; plim(S('v2',2.12),988,.08,.5); rodinha(S('v3',.02),S('v3',.72),.10); toc(S('v3',.74),.25); q=t(.42); add(rui(.42,40,700)*(q/.42)**2,FIM-.43,.35)
 VR=VOZR  # efeitos e musica descem quando alguem fala; o primeiro instante de cada pancada passa mais
 eV=np.convolve(VO,np.ones(7200)/7200,'same'); eV=np.minimum(1,eV*9); g=1-.58*eV; L=VZ+(L-VZ)*g; R=VR+(R-VR)*g
 def fala(z): X=np.fft.rfft(z); h=np.fft.rfftfreq(len(z),1/SR); X[(h<300)|(h>4000)]=0; return 20*np.log10(np.sqrt((np.fft.irfft(X,len(z))**2).mean())+1e-6)
