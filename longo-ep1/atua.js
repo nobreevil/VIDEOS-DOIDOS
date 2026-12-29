@@ -42,6 +42,6 @@ export function atua(n, r, p, solto, livre, v = 1, corpo = { om: 1, ba: 0, fol: 
     const m = foraTronco([o.peito[0]+l*SX*cos(gi)+q[0]*AL,o.peito[1]-.06+q[1]*AL,o.peito[2]-l*SX*sin(gi)+q[2]*AL],o.peito,p.hip[1],corpo), w = w0*(solto === 1 ? sobe : 1); if (w <= 0) return;
     o[a] = mis(p[a],m,w); const dedo = un([g[j+3],g[j+4],g[j+5]]), costa = un([g[j+6],g[j+7],g[j+8]]); if (!p[b]) { o[b] = pal(dedo,costa); o['_'+b] = w*.9; } const cot = un([g[j+9]+l*.42,g[j+10]-.10,g[j+11]-.05]), po0 = [l*.45,-.5,-.95]; if (!p[e]) { // cotovelo: segue a gravacao, mas sempre com um pouco do lugar natural (fora, para baixo e para tras), para nunca virar do avesso
       const D = un([m[0]-o.peito[0]-l*SX*cos(gi),m[1]-o.peito[1]+.06,m[2]-o.peito[2]+l*SX*sin(gi)]), fora = v => { const k = v[0]*D[0]+v[1]*D[1]+v[2]*D[2]; return v.map((x,i) => x-k*D[i]); }, A1 = fora(un(cot)), B1 = fora(un([l*.62,-.62,-.48])), co = A1[0]*B1[0]+A1[1]*B1[1]+A1[2]*B1[2], h = .45+.9*sv((.35-co)/1.0); o[e] = mis(po0,A1.map((x,i) => (x+B1[i]*h)*1.0),w*.85); }
-    if (w > .5) { const x = .5+.5*sin(r*1.7+i*2+hash(n)), ab = mix(.44,.16+.10*x,sobe*(n === 'k' ? .75 : 1)); o[c] = [ab*.8,ab]; } });
+    { const x = .5+.5*sin(r*1.7+i*2+hash(n)), ab = mix(.44,.16+.10*x,sobe*(n === 'k' ? .75 : 1)), kd = sv((w-.2)/.6), z = p[c] ?? .4, de = Array.isArray(z) ? z : [z,z]; if (w > 0 && (Array.isArray(z) || typeof z === 'number')) o[c] = [mix(de[0],ab*.8,kd),mix(de[1],ab,kd)]; else if (w > .5) o[c] = [ab*.8,ab]; } });
   return o; }
 export const falando = (n,r) => frases(n).some(h => r >= h.a && r <= h.b);
