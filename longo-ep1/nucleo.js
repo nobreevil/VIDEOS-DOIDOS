@@ -10,7 +10,8 @@ export const quem = n => { if (!X[n]) { numera(n); const g = X[n] = NASCE[n](); 
 export const coisa = (n, faz, o = {}) => { if (!S[n]) { numera(n); const g = S[n] = faz(E.sc); if (!g.parent) E.sc.add(g); if (o.movel !== false) movel(g); if (o.semS) E.semS.push(g); if (o.leve) g.userData.semColisao = 1; } S[n].visible = true; return S[n]; };
 // cenario parado: sombra fixa refeita so quando troca
 export const lugar = (n, faz, sombra) => { if (!S[n]) { numera(n); const g = S[n] = faz(E.sc); E.semS.push(g); if (g.sp) E.semS.push(g.sp); } S[n].visible = true; if (S[n].sp) S[n].sp.visible = true; const ch = n+'|'+(sombra||[]).join(); E.pedeSombra = [ch,S[n],sombra]; return S[n]; };
-export const fechaSombra = () => { if (E.pedeSombra && E.fixo !== E.pedeSombra[0]) { const [c,g,s] = E.pedeSombra; E.fixo = c; if (s) sombraFixa(g,[s[0],s[1],s[2]],s[3]); else sombraFixa(null); } };
+export const fechaSombra = () => { const kd = U.kDir.value.toArray().map(v => v.toFixed(3)).join(); if (E.pedeSombra && (E.fixo !== E.pedeSombra[0] || E.fixoSol !== kd)) { const [c,g,s] = E.pedeSombra; E.fixo = c; E.fixoSol = kd;   // sol mudou: refaz a sombra dos predios
+  if (s) sombraFixa(g,[s[0],s[1],s[2]],s[3]); else sombraFixa(null); } };
 // ---- contas
 export const mist = (a,b,u) => a.map((x,i) => mix(x,b[i],u)), soma = (a,b) => a.map((x,i) => x+b[i]), boing = (u,f = 8,a = 5) => u <= 0 ? 0 : 1-exp(-a*u)*cos(f*u), treme = (s,a,k = 4) => s > 0 ? a*exp(-s*k) : 0;
 export const passo01 = (s,a,b) => sv(cl((s-a)/(b-a))), pisca = (s,a,d = .24) => s > a && s < a+d ? sin((s-a)/d*PI) : 0, pis = (t,a = 3.7,f = 0) => pisca((t+f)%a,.4,.18);
