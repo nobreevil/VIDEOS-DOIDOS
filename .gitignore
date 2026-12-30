@@ -1,3 +1,9 @@
 som.wav
 __pycache__/
 node_modules/
+
+# Credenciais e entregas privadas
+.env
+.env.*
+Chave-Doidos*
+entregas-privadas/

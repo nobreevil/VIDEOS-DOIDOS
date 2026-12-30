@@ -6,6 +6,8 @@ São vídeos curtos de comédia em animação 3D para o canal "Na Teoria Funcion
 
 **Responda sempre em português do Brasil, com linguagem simples.** O dono do projeto é o Nathan.
 
+**Ao finalizar o vídeo, siga a [entrega no Doidos Studio](#entrega), mesmo se a IA não gerar imagens.**
+
 ## O padrão
 
 Desde 27/12/2026, o modelo de todo vídeo novo é o **EP31, "Se esse vídeo acabar, o mundo acaba"**:
@@ -113,6 +115,10 @@ O detector roda sozinho em todo render e **barra** cenas inteiras se algo atrave
 - **Prova:** a diferença entre o último quadro e o primeiro tem que ser parecida com a de dois quadros vizinhos, fora a legenda.
 
 ## Entrega
+
+**Todo vídeo final, inclusive episódio longo, vai para o Doidos Studio.** Siga [o procedimento de entrega](doidos-studio/README.md). Prepare MP4, capa conforme [o padrão visual](padrao/thumbs.md) e textos próprios para YouTube, Instagram e TikTok. Confira a presença do vídeo, a capa e os seis campos no app. Informe o ID e a etapa. Essa entrega não autoriza postar nas redes.
+
+Sem gerador de imagens, mande ao Nathan o prompt completo específico do episódio, pronto para colar em outra IA. Salve também em `prompt-thumb.txt`. Envie o vídeo com um quadro provisório e a etapa **Capa pendente**. Assim que receber a arte final, substitua a provisória no mesmo registro. Se faltar acesso, entregue os arquivos e o comando, informe a pendência e nunca declare um envio sem confirmação.
 
 - Na pasta do episódio: o código, `audio/`, `EPNN-nome.mp4` (menos de 100 MB) e `EPNN - Título.txt`, no formato de `padrao/postagem-exemplo.txt` (título com emoji e #shorts, descrição, chamada, aviso de paródia, hashtags, tags). Não envie `som.wav` nem os quadros.
 - Acrescente o episódio no fim de `drive/episodios.json`.

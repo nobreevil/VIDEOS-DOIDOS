@@ -1,0 +1,12 @@
+dist/
+.env*
+.wrangler/
+*.mp4
+*.mov
+*.jpg
+*.jpeg
+*.webp
+textos.json
+prompt-thumb.txt
+Chave-Doidos*
+__pycache__/
