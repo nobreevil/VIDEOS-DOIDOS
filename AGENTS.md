@@ -114,6 +114,17 @@ O detector roda sozinho em todo render e **barra** cenas inteiras se algo atrave
 - **Som:** `som.py` já põe a sobra do áudio por cima do começo. Não faça a música sumir no final com silêncio; deixe um som contínuo passando pela emenda.
 - **Prova:** a diferença entre o último quadro e o primeiro tem que ser parecida com a de dois quadros vizinhos, fora a legenda.
 
+## Vídeo longo (deitado, 1920x1080)
+
+O modelo é a pasta `longo-ep1/`. O que o Nathan já reprovou e como ficou resolvido:
+
+- **Gestos** (`atua.js`): movimento copiado de gente real ficou com cara de boneco solto. O braço descansa ao lado do corpo, e a mão só sobe quando a fala pede, pela tabela `GESTO` (fala, tipo de gesto, momento), e desce logo. Nada de mão levantada ou balançando sem motivo nas cenas.
+- **Boca** (`visemas.py`): não abrir só pelo volume da voz. O programa acha cada som dentro do áudio e dá o formato certo (fechada em M, B e P, redonda em O e U). Rodar antes de `roteiro.py`.
+- **Cabeça**: uma posição por fala, trocando devagar, e aceno só nas sílabas mais fortes. Piscada a cada 3 segundos, mais ou menos.
+- **Rostos** (`ROSTOS` em `corpo.js`): todos na família do Kleber: cabeça larga e curta, olho grande e escuro meio coberto pela pálpebra, nariz pequeno, boca perto do nariz.
+- **Ordem:** `cortes.py`, `visemas.py`, `roteiro.py`, `som.py`; antes do render, medir as mãos com `MAOS=arquivo` e rodar `alisa_maos.py`. Se mudar um rosto, refazer as fotos da história (`fotos.js`, `fotos.py`).
+- Mudança grande de visual ou movimento: mostrar um teste de uns 30 segundos antes de renderizar tudo.
+
 ## Entrega
 
 **Todo vídeo final, inclusive episódio longo, vai para o Doidos Studio.** Siga [o procedimento de entrega](doidos-studio/README.md). Prepare MP4, capa conforme [o padrão visual](padrao/thumbs.md) e textos próprios para YouTube, Instagram e TikTok. Confira a presença do vídeo, a capa e os seis campos no app. Informe o ID e a etapa. Essa entrega não autoriza postar nas redes.

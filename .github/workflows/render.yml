@@ -1,0 +1,54 @@
+# Render do video longo em varias maquinas ao mesmo tempo. Liga quando longo-ep1/render.txt muda neste branch de trabalho.
+# render.txt: "<quantas maquinas> <todos | checa | plano1,plano2,...>". Os pedacos vao para um rascunho de release, apagado depois de baixar.
+name: render
+on:
+  push:
+    branches: [claude/project-thread-h4wcnk]
+    paths: [longo-ep1/render.txt]
+permissions:
+  contents: write
+concurrency:
+  group: render
+  cancel-in-progress: true
+jobs:
+  prepara:
+    runs-on: ubuntu-latest
+    outputs:
+      partes: ${{ steps.p.outputs.partes }}
+      n: ${{ steps.p.outputs.n }}
+      quais: ${{ steps.p.outputs.quais }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: longo-ep1/render.txt, sparse-checkout-cone-mode: false }
+      - id: p
+        run: |
+          read N Q _ < longo-ep1/render.txt
+          [[ "$N" =~ ^[0-9]+$ && "$Q" =~ ^[a-z0-9,]+$ ]]
+          echo "n=$N" >> $GITHUB_OUTPUT; echo "quais=$Q" >> $GITHUB_OUTPUT
+          echo "partes=$(python3 -c "print(list(range($N)))")" >> $GITHUB_OUTPUT
+          gh release create "render-${{ github.run_id }}" --repo "$GITHUB_REPOSITORY" --draft --title "temporario render" --notes "Pedacos do render. Apagar depois de baixar."
+  render:
+    needs: prepara
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        parte: ${{ fromJSON(needs.prepara.outputs.partes) }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      NM: ${{ github.workspace }}/vd/node_modules
+      NODE_PATH: ${{ github.workspace }}/vd/node_modules
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: longo-ep1, fetch-depth: 1 }
+      - run: |
+          mkdir -p vd && cd vd && npm init -y >/dev/null && npm i three@0.188.0 playwright >/dev/null
+          npx playwright install --with-deps chromium-headless-shell chromium >/dev/null
+          pip install -q numpy scipy pillow --break-system-packages
+          which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+      - run: python3 longo-ep1/parte.py ${{ matrix.parte }} ${{ needs.prepara.outputs.n }} ${{ needs.prepara.outputs.quais }}
+      - run: gh release upload "render-${{ github.run_id }}" /tmp/pedaco*.* --clobber --repo "$GITHUB_REPOSITORY"
