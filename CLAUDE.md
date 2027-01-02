@@ -28,6 +28,17 @@ Precisa de `three@0.188.0` instalado fora do repositório, com `NM` apontando pa
 
 Ritmo medido: 336 quadros em 166 s com 4 núcleos (uns 37 min para 75 s de vídeo). Se ficar mais lento, medir com `ferramentas/tempo_por_etapa.js <pasta>`.
 
+### Na nuvem (usar sempre para o episódio inteiro)
+
+O GitHub desenha em 19 máquinas ao mesmo tempo, de graça. Editar `ferramentas/nuvem/pedido.json`, somar 1 em `n`, commit e push; o vídeo volta como commit na pasta do episódio (`git pull`).
+
+    {"pasta":"ep30-lua","video":"EP30-nome","modo":"video","cenas":"todas","previa":true,"maquinas":19,"n":5}
+
+- `"previa": true`: 612 px e 30 quadros, só para ver história e ritmo (20 min para 174 s). Mandar para o usuário antes do HD e não deixar no repositório. `false`: HD (`"hevc": true` para vídeo longo caber em 100 MB).
+- `"cenas": "a1,c3"`: refaz só essas; as outras ficam guardadas de uma vez para a outra. Só vale se a duração das cenas não mudou.
+- `"modo": "checa"`: roda a `checa` em todos os quadros e devolve `checagem.txt`.
+- Um push novo do pedido cancela o que estiver rodando.
+
 ## Conferir antes do render completo
 
 1. Fotos de cada cena: rosto, mãos, sombras, ninguém cortado ou tapado.
