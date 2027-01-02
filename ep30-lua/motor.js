@@ -1,7 +1,7 @@
 // Motor do video longo: desenho com tinta sobre 3D (cel shading, contorno, luz no ar, foco, bloom)
 import * as T from 'three';
 T.ColorManagement.enabled = false;
-export const W = 1080, H = 1920, FPS = 24;
+export const W = +(new URLSearchParams(location.search).get('w'))||1080, H = W*16/9, FPS = 24;
 const V = (x,y,z) => new T.Vector3(x,y,z);
 let R, rt, rtA, rtB, rtQ1, rtQ2, sm, fsScene, fsCam, fsQuad, ids = 1;
 export const cam = new T.PerspectiveCamera(30,W/H,.1,400);
@@ -24,7 +24,7 @@ float fb(vec3 p){return ns(p)*.55+ns(p*2.1)*.28+ns(p*4.3)*.17;}`;
 const FS = `precision highp float;layout(location=0) out vec4 oC;layout(location=1) out vec4 oN;in vec3 vW,vN,vL,vI;in vec2 vU;
 uniform vec3 cor,cor2,amb0,amb1,kDir,kCor,fogC,fogP,pl[4];uniform vec4 pc[4],par,par2;uniform float id,emi,time,rim,luzB,noite,apaga,fase;uniform sampler2D tR,tLua;uniform mat4 rM;uniform vec4 mt;uniform vec4 fx[6];uniform vec3 ci,cb;uniform sampler2D sMap,sMap2;uniform mat4 sMat,sMat2;uniform float sTam,sTam2;
 ${NO}
-#if TIPO==30
+#if TIPO==30||TIPO==31
 uniform sampler2D tex;
 #endif
 float ign(vec2 p){p+=5.588238*fase;return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
@@ -183,6 +183,9 @@ vec3 q=vec3(atan(d.x,-d.z)*2.3+time*.004,d.y*7.5,1.);float w=fb(q*.8+7.);q.xy+=w
 #if TIPO==30
 a=texture(tex,vU).rgb;
 #endif
+#if TIPO==31
+if(texture(tex,vU).a<.45)discard;
+#endif
 #if TIPO==21
 {vec2 p=vL.xy;float g=fb(vec3(p*par.x,2.));a=mix(cor,cor2,smoothstep(.47,.53,g)*.55);oC=vec4(pow(a,vec3(2.2))*(1.+emi),1);oN=vec4(.5,.5,1,.0);return;}
 #endif
@@ -279,26 +282,28 @@ export function iniciar() {
   pAO = pass(`uniform sampler2D tN,tD;uniform vec2 nf;uniform mat4 iPV,PV;uniform vec3 cp;${Z}
   vec3 wp(vec2 p){vec4 a=iPV*vec4(p*2.-1.,texture(tD,p).r*2.-1.,1.);return a.xyz/a.w;}float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
   void main(){vec4 n=texture(tN,u);float z=lz(u);if(n.a==0.&&z>90.||z>70.){o=vec4(1);return;}vec3 P=wp(u),N=normalize(n.xyz*2.-1.);float R=mix(.34,1.1,smoothstep(7.,26.,z)),g=ign(gl_FragCoord.xy)*6.283,s=0.;vec3 T0=normalize(cross(N,abs(N.y)<.9?vec3(0,1,0):vec3(1,0,0))),B=cross(N,T0);P+=N*.012*z*.2;for(int i=0;i<12;i++){float a=float(i)*2.39996+g,t=(float(i)+.5)/12.,c=sqrt(1.-t*.92);vec3 d=(T0*cos(a)+B*sin(a))*sqrt(1.-c*c)+N*c;float l=R*mix(.15,1.,fract(float(i)*.618+g*.159));vec4 q=PV*vec4(P+d*l,1.);vec2 v=q.xy/q.w*.5+.5;float zq=q.w,zs=lz(v);float df=zq-zs;s+=step(.012*z*.16,df)*smoothstep(R*2.2,R*.6,df);}o=vec4(vec3(1.-s/12.),z);}`,{ tN:{value:rt.textures[1]}, tD:{value:rt.depthTexture}, nf:{value:new T.Vector2()}, iPV:{value:new T.Matrix4()}, PV:{value:new T.Matrix4()}, cp:{value:cam.position} });
-  pInk = pass(`uniform sampler2D tC,tN,tD,tO;uniform vec2 nf;uniform mat4 iPV;uniform vec3 cp,pl[4];uniform vec4 pc[4];uniform float ar;${Z}
+  pInk = pass(NO+`uniform float nev,tm;uniform vec3 nevC;uniform sampler2D tC,tN,tD,tO;uniform vec2 nf;uniform mat4 iPV;uniform vec3 cp,pl[4];uniform vec4 pc[4];uniform float ar;${Z}
   void main(){vec3 c=texture(tC,u).rgb;float z=lz(u);vec4 n=texture(tN,u);vec2 px=2./vec2(${W}.,${H}.);float s=0.,w=1e-4;for(int i=0;i<16;i++){vec4 q=texture(tO,u+(vec2(i%4,i/4)-1.5)*px);float k=step(abs(q.a-z),.06*z)+1e-3;s+=q.r*k;w+=k;}float ao=s/w;if(n.a==0.&&z>90.)ao=1.;ao=clamp(ao*1.12,0.,1.);ao*=ao;c*=mix(vec3(.30,.16,.20),vec3(1.),pow(vec3(ao),vec3(.8,1.,.95)));
   vec4 a=iPV*vec4(u*2.-1.,1.,1.);vec3 rd=normalize(a.xyz/a.w-cp);float D=min(z*1.05,60.);for(int i=0;i<4;i++){if(pc[i].w<=1.)continue;vec3 q=cp-pl[i];float b=dot(rd,q),h=sqrt(max(dot(q,q)-b*b,.0004));c+=pc[i].rgb*ar*.04*(atan((D+b)/h)-atan(b/h))/max(h,.25);}
-  o=vec4(min(c,vec3(24.)),z);}`, { tC:{value:rt.textures[0]}, tN:{value:rt.textures[1]}, tD:{value:rt.depthTexture}, tO:{value:rtAO.texture}, nf:{value:new T.Vector2()}, iPV:{value:new T.Matrix4()}, cp:{value:cam.position}, pl:U.pl, pc:U.pc, ar:{value:.5} });
+  if(nev>0.){float L9=min(length(rd)*z*1.1,55.),j9=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),tr=1.;vec3 ac=vec3(0.);for(int i=0;i<7;i++){float a0=(float(i)+j9)/7.;a0*=a0;float s9=a0*L9;vec3 p=cp+rd*s9;if(p.y>7.||p.y<-2.)continue;float d=exp(-max(p.y,0.)*.55)*smoothstep(.25,.85,ns(vec3(p.xz*.35+vec2(tm*.16,tm*.05),p.y*.6-tm*.05))*.65+ns(vec3(p.xz*.95-vec2(tm*.22,0.),p.y*1.2))*.35)*nev;float ds=L9*(2.*(float(i)+j9)/49.)+.02;float al=1.-exp(-d*ds*.16);vec3 lz9=nevC;for(int k=0;k<4;k++){if(pc[k].w<=1.)continue;float q=distance(p,pl[k]);lz9+=pc[k].rgb*.28*pow(max(0.,1.-q/pc[k].w),2.);}ac+=tr*al*lz9;tr*=1.-al;}c=c*tr+ac;}
+  o=vec4(min(c,vec3(24.)),z);}`, { nev:{value:0}, tm:U.time, nevC:{value:V(.05,.10,.14)}, tC:{value:rt.textures[0]}, tN:{value:rt.textures[1]}, tD:{value:rt.depthTexture}, tO:{value:rtAO.texture}, nf:{value:new T.Vector2()}, iPV:{value:new T.Matrix4()}, cp:{value:cam.position}, pl:U.pl, pc:U.pc, ar:{value:.5} });
   pBr = pass(`uniform sampler2D t;void main(){vec3 c=texture(t,u).rgb;float l=max(c.r,max(c.g,c.b));o=vec4(c*smoothstep(.95,2.6,l)*min(1.,6./l),1);}`, { t:{value:rtA.texture} });
+  rtG = new T.WebGLRenderTarget(W/4,H/4,o); pRaio = pass(`uniform sampler2D t;uniform vec2 c;uniform vec3 co;void main(){vec2 d=(c-u)*.045;vec2 p=u+d*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));float s=0.,w=1.;for(int i=0;i<20;i++){vec4 q=texture(t,p);float l=dot(q.rgb,vec3(.3,.59,.11));s+=smoothstep(.04,.5,l)*step(13.,q.a)*w*step(length((p-c)*vec2(.5625,1.)),.42);w*=.94;p+=d;}o=vec4(co*s/14.*smoothstep(1.25,.15,length((u-c)*vec2(.5625,1.))),1);}`,{ t:{value:rtA.texture}, c:{value:new T.Vector2()}, co:{value:V(0,0,0)} });
   pBl = pass(`uniform sampler2D t;uniform vec2 d;void main(){vec3 c=vec3(0);float s=0.;for(int i=-9;i<=9;i++){float w=exp(-float(i*i)/32.);c+=texture(t,u+d*float(i)).rgb*w;s+=w;}o=vec4(c/s,1);}`, { t:{value:null}, d:{value:new T.Vector2()} });
   const C = `uniform float fo,df;float coc(float z){return clamp(abs(1./fo-1./z)*fo*df*2.-.12,0.,1.);}`;
   pDof = pass(`uniform sampler2D t;${C}void main(){vec4 m=texture(t,u);vec3 c=m.rgb;float s=1.;float k=coc(m.a);float pk=k;for(int i=0;i<12;i++){float a=float(i)*2.09;pk=max(pk,coc(texture(t,u+vec2(cos(a),sin(a))*(i<6?22.:10.)/vec2(${W}.,${H}.)).a));}if(pk<=.02){o=vec4(c,1);return;}for(int i=1;i<28;i++){float a=float(i)*2.39996,r=sqrt(float(i)/28.)*22.;vec4 q=texture(t,u+vec2(cos(a),sin(a))*r/vec2(${W}.,${H}.));float w=coc(q.a);w=(q.a<m.a-.3)?w:min(w,k);w=smoothstep(r/22.-.25,r/22.+.05,w);c+=q.rgb*w;s+=w;}o=vec4(c/s,1);}`, { t:{value:rtA.texture}, fo:{value:10}, df:{value:.5} });
-  pFim = pass(`uniform sampler2D tA,tB,tQ,tP;uniform float tm,ex,pr,sl,lin,imp,cin;uniform vec2 mv,lc;${C}${NO}
+  pFim = pass(`uniform sampler2D tA,tB,tQ,tP,tG;uniform float gr;uniform float noi,tm,ex,pr,sl,lin,imp,cin;uniform vec2 mv,lc;${C}${NO}
   void main(){vec4 s=texture(tA,u);float k=coc(s.a);vec3 c=mix(s.rgb,texture(tB,u).rgb,smoothstep(.02,.3,k));if(abs(mv.x)+abs(mv.y)>0.){float zz=fo*1.22;if(s.a>zz){vec3 q0=c;float w=1.;for(int i=-9;i<=9;i++){vec4 t=texture(tA,u+mv*float(i)/9.);float k0=step(zz,t.a);q0+=t.rgb*k0;w+=k0;}c=q0/w;}}
-  c+=texture(tQ,u).rgb*.30;c+=sl*vec3(1.,.50,.24)*(.26*pow(max(0.,1.-length((u-vec2(1.02,1.02))*vec2(.62,.9))),2.2)+.03*u.y);c*=ex;
+  c+=texture(tQ,u).rgb*.38;if(gr>0.)c+=texture(tG,u).rgb*gr;c+=sl*vec3(1.,.50,.24)*(.26*pow(max(0.,1.-length((u-vec2(1.02,1.02))*vec2(.62,.9))),2.2)+.03*u.y);c*=ex;
   {float l0=dot(c,vec3(.21,.72,.07));vec3 x=c*.82;vec3 f=(x*(2.51*x+.03))/(x*(2.43*x+.59)+.14);float x1=l0*.82,f1=(x1*(2.51*x1+.03))/(x1*(2.43*x1+.59)+.14);vec3 hq=c*(f1/max(l0,1e-4));c=mix(clamp(hq,0.,1.),f,.62);}c=pow(clamp(c,0.,1.),vec3(1./2.2));
   float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.10);c=mix(c,c*c*(3.-2.*c),.22);c=mix(c,c*vec3(.90,.98,1.12)+vec3(.0,.004,.022),1.-smoothstep(.0,.42,l));c=mix(c,c*vec3(1.03,1.,.95),smoothstep(.45,.95,l));
-  if(cin>0.){float y8=dot(c,vec3(.3,.59,.11));vec3 g8=y8*vec3(.86,1.02,1.06);c=mix(c,mix(g8,c,smoothstep(.10,.34,c.r-max(c.g,c.b))*.75),cin);}vec2 q=u-.5;c*=1.-dot(q,q)*(.55+1.1*cin);
+  if(noi>0.){float y7=dot(c,vec3(.3,.59,.11));vec3 w7=c*mix(vec3(.72,.98,1.22),vec3(1.10,1.,.86),smoothstep(-.02,.22,c.r-c.b));c=mix(c,mix(w7,w7*w7*(3.-2.*w7),.45),noi);c=max(c,vec3(.012,.022,.036));}if(cin>0.){float y8=dot(c,vec3(.3,.59,.11));vec3 g8=y8*vec3(.86,1.02,1.06);c=mix(c,mix(g8,c,smoothstep(.10,.34,c.r-max(c.g,c.b))*.75),cin);}vec2 q=u-.5;c*=1.-dot(q,q)*(.55+1.1*cin);
   if(lin>0.){vec2 z=(u-lc)*vec2(.5625,1.);float an=atan(z.y,z.x),rr=length(z),c0=floor(an*38.),h=h3(vec3(c0,floor(tm*12.),1.)),wd=abs(fract(an*38.)-.5);float k9=step(.52,h)*smoothstep(.30+.22*h,.62,rr)*smoothstep(.02,-.02,wd-.44*smoothstep(.25+.2*h,.8,rr));c=mix(c,vec3(1.),k9*lin);}
   if(imp>0.){float y9=dot(c,vec3(.3,.59,.11));vec3 k8=mix(vec3(.06,.03,.16),vec3(1.,.97,.90),smoothstep(.36,.42,y9));c=mix(c,imp>1.5?1.-k8:k8,min(imp,1.));}
   float g=ns(vec3(u*vec2(${W}.,${H}.)*.32,floor(tm*12.)*3.));c*=.988+.024*g;
-  c=clamp(c*(1.-pr),0.,1.);o=vec4(c,dot(c,vec3(.3,.59,.11)));}`, { tA:{value:rtA.texture}, tB:{value:rtB.texture}, tQ:{value:rtQ1.texture}, tP:{value:null}, fo:{value:10}, df:{value:.5}, tm:U.time, ex:{value:1}, pr:{value:0}, sl:{value:0}, lin:{value:0}, imp:{value:0}, cin:{value:0}, mv:{value:new T.Vector2()}, lc:{value:new T.Vector2(.5,.5)} });
+  c=clamp(c*(1.-pr),0.,1.);o=vec4(c,dot(c,vec3(.3,.59,.11)));}`, { tA:{value:rtA.texture}, tB:{value:rtB.texture}, tQ:{value:rtQ1.texture}, tG:{value:rtG.texture}, gr:{value:0}, tP:{value:null}, fo:{value:10}, df:{value:.5}, tm:U.time, ex:{value:1}, pr:{value:0}, sl:{value:0}, noi:{value:0}, lin:{value:0}, imp:{value:0}, cin:{value:0}, mv:{value:new T.Vector2()}, lc:{value:new T.Vector2(.5,.5)} });
 }
-let pMov, rtR, camR, espelha; let pFx, rtF, smF; const dinam = []; export const movel = o => { dinam.push(o); return o; }; let chave = '', fora = null;
+let rtG, pRaio, pMov, rtR, camR, espelha; let pFx, rtF, smF; const dinam = []; export const movel = o => { dinam.push(o); return o; }; let chave = '', fora = null;
 function extras() { rtF = new T.WebGLRenderTarget(W,H,{ minFilter: T.LinearFilter, magFilter: T.LinearFilter }); const rp = new T.WebGLRenderTarget(W/2,H/2,{ minFilter: T.LinearFilter, magFilter: T.LinearFilter }); roda(pass(NO+'void main(){o=vec4(fb(vec3(u*vec2(26.,15.),1.)));}',{}),rp); pFim.uniforms.tP.value = rp.texture;
   smF = new T.WebGLRenderTarget(3072,3072); smF.depthTexture = new T.DepthTexture(3072,3072,T.UnsignedIntType);
   pFx = pass(`uniform sampler2D t;void main(){vec2 p=1./vec2(${W}.,${H}.);vec4 m=texture(t,u);float a=texture(t,u+vec2(-1,-1)*p).a,b=texture(t,u+vec2(1,-1)*p).a,c=texture(t,u+vec2(-1,1)*p).a,d=texture(t,u+vec2(1,1)*p).a;float lo=min(m.a,min(min(a,b),min(c,d))),hi=max(m.a,max(max(a,b),max(c,d)));if(hi-lo<max(.03,hi*.08)){o=vec4(m.rgb,1);return;}
@@ -327,9 +332,9 @@ export function desenhar(cena, t, semSombra) { if (globalThis.SEM_IMG) { cena.up
   if (cfg.espelho) espelha();
   // 1o so a profundidade (menos olho, boca, folha que balanca e ceu), depois a cor so do que aparece
   fora.forEach(o => o.layers.set(1)); cam.layers.set(0); cena.overrideMaterial = mPre; R.setRenderTarget(rt); R.clear(); R.render(cena,cam); cena.overrideMaterial = null; cam.layers.enable(1); R.autoClear = false; R.render(cena,cam); R.autoClear = true;
-  const u = pInk.uniforms; u.nf.value.set(cam.near,cam.far); u.iPV.value.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).invert(); u.ar.value = cfg.luzAr; { const v = pAO.uniforms; v.nf.value.copy(u.nf.value); v.iPV.value.copy(u.iPV.value); v.PV.value.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse); roda(pAO,rtAO); } roda(pInk,rtA);
-  roda(pBr,rtQ1); pBl.uniforms.t.value = rtQ1.texture; pBl.uniforms.d.value.set(1.6/(W/4),0); roda(pBl,rtQ2); pBl.uniforms.t.value = rtQ2.texture; pBl.uniforms.d.value.set(0,1.6/(H/4)); roda(pBl,rtQ1);
-  for (const m of [pDof,pFim]) { m.uniforms.fo.value = cfg.foco; m.uniforms.df.value = cfg.dof; } roda(pDof,rtB); pFim.uniforms.ex.value = cfg.exp; pFim.uniforms.pr.value = cfg.preto; { const f = pFim.uniforms; f.sl.value = cfg.sol||0; f.lin.value = cfg.linhas||0; f.imp.value = cfg.impacto||0; f.cin.value = cfg.cinza||0; f.mv.value.set(...(cfg.corre||[0,0])); f.lc.value.set(...(cfg.centroL||[.5,.55])); } roda(pFim,rtF); if (cfg.pvAnt) { pMov ??= pass(`uniform sampler2D t,d;uniform mat4 iPV,PA;uniform float k;void main(){float z=texture(d,u).r;vec4 w=iPV*vec4(vec3(u,z)*2.-1.,1.);vec4 q=PA*vec4(w.xyz/w.w,1.);vec2 v=(u-(q.xy/q.w*.5+.5))*k*(abs(w.y/w.w)<.06?.3:1.);float l=length(v*vec2(1080.,1920.));if(l<1.2){o=texture(t,u);return;}v*=min(1.,60./l);vec4 s=vec4(0.);for(int i=0;i<12;i++)s+=texture(t,u+v*((float(i)+.5)/12.-.5));o=s/12.;}`,{ t:{value:rtF.texture}, d:{value:rt.depthTexture}, iPV:{value:null}, PA:{value:null}, k:{value:.4} }); pMov.uniforms.iPV.value = u.iPV.value; pMov.uniforms.PA.value = cfg.pvAnt; roda(pMov,rtB); pFx.uniforms.t.value = rtB.texture; } else pFx.uniforms.t.value = rtF.texture; roda(pFx,null);
+  const u = pInk.uniforms; u.nf.value.set(cam.near,cam.far); u.iPV.value.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).invert(); u.ar.value = cfg.luzAr; { const v = pAO.uniforms; v.nf.value.copy(u.nf.value); v.iPV.value.copy(u.iPV.value); v.PV.value.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse); roda(pAO,rtAO); } u.nev.value = cfg.nevoa||0; if (cfg.nevC) u.nevC.value.set(...cfg.nevC); roda(pInk,rtA);
+  roda(pBr,rtQ1); pBl.uniforms.t.value = rtQ1.texture; pBl.uniforms.d.value.set(1.6/(W/4),0); roda(pBl,rtQ2); pBl.uniforms.t.value = rtQ2.texture; pBl.uniforms.d.value.set(0,1.6/(H/4)); roda(pBl,rtQ1); pFim.uniforms.gr.value = 0; if (cfg.raios) { const q = V(...cfg.raios.p).project(cam); if (q.z < 1 && Math.abs(q.x) < 2.2 && Math.abs(q.y) < 2.2) { pRaio.uniforms.c.value.set(q.x*.5+.5,q.y*.5+.5); pRaio.uniforms.co.value.set(...cfg.raios.c); roda(pRaio,rtG); pFim.uniforms.gr.value = cfg.raios.f; } }
+  for (const m of [pDof,pFim]) { m.uniforms.fo.value = cfg.foco; m.uniforms.df.value = cfg.dof; } roda(pDof,rtB); pFim.uniforms.ex.value = cfg.exp; pFim.uniforms.pr.value = cfg.preto; { const f = pFim.uniforms; f.sl.value = cfg.sol||0; f.lin.value = cfg.linhas||0; f.imp.value = cfg.impacto||0; f.cin.value = cfg.cinza||0; f.noi.value = cfg.cinema||0; f.mv.value.set(...(cfg.corre||[0,0])); f.lc.value.set(...(cfg.centroL||[.5,.55])); } roda(pFim,rtF); if (cfg.pvAnt) { pMov ??= pass(`uniform sampler2D t,d;uniform mat4 iPV,PA;uniform float k;void main(){float z=texture(d,u).r;vec4 w=iPV*vec4(vec3(u,z)*2.-1.,1.);vec4 q=PA*vec4(w.xyz/w.w,1.);vec2 v=(u-(q.xy/q.w*.5+.5))*k*(abs(w.y/w.w)<.06?.3:1.);float l=length(v*vec2(1080.,1920.));if(l<1.2){o=texture(t,u);return;}v*=min(1.,60./l);vec4 s=vec4(0.);for(int i=0;i<12;i++)s+=texture(t,u+v*((float(i)+.5)/12.-.5));o=s/12.;}`,{ t:{value:rtF.texture}, d:{value:rt.depthTexture}, iPV:{value:null}, PA:{value:null}, k:{value:.4} }); pMov.uniforms.iPV.value = u.iPV.value; pMov.uniforms.PA.value = cfg.pvAnt; roda(pMov,rtB); pFx.uniforms.t.value = rtB.texture; } else pFx.uniforms.t.value = rtF.texture; roda(pFx,null);
   return R.domElement; }
 // ---- formas
 export { T, V };
