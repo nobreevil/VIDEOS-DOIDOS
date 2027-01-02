@@ -142,7 +142,7 @@ mar_(0,S('c1'),.035); mar_(S('c3'),S('e2b'),.045); mar_(S('e2b'),S('f1'),.03); m
 gemido(S('h1',.1),1.5,42,.35); [cora(S('h1',.15+k*.55),.5) for k in range(3)]; osso(S('h1',1.48),.34,16); osso(S('h1',1.6),.22,8); grave(S('h1',1.74),1.1); explo(S('h1',1.50),.4); vento(S('h1'),S('h1',2.5),.05,600)
 # pai e filho: musica calma, mar e passarinho
 mus(6,S('a1'),S('a4',2.3),.24,.3,.9,praca); passaros(S('a1'),S('b4',1.1)); [passo(S('a1',.45+k*.24),.2) for k in range(3)]; [pano(S('a1',1.1+k*.34),.08,.22) for k in range(5)]; pano(S('a1',.1),.06,.3)
-[risca(S('a2',.45+k*.25),S('a2',.60+k*.25),.05) for k in range(6)]; pano(S('a2',2.1),.10,.3); plim(S('a2',2.5),1318,.06,.6)
+[risca(S('a2',.15+k*.20),S('a2',.28+k*.20),.07) for k in range(6)]; pano(S('a2b',.02),.10,.3); plim(S('a2b',.35),1318,.06,.6)
 toc(S('a3',.35),.18); pano(S('a3',.2),.08,.35); toc(S('a4',.2),.16); respira(S('a4',3.1),1.0,.07); respira(S('a4',4.1),.7,.05); mus(0,S('a4',2.2),S('c1',.1),.15,1.2,.8,furt)
 pano(S('b1',.05),.09,.5); pano(S('b1',1.6),.08,.25); [plim(S('b3',x),f,.09,.5) for x,f in ((.55,659),(1.20,784),(1.85,988))]; [pano(S('b3',x),.07,.3) for x in (.5,1.15,1.8)]
 # quarto
