@@ -31,6 +31,9 @@ Ritmo medido: 336 quadros em 166 s com 4 núcleos (uns 37 min para 75 s de víde
 ## Conferir antes do render completo
 
 1. Fotos de cada cena: rosto, mãos, sombras, ninguém cortado ou tapado.
+   - Ampliar as mãos e o objeto: dedos envolvendo de verdade, objeto virado para quem usa. Para colar a mão num ponto, usar `gruda` (ver `ep30-lua/cenas.js`).
+   - Toda ação tem resultado visível (puxou a corda, o que está na ponta se mexe).
+   - Bordas do cenário em toda câmera, de cima também: nenhum vazio. Cenário novo a cada episódio, não reaproveitar a rua (exemplo fechado em 360 graus: `ep30-lua/vila.js`).
 2. Nada atravessando personagem, em todos os quadros: `CHECA=1 node render.js <saida> todos 1` chama a função `checa` do `cenas.js`. A do `padrao/` é um exemplo só com corda, poste e mãos contra cabeça, tronco e coxas: incluir cada objeto do episódio, e também braços e canelas.
 3. Trancos nas juntas: `ferramentas/pulo2.py` lê a saída da `checa` do `ep28-baloes/cenas.js` e o `tempo.js` do episódio.
 4. Depois do render: quadros faltando e `ferramentas/pisca.py video.mp4` (picos só nos cortes e em movimento rápido de câmera).

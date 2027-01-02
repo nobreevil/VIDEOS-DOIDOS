@@ -1,6 +1,6 @@
 # Som do EP30: vozes e trilha da ElevenLabs, efeitos sintetizados
 import numpy as np, wave, json, subprocess, os
-os.chdir(os.path.dirname(os.path.abspath(__file__))); SR=48000; DUR=72; OFF=0; N=SR*DUR; L=np.zeros(N+SR*4); R=np.zeros(N+SR*4); rg=np.random.default_rng(5)
+os.chdir(os.path.dirname(os.path.abspath(__file__))); SR=48000; DUR=92; OFF=0; N=SR*DUR; L=np.zeros(N+SR*4); R=np.zeros(N+SR*4); rg=np.random.default_rng(5)
 t=lambda d: np.arange(int(d*SR))/SR
 def add(x,s,v=1,p=0):
     i=int((s+OFF)*SR); n=min(len(x),len(L)-i); L[i:i+n]+=x[:n]*v*min(1,1-p); R[i:i+n]+=x[:n]*v*min(1,1+p)
@@ -8,7 +8,7 @@ def rui(d,a,b):
     n=int(d*SR); X=np.fft.rfft(rg.normal(size=n)); f=np.fft.rfftfreq(n,1/SR); X*=np.exp(-(np.log((f+1)/np.sqrt(a*b))/np.log(b/a)*1.8)**2); x=np.fft.irfft(X,n); return x/np.abs(x).max()
 fq=lambda f: np.sin(2*np.pi*np.cumsum(f)/SR)
 def le(f): return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f'audio/{f}.mp3','-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout,'f4').astype(float)
-D=json.load(open('falas.json')); A={n:le(n) for n in ('narrador','lua','fone')}; env={}; VO=np.zeros(len(L)); I={}; at=0
+D=json.load(open('falas.json')); A={n:le(n) for n in ('narrador','lua','fone','narrador2','lua2')}; env={}; VO=np.zeros(len(L)); I={}; at=0
 VE={n:v for n,_,v in D['SC']}
 for n,d,_ in D['SC']: I[n]=round(at,3); at+=d
 FIM=round(at,3); # voz da Lua: a doce por cima e uma grossa por baixo, com eco de ceu; fone: caixinha de robo
@@ -17,6 +17,7 @@ def eco(x,d=1.6,k=.35):
     n=int(d*SR); h=np.random.default_rng(3).normal(size=n)*np.exp(-np.arange(n)/SR*4.2); h/=np.sqrt((h**2).sum()); m=len(x)+n; y=np.fft.irfft(np.fft.rfft(x,m)*np.fft.rfft(h,m),m)[:len(x)]; return x+k*y
 def grosso(f,r): return filt(f,f'aresample={SR},asetrate={int(SR*r)},aresample={SR},atempo={max(.5,1/r/1.0) if 1/r<=2 else 2}')
 _a=A['lua']; _b=grosso('lua',.56); _c=grosso('lua',.80); _n=min(len(_a),len(_b),len(_c)); LU=_a[:_n]*.75+_b[:_n]*1.15+_c[:_n]*.55; A['lua']=eco(np.tanh(LU*2.2)/2.2,1.8,.42)
+_a=A['lua2']; _b=grosso('lua2',.56); _c=grosso('lua2',.80); _n=min(len(_a),len(_b),len(_c)); A['lua2']=eco(np.tanh((_a[:_n]*.75+_b[:_n]*1.15+_c[:_n]*.55)*2.2)/2.2,1.8,.42)
 _x=filt('fone','highpass=f=420,lowpass=f=4200'); A['fone']=np.tanh(_x*5)/5*(1+.35*np.sign(np.sin(2*np.pi*92*np.arange(len(_x))/SR)))
 F=[[f,a,b,round(I[c]+o,3),q,v] for f,a,b,c,o,q,v,_ in D['F']]
 def corta(x,s):  # acha o ponto mais quieto perto do corte
@@ -133,8 +134,8 @@ coro(0,S('g1',2.55),S('b1',-.1),.42,.3,.5); [corpo(S('g3',1.16+k*.085+rg.uniform
 [respira(S('g4',.1+k*.9),.55,.06) for k in range(2)]; gemido(S('g4',.7),1.2,52,.22)
 mus(6,S('b1'),S('b4',1.1),.20,.25,.5,praca); passaros(S('b1'),S('b4',1.1)); pano(S('b1',.05),.10,.5); pano(S('b1',1.6),.09,.25); [plim(S('b3',x),f,.10,.5) for x,f in ((.55,659),(1.20,784),(1.85,988))]; [pano(S('b3',x),.07,.3) for x in (.5,1.15,1.8)]
 # fone: dentro do quarto o canto fica abafado
-[bip2(S('c1',.12+k*.17+.05*(k%3)),[660,880,990,740,1180][k%5],.045) for k in range(15)]; coro(4,S('c1',1.5),S('c2',.2),.13,.5,.4); corpo(S('c1',2.15),.30,.4)
-desliga(S('c1',2.9),.25); bip2(S('c2',.05),523,.12); gemido(S('c2',.95),1.0,60,.25); pano(S('c2',1.0),.14,.6); [passo(S('c2',x),.24) for x in (1.75,2.3,2.85)]; cora(S('c2',2.1),.5); cora(S('c2',2.75),.5)
+[bip2(S('c1',.12+k*.17+.05*(k%3)),[660,880,990,740,1180][k%5],.045) for k in range(18)]; coro(4,S('c1',1.95),S('c2',.2),.13,.5,.4); corpo(S('c1',2.6),.30,.4)
+desliga(S('c1',3.35),.25); bip2(S('c2',.05),523,.12); gemido(S('c2',.95),1.0,60,.25); pano(S('c2',1.0),.14,.6); [passo(S('c2',x),.24) for x in (1.75,2.3,2.85)]; cora(S('c2',2.1),.5); cora(S('c2',2.75),.5)
 mus(0,S('c2',.3),S('d5',.2),.22,.8,.6,tensa); pano(S('c3',.25),.22,.5); osso(S('c3',.3),.14,9); [passo(S('c3',.9+k*.05),.10) for k in range(8)]; explo(S('c3',.3),.35)
 # dia de novo, lembranca do sofa
 respira(S('d1',.2),.7,.05); [tac(S('d1',1.0+k*.22),.06) for k in range(4)]
@@ -142,13 +143,32 @@ puxao(S('d2',-.1),S('e2',1.7),1.0); cora(S('d3',.3),.55); cora(S('d3',.9),.55); 
 mus(14,S('d5',.1),S('d7',.1),.20,.5,.3,tensa); explo(S('d5',2.35),.5); vento(S('d5',0),S('d5',3.7),.05,900)
 coro(8,S('d6',-.2),S('d7',.2),.25,.3,.25,1.0); osso(S('d6',.55),.22,12); osso(S('d6',2.1),.22,10); gemido(S('d6',.5),2.4,38,.55); [bolha(S('d6',1.0+rg.uniform(0,2.2)),.05,260) for k in range(10)]
 rugido(S('d7',1.36),1.34,1.0); explo(S('d7',1.36),.7); [bolha(S('d7',rg.uniform(0,2.4)),.06,220) for k in range(12)]
+# cada puxao: a Lua desce num tranco grave e o mar bate nos pilares
+def tranco(a,b,v=1):
+    s=np.ceil(a/BT)*BT
+    while s<b-.3: u=s+.30; add(fq(62*np.exp(-t(.7)*2.2)+26)*np.exp(-t(.7)*4.5),u,.42*v); add(rui(.8,90,1600)*np.sin(np.pi*np.minimum(1,t(.8)/.8))**1.5*np.exp(-t(.8)*2),u+.05,.13*v); s+=BT
+tranco(S('d2',-.1),S('d6',0),1.0); tranco(S('e1b',0),S('e2',1.0),1.2); mar_=lambda a,b,v: [liso(x,min(b,x+2.2),120,900,v,1.1,.9) for x in np.arange(a,b-1.0,1.7)]
+mar_(0,S('c1'),.035); mar_(S('c3'),S('d1'),.04); mar_(S('d2'),S('e2b'),.045); mar_(S('e2b'),S('f1'),.03); mar_(S('f1'),FIM,.04)
 # fingindo
-[cora(S('e1',.1+k*.62),.55) for k in range(6)]; respira(S('e1',.2),.5,.08); respira(S('e1',2.0),.5,.08); coro(16,S('e1',0),S('e2',.3),.12,.4,.4,.8)
-bip2(S('e2',.12),740,.26); bip2(S('e2',.28),554,.26); [pano(S('e2',2.05+k*.02),.10,.3,) for k in range(4)]; osso(S('e2',2.05),.20,10); explo(S('e2',2.08),.55); cora(S('e2',2.5),.6)
-[cora(S('e3',.05+k*.52),.55) for k in range(9)]; gemido(S('e3',.4),1.3,44,.30); gemido(S('e3',1.8),1.9,40,.35); vento(S('e3',0),S('e3b',1.0),.03,500); cora(S('e3b',.02),.8); respira(S('e3b',.1),.45,.12); explo(S('e3b',.02),.35)
-bip2(S('e4',.02),554,.20); [bip2(S('e4',.84+k*.09),f,.18) for k,f in enumerate((554,440,330))]; coro(0,S('e4',.98),S('e4b',1.85),.50,.25,.15,.55); puxao(S('e4b',0),S('e4b',1.7),1.1); grave(S('e4b',1.66),.8)
+[cora(S('e1',.1+k*.62),.55) for k in range(6)]; respira(S('e1',.2),.5,.08); respira(S('e1c',1.6),.5,.08); coro(16,S('e1',0),S('e2',.3),.12,.4,.4,.8)
+bip2(S('e2',.12),740,.26); bip2(S('e2',.28),554,.26); osso(S('e2b',.28),.30,16); osso(S('e2b',.42),.22,8); explo(S('e2b',.32),.5); grave(S('e2b',1.06),1.0); gemido(S('e2b',1.0),.9,38,.45); [passo(S('e2b',1.5+k*.03),.18) for k in range(7)]
+for k,x in enumerate((.95,1.9,2.85)): grave(S('e3',x),.55+.15*k); [passo(S('e3',x+rg.uniform(-.05,.12)),.20) for j in range(6)]; desliga(S('e3',x-.05),.16)
+[cora(S('e3',.05+k*(.52-.02*k)),.55) for k in range(9)]; gemido(S('e3',.4),1.3,44,.30); gemido(S('e3',1.8),1.9,40,.35); vento(S('e3',0),S('e3b',1.0),.03,500); cora(S('e3b',.02),.8); respira(S('e3b',.1),.45,.12); explo(S('e3b',.02),.35)
+bip2(S('e4',.02),554,.20); [bip2(S('e4',.84+k*.09),f,.18) for k,f in enumerate((554,440,330))]; [tac(S('e4',.07+k*.30),.14) for k in range(4)]; respira(S('e4',1.05),.4,.10)
+# a luta contra o sono: o canto cresce cena a cena e o coracao vai ficando mais lento
+coro(0,S('e5',-.15),S('e8',.05),.40,.35,.30,.60); coro(10,S('e8',-.05),S('e9',.15),.46,.3,.4,.75); coro(13,S('e9',0),S('e10',.2),.20,.3,.5,.5); coro(2,S('e10',0),S('e11',.6),.24,.5,.4,1.0)
+at_=S('e5',.1); ip=.44
+while at_<S('e9',1.8): cora(at_,.60); at_+=ip; ip*=1.045
+[pano(S('e6',.1+k*.21),.06,.16) for k in range(10)]
+for k in range(4): add(rui(.07,500,6500)*np.exp(-t(.07)*55),S('e7',.15+k*.26),.55); toc(S('e7',.15+k*.26),.20)
+[grave(S('e8',x),.45) for x in (.42,1.12,1.85)]; [passo(S('e8',x+rg.uniform(0,.12)),.16) for x in (.5,1.2) for k in range(5)]
+[passo(S('e9',x),.26) for x in (.25,.75,1.25)]; corpo(S('e9',2.47),.65); explo(S('e9',2.47),.30)
+[plim(S('e10',.8+k*.26),f,.055,1.1) for k,f in enumerate((1318,1175,1047,988,880,784,659,587,523))]; liso(S('e10',.8),S('e11',.9),1800,7000,.030,.5,1.0)
+[plim(S('e11',.05+k*.14),900-k*60,.06,.6) for k in range(7)]; explo(S('e11',1.10),.65); toc(S('e11',1.10),.8); gemido(S('e11',1.12),.45,40,.5)
+puxao(S('e4b',0),S('e4b',1.7),1.1); tranco(S('e4b',-.05),S('e4b',1.7),1.2); coro(14,S('e4b',0),S('e4b',1.8),.22,.2,.3,.55); grave(S('e4b',1.72),.8)
 # manha
-mus(2,S('f1'),FIM,.22,.04,.25,praca); passaros(S('f1'),FIM); pano(S('f1',.1),.12,.5); pano(S('f2',.0),.14,.25); toc(S('f2',.25),.18); [passo(S('f3',.1+k*.34),.14) for k in range(3)]; coro(20.5,S('f1',1.2),S('f2',.5),.07,.5,.5)
+mus(2,S('f1'),FIM,.22,.04,.25,praca); passaros(S('f1'),FIM); pano(S('f1',.1),.12,.5); pano(S('f2',.0),.14,.25); tac(S('f2',.3),.12); zum(S('f2b',.34),.20,.35); splash(S('f2b',1.27),.55); plim(S('f2b',1.31),1318,.05,.5)
+pano(S('f2c',.0),.12,.25); toc(S('f2c',.25),.16); pano(S('f2c',2.6),.08,.25); [passo(S('f3',.1+k*.34),.14) for k in range(3)]; coro(20.5,S('f2b',1.3),S('f2c',.9),.06,.3,.4)
 add(rui(FIM,70,420),0,.012)
 VR=VOZR  # efeitos e musica descem quando alguem fala; o primeiro instante de cada pancada passa mais
 eV=np.convolve(VO,np.ones(7200)/7200,'same'); eV=np.minimum(1,eV*9); g=1-.58*eV; L=VZ+(L-VZ)*g; R=VR+(R-VR)*g
