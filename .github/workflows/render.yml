@@ -1,0 +1,86 @@
+# Render dos episodios em varias maquinas ao mesmo tempo. Dispara quando ferramentas/nuvem/pedido.json muda.
+name: render
+on:
+  push:
+    paths: [ferramentas/nuvem/pedido.json]
+permissions:
+  contents: write
+concurrency:
+  group: render-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  plano:
+    runs-on: ubuntu-latest
+    outputs:
+      partes: ${{ steps.p.outputs.partes }}
+      pasta: ${{ steps.p.outputs.pasta }}
+      modo: ${{ steps.p.outputs.modo }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: ferramentas/nuvem, filter: 'blob:none' }
+      - id: p
+        run: node ferramentas/nuvem/plano.js >> "$GITHUB_OUTPUT"
+  parte:
+    needs: plano
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: true
+      matrix:
+        n: ${{ fromJSON(needs.plano.outputs.partes) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: 'blob:none'
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /ferramentas/nuvem/
+            /${{ needs.plano.outputs.pasta }}/*.js
+            /${{ needs.plano.outputs.pasta }}/*.html
+            /${{ needs.plano.outputs.pasta }}/*.ttf
+            /${{ needs.plano.outputs.pasta }}/*.jpg
+            /${{ needs.plano.outputs.pasta }}/*.json
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/nuvem
+            ~/.cache/ms-playwright
+          key: nuvem-2-${{ runner.os }}
+      - run: |
+          mkdir -p ~/nuvem && cd ~/nuvem && [ -d node_modules/three ] || npm i --no-audit --no-fund three@0.188.0 playwright@1.63.0 ffmpeg-static@5.2.0
+          npx playwright install --with-deps --only-shell chromium
+      - run: NM=~/nuvem/node_modules NODE_PATH=~/nuvem/node_modules node ferramentas/nuvem/parte.js ${{ matrix.n }} saida
+      - uses: actions/upload-artifact@v4
+        with: { name: 'parte-${{ matrix.n }}', path: saida, retention-days: 1, compression-level: 0 }
+  junta:
+    needs: [plano, parte]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: 'blob:none'
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /ferramentas/nuvem/
+            /${{ needs.plano.outputs.pasta }}/som.m4a
+            /${{ needs.plano.outputs.pasta }}/tempo.js
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/nuvem
+            ~/.cache/ms-playwright
+          key: nuvem-2-${{ runner.os }}
+      - if: needs.plano.outputs.modo == 'video'
+        uses: actions/cache@v4
+        with:
+          path: cenas-prontas
+          key: cenas-${{ needs.plano.outputs.pasta }}-${{ github.run_id }}
+          restore-keys: cenas-${{ needs.plano.outputs.pasta }}-
+      - uses: actions/download-artifact@v4
+        with: { path: novas, merge-multiple: true }
+      - run: NODE_PATH=~/nuvem/node_modules node ferramentas/nuvem/junta.js
+      - run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add --sparse -A -- "${{ needs.plano.outputs.pasta }}/*.mp4" "${{ needs.plano.outputs.pasta }}/checagem.txt" 2>/dev/null || git add --sparse -- "${{ needs.plano.outputs.pasta }}/"*.mp4
+          git commit -qm "Render pronto: ${{ needs.plano.outputs.pasta }}"
+          git pull -q --rebase && git push -q || (sleep 5; git pull -q --rebase && git push -q)
