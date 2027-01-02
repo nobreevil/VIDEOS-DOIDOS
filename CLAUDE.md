@@ -36,3 +36,13 @@ Ritmo medido: 336 quadros em 166 s com 4 núcleos (uns 37 min para 75 s de víde
 4. Depois do render: quadros faltando e `ferramentas/pisca.py video.mp4` (picos só nos cortes e em movimento rápido de câmera).
 
 Um render completo só, cena por cena; se uma sair errada, refazer apenas ela. Arquivo final com menos de 100 MB.
+
+## Aplicativo do canal (Doidos Studio)
+
+Fica em `docs/` e é publicado pelo GitHub Pages em https://nobreevil.github.io/VIDEOS-DOIDOS/ (sem servidor; substitui a versão antiga, que era hospedada pelo ChatGPT). Todo episódio pronto também vai para ele:
+
+    python3 docs/publicar.py epNN-nome/EPNN-nome.mp4 --seg 12.5 --capa "LINHA BRANCA|LINHA AMARELA"
+
+- Lê o `.txt` de postagem da pasta e, se houver, `redes.json` com as legendas de Instagram e TikTok.
+- `--seg` é o segundo do vídeo usado na capa (sem entregar o final). Olhar `docs/capas/` antes de enviar.
+- O site é público e tem limite de 1 GB: só cópias leves em `docs/videos/`. O HD é baixado direto do repositório.
